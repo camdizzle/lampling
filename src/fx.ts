@@ -73,6 +73,14 @@ export class Fx {
     if (e.type === 'tickle') for (let i = 0; i < 30; i++) this.add(x + (Math.random() - 0.5) * 1.4, y + (Math.random() - 0.5) * 1.4, 0, 3 + Math.random() * 4, 1 + Math.random() * 2, (Math.random() - 0.5) * 2, 1.6, 0.13, 0xffffff, 0, 0.8, 0.6);
     if (e.type === 'sneeze') for (let i = 0; i < 90; i++) this.add(x - Math.random() * 5, y + (Math.random() - 0.5) * 5, (Math.random() - 0.3) * 3, -16 - Math.random() * 14, (Math.random() - 0.5) * 5, 0, 0.9, 0.14, i % 3 ? 0xffffff : 0xcff0ff, 0, 0.7, 0.9);
     if (e.type === 'dance-done' || e.type === 'weather-done' || e.type === 'tobias-wakes') { this.burst(x, y + 3, 120, 10, [...warm, 0x9ff08a], { life: 2, size: 0.2, up: 2, g: -1.5, spread: 4 }); this.petals.burst(x, y + 5); }
+    // World 5: threads and wood where something snaps, foam, prickles, steam, and all the dust that has been under a sheet.
+    const white = [0xffffff, 0xeaf2ff, 0xffe8cc], cloth = [0xd9523c, 0xfff4e2, 0x4f82bd, 0xf3bd48];
+    if (e.type === 'soap-pop') this.burst(x, y, 22, 4, [0xffffff, 0xcfe8ff, 0xffd8f0], { life: 0.5, size: 0.13, g: -4, spread: 0.9 }); if (e.type === 'flop' || e.type === 'giddy') this.burst(x, y + 0.3, 14, 2.4, cloth, { life: 0.5, size: 0.14, g: -6 }); if (e.type === 'bumped') this.burst(x, y + 0.5, 16, 5, [0xffe0a0, 0xffffff], { life: 0.35, size: 0.13 });
+    if (e.type === 'burr-out' || e.type === 'reel-out') this.burst(x, y + 0.3, 20, 5, [0xa06a3c, 0xffd890, 0x8a78c8], { life: 0.55, size: 0.15, g: -9 }); if (e.type === 'spit') this.burst(x, y + 0.6, 12, 3, [0xffb060, 0xffffff], { life: 0.4, size: 0.15, up: 1 });
+    if (e.type === 'press-down') for (let i = 0; i < 18; i++) this.add(x + (Math.random() - 0.5) * 3, y + 0.1, 0.4, (i % 2 ? 1 : -1) * (2 + Math.random() * 4), 0.5 + Math.random() * 1.4, Math.random(), 0.55, 0.24, dust[i & 1], 0, 0.3, 3.5);
+    if (e.type === 'thimble-on') this.burst(x, y + 0.7, 26, 4, [0xffd070, 0xfff0c0], { life: 0.6, size: 0.14 }); if (e.type === 'starch-hit' || e.type === 'flatly-hit') this.burst(x, y, 50, 8, [...white, 0xffc25a], { life: 0.8, size: 0.19, g: -7 });
+    if (e.type === 'starch-land' || e.type === 'flatly-land') { const n = e.type === 'flatly-land' ? 36 : 20; for (let i = 0; i < n; i++) this.add(x, y + 0.12, 0.3, (i % 2 ? 1 : -1) * (2 + Math.random() * (n / 4)), Math.random() * 2, (Math.random() - 0.3) * 2, 0.7, 0.26, i % 3 ? dust[i & 1] : 0xffffff, 0, 0.35, 3); } if (e.type === 'flatly-steam') this.burst(x, y + 1.2, 24, 4, white, { life: 0.6, size: 0.22 });
+    if (e.type === 'starch-done' || e.type === 'flatly-done') { this.burst(x, y + 1.5, 120, 10, [...warm, ...cloth], { life: 2, size: 0.2, up: 2, g: -1.5, spread: 3 }); this.petals.burst(x, y + 4); }
     if (e.type === 'win') this.burst(x, y + 2.6, 220, 14, noon ? warm : [...warm, 0xe8587a, 0x59f0d8], { life: 2.6, size: 0.24, up: 3, g: -2.5 });
   }
   update(s: State, f: Frame) {

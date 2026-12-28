@@ -16,7 +16,7 @@ export const FLATLIES: Rule = {
     if (q.mode === 'sleep') { if (s.x > a.x0 + 3 && s.x < a.x1) { set(q, 'wake'); emit('flatly-wake', q.x, q.y); } return; }
     s.x = clamp(s.x, a.x0 + 0.5, a.x1 - 0.5); const x0 = a.x0 + 1.2, x1 = a.x1 - 1.2, to = s.x < q.x ? -1 : 1;
     if (q.mode === 'wake') { if (q.t > K.wake) set(q, 'stalk'); return; }
-    if (q.mode === 'stalk') { if (Math.abs(s.x - q.x) > 0.5) q.face = to; q.x = clamp(q.x + q.face * K.stalk * slow * dt, x0, x1); if (q.t > K.stalks[lv] / slow) { if (q.turn++ % 3 === 2) { set(q, 'aim'); emit('flatly-aim', q.x, q.y); } else set(q, 'crouch'); } return; }
+    if (q.mode === 'stalk') { if (Math.abs(s.x - q.x) > 0.5) q.face = to; q.x = clamp(q.x + q.face * K.stalk * slow * dt, x0, x1); if (q.t > K.stalks[lv] / slow) { if (q.turn++ % 3 === 0) { set(q, 'aim'); emit('flatly-aim', q.x, q.y); } else set(q, 'crouch'); } return; }
     if (q.mode === 'crouch') { if (q.t > K.crouch) { q.vy = K.vy; q.vx = clamp((s.x - q.x) / ((2 * K.vy) / K.g), -K.vx, K.vx) * slow; set(q, 'jump'); emit('flatly-jump', q.x, q.y); } return; }
     if (q.mode === 'jump') { q.vy -= K.g * dt; q.x = clamp(q.x + q.vx * dt, x0, x1); q.y += q.vy * dt; if (q.y <= a.y) { q.y = a.y; q.vy = 0; set(q, 'land'); emit('flatly-land', q.x, q.y); if (s.grounded && s.safe <= 0) { s.stun = K.stun * (s.gentle ? 0.6 : 1); s.vx = 0; s.dashT = 0; emit('pressed', s.x, s.y); } } return; }
     if (q.mode === 'land') { if (q.t > K.land) set(q, 'stalk'); return; }

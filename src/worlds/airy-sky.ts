@@ -25,7 +25,7 @@ export function airySky(l: AirySky) {
       void main(){ vec3 d = normalize(vD); float fl = max(0.05, length(d.xz)), az = atan(d.x, -d.z), e = d.y / fl, cx = cameraPosition.x, cy = cameraPosition.y; vec2 s = vec2(az + 0.3, e - 0.09);
         vec3 c = mix(uLow, uMid, smoothstep(-0.2, 0.1, e)); c = mix(c, uTop, smoothstep(0.05, 0.5, e)); float sun = exp(-dot(s, s) * 7.0);
       #if MODE == 0 || MODE == 1 || MODE == 4
-        c += uSun * (sun * 0.34 + exp(-dot(s, s) * 45.0) * 0.5); c = mix(c, vec3(1.0, 0.97, 0.85), smoothstep(0.052, 0.046, length(s)) * 0.9);
+        c += uSun * (sun * 0.34 + exp(-dot(s, s) * 45.0) * 0.5); c = mix(c, vec3(1.5, 1.42, 1.15), smoothstep(0.052, 0.046, length(s)) * 0.9);
         // High up: thin cloth, blown long.
         { float n = vn(vec2(az * 3.0 + cx * 0.002 + uTime * 0.008, e * 16.0 - az * 2.0)) * 0.6 + 0.4 * vn(vec2(az * 9.0 + uTime * 0.015, e * 40.0)); c = mix(c, uCloth, smoothstep(0.5, 0.85, n) * 0.5 * smoothstep(0.05, 0.3, e)); }
       #endif
@@ -34,7 +34,7 @@ export function airySky(l: AirySky) {
         for (int k = 0; k < 3; k++) { float f = float(k), x = az * (3.0 + f) + cx * (0.004 + 0.004 * f) + f * 7.0, H = -0.02 - 0.05 * f + 0.05 * sin(x * 1.3) + 0.03 * sin(x * 2.9 + f) - cy * (0.002 + 0.001 * f), a = smoothstep(0.004, -0.004, e - H); vec3 g = mix(vec3(0.62, 0.68, 0.30), vec3(0.33, 0.48, 0.22), f / 2.0); g = mix(g, uMid, 0.5 - 0.2 * f); g *= 0.9 + 0.16 * sin((x * 9.0 + e * 60.0) * 1.4) * 0.5; g += uSun * 0.25 * sun; if (k < 2) { vec4 w = washing(az + cx * (0.0014 + 0.0012 * f), e - H, f, 26.0 - 8.0 * f, 2.3); c = mix(c, w.rgb, w.a * 0.9); } c = mix(c, g, a); }
       #elif MODE == 1 || MODE == 4
         #if MODE == 1
-        for (int k = 0; k < 5; k++) { float f = float(k), S = 6.5 - f * 0.9, y = e + cy * (0.0008 + 0.0009 * f) + 0.02; if (k == 1 || k == 3) { vec4 w = washing(az + cx * (0.0008 + 0.0008 * f), y + 0.03 * f, f, 30.0 - 5.0 * f, 2.6 - 0.3 * f); c = mix(c, w.rgb, w.a * 0.85); } c = billow(c, az + cx * (0.0007 + 0.0009 * f) + uTime * 0.0015 * (f + 1.0) + f * 1.7, y, f + 1.0, S, -0.14 - 0.06 * f, 0.09 - 0.075 * f, 0.94, mix(uCloth, uMid, 0.32 - 0.07 * f), mix(uTop, uMid, 0.45 - 0.05 * f) * (0.86 + 0.04 * f)); }
+        for (int k = 0; k < 5; k++) { float f = float(k), S = 6.5 - f * 0.9, y = e + cy * (0.0008 + 0.0009 * f) + 0.02; if (k == 1 || k == 3) { vec4 w = washing(az + cx * (0.0008 + 0.0008 * f), y + 0.03 * f, f, 30.0 - 5.0 * f, 2.6 - 0.3 * f); c = mix(c, w.rgb, w.a * 0.85); } c = billow(c, az + cx * (0.0007 + 0.0009 * f) + uTime * 0.0015 * (f + 1.0) + f * 1.7, y, f + 1.0, S, -0.14 - 0.06 * f, 0.09 - 0.075 * f, 0.94, mix(uCloth, uMid, 0.32 - 0.07 * f), mix(uTop, uMid, 0.2) * vec3(1.05, 0.95, 1.05) * (0.86 + 0.04 * f)); }
         #else
         // Pressed smooth: bands, with a crease here and there.
         for (int k = 0; k < 5; k++) { float f = float(k), H = 0.05 - 0.075 * f - cy * (0.001 + 0.001 * f), a = smoothstep(0.003, -0.003, e - H); vec3 q = mix(mix(uCloth, uMid, 0.4), mix(uTop, uLow, 0.5) * 0.9, f / 5.0); float x = az * (5.0 - 0.6 * f) + cx * (0.002 + 0.003 * f); q *= 1.0 - 0.1 * smoothstep(0.03, 0.0, abs(fract(x + f * 0.37) - 0.5)); q = mix(q, uCloth * 1.05, smoothstep(0.012, 0.0, abs(e - H + 0.006)) * 0.8); c = mix(c, q, a); }
@@ -47,6 +47,11 @@ export function airySky(l: AirySky) {
         #if MODE == 3
         { float n = vn(vec2(az * 5.0 + cx * 0.01, e * 5.0 - uTime * 0.25)) * 0.6 + 0.4 * vn(vec2(az * 13.0, e * 12.0 - uTime * 0.5)); c = mix(c, vec3(1.0, 0.93, 0.84), smoothstep(0.42, 0.95, n) * 0.6); c += vec3(1.0, 0.36, 0.08) * exp(-max(0.0, e + 0.32 + cy * 0.003) * 9.0) * (0.55 + 0.1 * sin(uTime * 5.0) * vn(vec2(uTime * 3.0, 1.0))); }
         #endif
+      #endif
+      #if MODE == 1 || MODE == 4
+        c = max(mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.45), 0.0) * 0.72;
+      #elif MODE == 0
+        c = max(mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.35), 0.0) * 0.82;
       #endif
         gl_FragColor = vec4(damp(c, max(uWake, 0.0)), 1.0); ${TAIL} }` });
   const o = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), m); o.frustumCulled = false; o.renderOrder = 100; o.name = 'sky'; return o;

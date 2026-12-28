@@ -8,6 +8,7 @@ import { CLOSING } from './audio-boards';
 import { HOUSES_TWO } from './audio-house';
 import { BOOK, LANDS_TWO } from './audio-noon';
 import { LANDS_THREE, OWN_STATE, seaIs } from './audio-three';
+import { LANDS_FIVE } from './audio-five';
 import { LANDS_FOUR } from './audio-four';
 import type { BoardSound } from './board/def';
 import type { Kit } from './audio-noon-fx';
@@ -18,7 +19,7 @@ const AHEAD = 0.5, TICK = 80, RUSH = 24;
 
 /** Hears what a level gives no event for. Called each frame; `sound` plays one of the level's own, `hold` one that lasts until the next call. */
 export type Ear = (s: State, t: number, x: number, y: number, to: { sound(kind: Effect, n: number, x?: number): void; hold(make: ((k: Kit, t: number) => (t: number) => void) | null): void; /** the score gets it as `Mood.cue` */ cue(n: number): void }) => void;
-export const EARS: Record<string, () => Ear> = { sorting: sortingEar, fall: fallEar, ...Object.fromEntries(Object.entries({ ...LANDS_TWO, ...LANDS_THREE, ...LANDS_FOUR, ...HOUSES_TWO }).flatMap(([id, l]) => (l.ear ? [[id, l.ear]] : []))) };
+export const EARS: Record<string, () => Ear> = { sorting: sortingEar, fall: fallEar, ...Object.fromEntries(Object.entries({ ...LANDS_TWO, ...LANDS_THREE, ...LANDS_FOUR, ...LANDS_FIVE, ...HOUSES_TWO }).flatMap(([id, l]) => (l.ear ? [[id, l.ear]] : []))) };
 
 /** What only some places need. */
 export interface LandAudio {

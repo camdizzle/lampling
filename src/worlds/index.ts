@@ -66,6 +66,8 @@ import { createExtras as fathomX } from './fathom-extras';
 import { createScenery as sail, createExtras as sailX } from './house-sail';
 import { createScenery as cup, createExtras as cupX } from './house-cup';
 import { createScenery as post, createExtras as postX } from './house-post';
+import { createScenery as lost, createExtras as lostX } from './house-lost';
+import { createScenery as odd, createExtras as oddX } from './house-odd';
 import { createScenery as drawers, createExtras as drawersX } from './house-drawers';
 import { createScenery as row, createExtras as rowX } from './house-row';
 import { createScenery as chest, createExtras as chestX } from './house-chest';
@@ -89,6 +91,7 @@ export const worlds: Record<string, World> = {
   // World 5.
   ...Object.fromEntries(['green', 'chute', 'pins', 'mangle', 'winding', 'airers', 'suds', 'geese', 'linen', 'copper', 'burrs', 'skyline', 'flatiron'].map(id => [id, airy(id)])),
   sail: { scenery: sail, extras: sailX }, cup: { scenery: cup, extras: cupX }, post: { scenery: post, extras: postX }, drawers: { scenery: drawers, extras: drawersX },
+  lost: { scenery: lost, extras: lostX }, odd: { scenery: odd, extras: oddX },
   // The hidden rooms, which no board knows.
   row: { scenery: row, extras: rowX }, chest: { scenery: chest, extras: chestX },
 };

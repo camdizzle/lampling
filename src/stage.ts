@@ -179,7 +179,7 @@ export class Stage {
       ty = mix(ty, a.y + 4.3 + (a.lift ?? 0), ar); tx = mix(tx, mix(x, (a.x0 + a.x1) / 2 + (a.aside ?? 0), 0.6 + 0.3 * k), ar);
     }
     // The picture goes on by itself (World 5): all of it where the window is wide enough, else as much as fits, with him in it.
-    const sw = level.sweep ? sweepView(s) : null; this.sweeping = mix(this.sweeping, sw ? 1 : 0, 1 - Math.exp(-2.2 * dt)); if (sw) { const need = sw.wide / 2 / (T16 * this.camera.aspect), b = Math.max(back, Math.min(need, 27)), h2 = b * T16 * this.camera.aspect; this.swept.x = 2 * h2 >= sw.wide ? sw.x + sw.wide / 2 : clamp(x + 0.25 * h2, sw.x + h2, sw.x + sw.wide - h2); this.swept.y = sw.y + 4.2 + Math.max(0, y - sw.y - 6.5); this.swept.b = b; }
+    const sw = level.sweep ? sweepView(s) : null; this.sweeping = mix(this.sweeping, sw ? 1 : 0, 1 - Math.exp(-2.2 * dt)); if (sw) { const need = (sw.wide / 2 + 1.4) / (T16 * this.camera.aspect), b = Math.max(back, Math.min(need, 27)), h2 = b * T16 * this.camera.aspect; this.swept.x = 2 * h2 >= sw.wide + 2.6 ? sw.x + sw.wide / 2 : clamp(x + 0.25 * h2, sw.x - 1.3 + h2, sw.x + sw.wide + 1.3 - h2); this.swept.y = sw.y + 4.2 + Math.max(0, y - sw.y - 6.5); this.swept.b = b; }
     if (this.sweeping > 0.002) { tx = mix(tx, this.swept.x, this.sweeping); ty = mix(ty, this.swept.y, this.sweeping); back = mix(back, this.swept.b, this.sweeping); }
     if (sea && !level.view) [ty, back] = this.seaView(s, x, y, dt, seaAt, ty, back, dist * l.away);
     if (l.level) ty = mix(ty, 0.9 + y * 0.22 + Math.max(0, y - 6.5) * 0.7, l.level);

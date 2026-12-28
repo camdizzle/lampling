@@ -10,6 +10,7 @@ import { played, type Node, type Progress } from './board/web';
 import { LANDS } from './boards';
 import { SCENES } from './boards/scenes';
 import { webOf } from './boards/webs';
+import { FIVE } from './boards/five/web';
 import { FOUR } from './boards/four/web';
 import { ONE } from './boards/one/web';
 import { TWO } from './boards/two/web';
@@ -225,7 +226,7 @@ function handle(e: GameEvent) {
   // World 3's three encounters: each has its piece from the first sign of it to its end, or until he is back at a post before it.
   if (e.type === 'wend-light') audio.setPiece('wend'); if (e.type === 'buttonby-seen') audio.setPiece('buttonby'); if (e.type === 'fright' || e.type === 'eye') audio.setPiece('shell');
   if (e.type === 'wend-done' || e.type === 'buttonby-done' || (e.type === 'respawn' && isNight() && level.boss && s.x < level.boss.x0 + 3)) audio.setPiece(level.id);
-  if (isTall()) tallNews(e);
+  if (isTall()) tallNews(e); if (isAiry()) airyNews(e);
   if (e.type === 'caught') { freeze = 0.07; stage.kick(0.75); stage.flashHurt(); }
   if (e.type === 'rush') stage.kick(0.6); else if (e.type === 'unroll' && Math.abs(e.x - s.x) < 14) stage.kick(0.25);
   if (e.type === 'boss-land') stage.kick(0.6);
@@ -273,6 +274,15 @@ function tallNews(e: GameEvent) {
   if (e.type === 'bud-wet' && !e.n) ui.hint('It has had enough to drink. Now it wants the sun.', 'now');
   if (e.type === 'strike') stage.kick(e.n ? 0.12 : 0.25); if (e.type === 'sneeze') { freeze = 0.05; stage.kick(1); }
   if (e.type === 'respawn' && level.boss && s.x < level.boss.x0 + 3 && !(bout(s)?.parts === 3)) { audio.setPiece(level.id); const n = bout(s)?.parts ?? 0; spots.slice(level.blooms.length).forEach((b, i) => { if (i >= n) b.r = 0; }); paintLife(spots); }
+}
+/** World 5's two keepers, and what is heavy there. */
+function airyNews(e: GameEvent) {
+  if (e.type === 'starch-wake') { audio.setPiece('starch'); stage.kick(0.4); wrong = 0; } if (e.type === 'flatly-wake') { audio.setPiece('flatly'); stage.kick(0.6); wrong = 0; }
+  if (e.type === 'starch-hit' || e.type === 'flatly-hit') { freeze = 0.14; stage.kick(0.9); } if (e.type === 'starch-done' || e.type === 'flatly-done') { audio.setPiece(level.id); stage.kick(0.6); }
+  if (e.type === 'starch-land') stage.kick(0.5); if (e.type === 'flatly-land') stage.kick(1); if (e.type === 'press-down' && Math.abs(e.x - s.x) < 12) stage.kick(0.35); if (e.type === 'bumped') stage.kick(0.25);
+  if (e.type === 'pressed' && ++wrong % 3 === 1) ui.hint('You are pressed flat for a moment. Be in the air when she comes down.', 'now');
+  if (e.type === 'starch-puff' && s.noon?.starch?.hp === 2) ui.hint('He is full of wind now. Wait until he comes down on you, and be beside him.', 'now');
+  if (e.type === 'respawn' && level.boss && s.x < level.boss.x0 + 3 && (s.noon?.starch ?? s.noon?.flatly)?.mode === 'sleep') audio.setPiece(level.id);
 }
 function hints() {
   level.signs.forEach((h, i) => { if (!hinted.has(i) && (h.side ?? s.side) === s.side && Math.abs(s.x - h.x) < 2.2 && Math.abs(s.y - h.y) < 3 && (!h.needsDash || s.hasDash)) { hinted.add(i); spoke = i; ui.hint(h.text, isNoon() || isNight() || isTall() || isAiry() ? 'brief' : undefined); } });
@@ -376,7 +386,7 @@ function frame(now: number) {
   stage.measure(ms); if (mode !== 'map') advance(dt, inp); draw(dt);
 }
 // '#manual-harbor' opens a development build at that level; the test scripts then drive it frame by frame.
-const [, name = '', nth = '0'] = manual ? location.hash.split('-') : [], home = houseRoom(name, Number(nth) || 0); if (home) for (const web of [ONE, TWO, NIGHTS, FOUR]) { const n = web.nodes.find(n => n.house === name); if (n) inside = web.kept(n.id); }
+const [, name = '', nth = '0'] = manual ? location.hash.split('-') : [], home = houseRoom(name, Number(nth) || 0); if (home) for (const web of [ONE, TWO, NIGHTS, FOUR, FIVE]) { const n = web.nodes.find(n => n.house === name); if (n) inside = web.kept(n.id); }
 if (manual && NIGHT_IDS.includes(name)) nightPlaces(true); if (manual && TALL_IDS.includes(name)) tallPlaces(true); if (manual && AIRY_IDS.includes(name)) airyPlaces(true);
 const first = manual ? Math.max(0, levels.findIndex(l => l.id === location.hash.split('-')[1])) : 0;
 /** Builds what lies behind the title. This takes the browser's whole attention for a while, so the title and its line of waiting are let onto the screen first. */

@@ -12,6 +12,8 @@ import { airySky, bubbles, type AirySky } from './airy-sky';
 
 interface Place { sky: AirySky; look?: Partial<Look>; floor: AiryFloor; dust: number; /** how thick the grass stands, 0: none */ grass?: number; rays?: boolean; bubbles?: number; dress?(b: Bags): void }
 const TAU = Math.PI * 2, MEADOW: Theme = { blade: [[0x5f7a2a, 0xe2cf5a], [0x7a8a30, 0xf0dc78], [0x4f7030, 0xc9c652], [0x8a7a34, 0xf4d98a]], moss: [0x7d8f34, 0xd8cf5c], pebble: [0xc9b3a0, 0xa99aa8, 0xe2cfb4], stem: 0x8a9a48, vein: 0xf4efb0, soil: [0x6a4030, 0x8a5a3a, 0x5a3430, 0xa8744a], petal: [0xd9523c, 0xf3bd48, 0x5f86c8, 0xfff4e2], heart: 0xf3a83a };
+/** Up here nearly everything is white, so there is less of every light. */
+const HIGHLIGHT = { keyPower: [1.1, 1.85] as [number, number], backPower: [1.2, 1.7] as [number, number], hemiPower: [0.85, 0.8] as [number, number], bloom: 0.16, bloomAt: 1, exposure: 0.95 };
 const DAY = { low: 0xe8b27a, mid: 0xffdca4, top: 0x6fb4d6, sun: 0xfff0b8, cloth: 0xfff3df }, HIGH = { low: 0xc9a4c4, mid: 0xffd9b4, top: 0x5a9fd4, sun: 0xffeab0, cloth: 0xfff6ea }, ROOM = { low: 0x5c342c, mid: 0xb9785a, top: 0x86bcd8, sun: 0xffd890, cloth: 0xfff0da };
 const X1 = () => level.goal.x + 24;
 const topAt = (x: number, none = -9) => level.solids.reduce((y, o) => (o.kind === 'ground' && x > o.x - 0.5 && x < o.x + o.w + 0.5 && !(level.solids.length > 30 && o.h > 30) ? Math.max(y, o.y + o.h) : y), none);
@@ -96,7 +98,7 @@ export const airyPlace = (id: string) => (): Scenery => {
   b.glow.build(sceneMat({ emissive: 0xffffff, emissiveIntensity: 1.1, roughness: 0.35 }, { glowColor: true, rim: 0.4 }), group, false, false); if (b.glows.a.length) group.add(glowCards(b.glows));
   const dust = pollen(p.dust), rays: number[][] = []; if (p.rays || !soft) scatter(12, 61, (x, r) => rays.push([x + 5, topAt(x, 0) + 13 + r() * 5, -5.5 - r() * 5, 17 + r() * 8, 0.5 + r() * 0.5])); const light = shafts(rays, p.sky.sun, 0.5); group.add(airySky(p.sky), light, dust); const r = rng(83), foam = p.bubbles ? bubbles(Array.from({ length: p.bubbles }, () => [-16 + r() * (x1 + 16), topAt(level.goal.x * r(), 0), -2.4 - r() * 9, 0.1 + r() * r() * 0.55])) : null; if (foam) group.add(foam);
   const low = new THREE.Color(p.sky.low), mid = new THREE.Color(p.sky.mid);
-  return { group, horizon, look: { key: [0xd0c8dc, 0xffe2b0], keyPower: [1.5, 2.7], back: [0xffd0a8, 0xffc070], backPower: [2, 3], sky: [0x8f9ec4, 0xdceaff], ground: [0x5a4a5c, 0xd8a87a], hemiPower: [1.15, 1.45], fog: [32, 110], bloom: 0.34, corners: 0.7, ...p.look },
+  return { group, horizon, look: { key: [0xd0c8dc, 0xffe2b0], keyPower: [1.5, 2.7], back: [0xffd0a8, 0xffc070], backPower: [2, 3], sky: [0x8f9ec4, 0xdceaff], ground: [0x5a4a5c, 0xd8a87a], hemiPower: [1.15, 1.45], fog: [32, 110], bloom: 0.34, corners: 0.7, ...(p.sky.mode === 'clouds' || p.sky.mode === 'flat' ? HIGHLIGHT : null), ...p.look },
     update(f) { const w = AIR.wake; w.value += (Math.max(lifeAt(f.hx, f.hy + 1), U.uDawn.value) - w.value) * (1 - Math.exp(-0.9 * f.dt)); dampen(horizon.copy(low).lerp(mid, 0.6), w.value); },
     setQuality(q) { (dust.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.floor(170 * [0.3, 0.6, 1][q]); if (foam) (foam.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.floor(p.bubbles! * [0.4, 0.7, 1][q]); light.visible = q > 0; } };
 };

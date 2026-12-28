@@ -12,7 +12,7 @@ export const CLOTHS: [number, number, 'plain' | 'stripes' | 'checks' | 'dots' | 
 /** The colour of cloth number `k` at (u, v), both in units of length; `d`: how far from its lower edge. */
 export function cloth(o: THREE.Color, k: number, u: number, v: number, d = 9) {
   const [a, b, how] = CLOTHS[((k % CLOTHS.length) + CLOTHS.length) % CLOTHS.length], f = (x: number) => x - Math.floor(x);
-  const on = how === 'stripes' ? f(u * 1.7) < 0.42 : how === 'checks' ? f(u * 1.2) < 0.5 !== f(v * 1.2) < 0.5 : how === 'dots' ? Math.hypot(f(u * 1.6 + (Math.floor(v * 1.6) % 2) * 0.5) - 0.5, f(v * 1.6) - 0.5) < 0.24 : how === 'hem' ? d < 0.35 && d > 0.12 : false; return o.set(on ? b : a);
+  const on = how === 'stripes' ? f(u * 1.25) < 0.42 : how === 'checks' ? f(u * 0.8) < 0.5 !== f(v * 0.8) < 0.5 : how === 'dots' ? f(v * 1.1) < 0.4 : how === 'hem' ? d < 0.35 && d > 0.12 : false; return o.set(on ? b : a);
 }
 /** A clothes-peg, standing, its mouth at (x, y, z). */
 export function peg(m: Mesher, x: number, y: number, z: number, s = 1, tilt = 0, c: readonly [number, number] = PEG) {
@@ -22,10 +22,10 @@ export function peg(m: Mesher, x: number, y: number, z: number, s = 1, tilt = 0,
 /** Something that hangs on a line: sheet, shirt, trousers, sock or towel; (x, y) the middle of its upper edge. */
 export function hung(b: Bags, x: number, y: number, z: number, what: 'sheet' | 'shirt' | 'trousers' | 'sock' | 'towel', s: number, k: number, seed: number) {
   const m = b.thin.at(x), sway = (v: number) => 0.13 * s * v * v, fold = (u: number, v: number, w: number) => 0.13 * s * Math.sin(u * w * 3.1 + seed * 7) * (0.35 + v) + 0.07 * Math.sin(u * w * 7 + seed);
-  const flat = (cx: number, w: number, l: number, y0 = y, taper = 0, nu = 14, nv = 8) => sheet(m, nv, nu, (v, u) => { const q = (u - 0.5) * w * (1 + taper * v); return [cx + q, y0 - v * l + 0.05 * s * Math.sin(u * 13 + seed) * v, z + fold(u, v, w)]; }, (v, u, o) => { cloth(o, k, (u - 0.5) * w * 1.1 + 40, v * l + 40, (1 - v) * l); }, v => sway(v));
-  if (what === 'sheet') flat(x, 3.4 * s, 3.6 * s, y, 0, 18, 9); else if (what === 'towel') flat(x, 1.5 * s, 2.6 * s, y, 0, 8, 7);
-  else if (what === 'shirt') { flat(x, 1.9 * s, 2.5 * s, y, 0.08, 12, 8); for (const d of [-1, 1]) sheet(m, 7, 5, (v, u) => [x + d * (0.85 + v * 0.75 + (u - 0.5) * 0.45 * (1 - v * 0.2)) * s, y - (v * 2.0 + Math.abs(u - 0.5) * 0.1) * s - 0.05, z + 0.12 * Math.sin(u * 6 + seed) - 0.05], (v, u, o) => { cloth(o, k, u * 0.6 + 40, v * 2 + 40, (1 - v) * 2); }, v => sway(v)); }
-  else if (what === 'trousers') { flat(x, 1.5 * s, 0.9 * s, y, 0, 8, 3); for (const d of [-1, 1]) flat(x + d * 0.42 * s, 0.68 * s, 2.3 * s, y - 0.85 * s, 0.1, 6, 7); }
+  const flat = (cx: number, w: number, l: number, y0 = y, taper = 0, nu = 18, nv = 14) => sheet(m, nv, nu, (v, u) => { const q = (u - 0.5) * w * (1 + taper * v); return [cx + q, y0 - v * l + 0.05 * s * Math.sin(u * 13 + seed) * v, z + fold(u, v, w)]; }, (v, u, o) => { cloth(o, k, (u - 0.5) * w * 1.1 + 40, v * l + 40, (1 - v) * l); }, v => sway(v));
+  if (what === 'sheet') flat(x, 3.4 * s, 3.6 * s, y, 0, 28, 20); else if (what === 'towel') flat(x, 1.5 * s, 2.6 * s, y, 0, 14, 14);
+  else if (what === 'shirt') { flat(x, 1.9 * s, 2.5 * s, y, 0.08, 18, 14); for (const d of [-1, 1]) sheet(m, 11, 6, (v, u) => [x + d * (0.85 + v * 0.75 + (u - 0.5) * 0.45 * (1 - v * 0.2)) * s, y - (v * 2.0 + Math.abs(u - 0.5) * 0.1) * s - 0.05, z + 0.12 * Math.sin(u * 6 + seed) - 0.05], (v, u, o) => { cloth(o, k, u * 0.6 + 40, v * 2 + 40, (1 - v) * 2); }, v => sway(v)); }
+  else if (what === 'trousers') { flat(x, 1.5 * s, 0.9 * s, y, 0, 8, 3); for (const d of [-1, 1]) flat(x + d * 0.42 * s, 0.68 * s, 2.3 * s, y - 0.85 * s, 0.1, 8, 12); }
   else sheet(m, 10, 7, (v, u) => { const a = u * TAU, r = 0.3 * s * (1 + 0.12 * Math.sin(v * 5)), bend = v > 0.6 ? (v - 0.6) / 0.4 : 0; return [x + Math.cos(a) * r + bend * 0.75 * s, y - Math.min(v, 0.72) * 2.4 * s + Math.sin(a) * r * bend * 0.8 - bend * 0.1, z + Math.sin(a) * r * 0.6 * (1 - bend * 0.3)]; }, (v, _u, o) => { const c = CLOTHS[1 + (k % 5)]; o.set(v < 0.12 || v > 0.86 ? c[1] : Math.floor(v * 11) % 2 ? c[0] : c[1]); }, v => sway(v));
   const w = what === 'sheet' ? 1.5 : what === 'shirt' ? 0.7 : what === 'sock' ? 0 : 0.55; for (const d of w ? [-1, 1] : [0]) peg(b.firm.at(x), x + d * w * s, y - 0.05, z + 0.02, 0.62 * s + 0.12, d * 0.1);
 }
@@ -44,7 +44,7 @@ function wallOf(m: Mesher, o: Solid, seed: number, a: number, b: number, cap: [n
 }
 /** Cloud, that is, washing: a heap of soft linen, flat where one walks. */
 function cloudOf(b: Bags, o: Solid, seed: number) {
-  const x0 = o.x, x1 = o.x + o.w, top = o.y + o.h, m = b.firm.at((x0 + x1) / 2), r = rng(Math.floor(seed * 71) + 3), tint = (c: THREE.Vector3 | { x: number; y: number; z: number }, q: THREE.Color) => { const d = clamp((top - c.y) / Math.min(o.h + 0.8, 4.4), 0, 1); mixc(q, 0xfffaf0, 0xc3b8de, d * 0.95); q.lerp(Q.set(0xffd9a8), 0.22 * smoothstep(noise(c.x * 0.4, c.y * 0.5, c.z * 0.4), 0.45, 0.8)); };
+  const x0 = o.x, x1 = o.x + o.w, top = o.y + o.h, m = b.firm.at((x0 + x1) / 2), r = rng(Math.floor(seed * 71) + 3), tint = (c: THREE.Vector3 | { x: number; y: number; z: number }, q: THREE.Color) => { const d = clamp((top - c.y) / Math.min(o.h + 0.8, 4.4), 0, 1); mixc(q, 0xf2e6dc, 0x9a93d0, d * 0.95); q.lerp(Q.set(0xffc38a), 0.3 * smoothstep(noise(c.x * 0.4, c.y * 0.5, c.z * 0.4), 0.45, 0.8)); };
   lump(m, o, (c, _n, q) => tint(c, q), { round: 1.5, bulge: 0.3, rough: 0.16, roll: Math.min(0.5, o.h * 0.3), step: 0.55, zF: 1.7, zB: -4.2, f: 0.8 });
   // Folds that hang over the edge and swell below.
   const n = Math.round(o.w * 1.05); for (let i = 0; i < n; i++) { const x = lerp(x0 + 0.5, x1 - 0.5, (i + 0.5) / n) + (r() - 0.5) * 0.6, R = 0.75 + r() * 0.85, y = top - 0.35 - R * 0.8 - r() * Math.max(0, Math.min(o.h, 4) - 1.3), z = 0.55 + r() * 0.6; m.add(new THREE.SphereGeometry(1, 12, 8).scale(clamp(R * 1.25, 0.4, Math.min(x - x0, x1 - x) + 0.35), R * 0.82, R).translate(x, Math.min(y, top - R * 0.82 - 0.04), z), (X, Y, Z, q) => tint({ x: X, y: Y, z: Z }, q)); }
