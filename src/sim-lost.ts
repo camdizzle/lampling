@@ -9,7 +9,7 @@ export interface LostState { /** the basket he has chosen, or -1 */ pick: number
 export interface OddState { /** per drum: where it is, in pictures; a whole number is a picture seen from the front */ turn: number[]; /** the picture it has stopped at, or -1 */ at: number[]; /** seconds since that drum was stopped */ held: number[]; /** how many times it did not fit */ missed: number; /** seconds since all three stand, 0 before */ still: number; /** seconds since they agreed, 0 before */ done: number }
 export const LOST = { gift: 2.6 };
 /** `every`: seconds a drum shows one picture, for each of the three; `slower`: that much longer after each miss, up to `most`. `sway`: the part of that time in which it turns on. `wait`: how long three that do not fit stand still. `mercy`: after so many misses the last one stops right. */
-export const ODD = { every: [1.0, 1.25, 1.1], slower: 0.25, most: 2.2, sway: 0.3, wait: 1.5, mercy: 3, gift: 2.6, pictures: 3 };
+export const ODD = { every: [1.0, 1.25, 1.1], slower: 0.25, most: 2.2, sway: 0.3, wait: 1.5, mercy: 2, gift: 2.6, pictures: 3 };
 const on = (x: number, y: number, [x0, x1, top]: readonly [number, number, number]) => x > x0 - 0.3 && x < x1 + 0.3 && Math.abs(y - top) < 0.12;
 
 export const LOST_RULE: HouseRule<LostState> = {

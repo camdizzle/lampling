@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { addLevels, levels, useLevel } from '../src/level';
 import { clone, create, step, type State } from '../src/sim';
 import { WEND as W, doorOf, filled, knocks, matAt, placeOf, wendView, wide, type WendState } from '../src/sim-wend';
@@ -6,6 +6,9 @@ import { solve } from '../tools/bot';
 import { meetWend } from '../tools/routes/wend';
 import { win } from '../tools/routes/ways';
 import { ROOM, WIDE, X, many, meet, type Window } from './wend-player';
+
+// Many whole plays in one test: on a busy machine that takes longer than the usual five seconds.
+vi.setConfig({ testTimeout: 30000 });
 
 const still = { x: 0, jump: false, dash: false };
 beforeAll(() => { addLevels([ROOM]); useLevel(levels.indexOf(ROOM)); });

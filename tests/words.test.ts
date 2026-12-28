@@ -8,6 +8,9 @@ import { isOpen, loadSave, progressOf, record, store } from '../src/save';
 import { create } from '../src/sim';
 import { duskNews, endWords, ended, greeting, heardNews, unlit } from '../src/world-words';
 
+// Many whole plays in one test: on a busy machine that takes longer than the usual five seconds.
+vi.setConfig({ testTimeout: 30000 });
+
 const KEY = 'lampling.world1', FIRST = ['orchard', 'glasshouse', 'harbor', 'nest', 'reef', 'flats', 'legs'], SECOND = ['orchard', 'glasshouse', 'harbor', 'nest', 'reef', 'hours', 'flats', 'legs'], ONE = PLAYED.map(k => node(k).level!);
 let kept: Record<string, string> = {};
 const box = (d: unknown) => { kept = d ? { [KEY]: JSON.stringify(d) } : {}; vi.stubGlobal('localStorage', { getItem: (k: string) => kept[k] ?? null, setItem: (k: string, v: string) => { kept[k] = v; }, removeItem: (k: string) => { delete kept[k]; } }); };
@@ -55,9 +58,10 @@ describe('no line is wrong at any stage', () => {
     if (/Both lanterns/.test(s)) expect(!!d.records.glasshouse?.done && !!d.records.harbor?.done, s).toBe(true);
     if (/One of the two lanterns/.test(s)) expect([d.records.glasshouse, d.records.harbor].filter(r => r?.done).length, s).toBe(1);
     if (/still curled/.test(s)) expect(d.records.nest?.done, s).toBeFalsy();
-    const n = / in the garden/.test(s) ? null : /(One|Two|Three) places?.* still dark/.exec(s); if (n) expect(['', 'One', 'Two', 'Three'][dark], s).toBe(n[1]);
+    const n = / in the (garden|sky)/.test(s) ? null : /(One|Two|Three) places?.* still dark/.exec(s); if (n) expect(['', 'One', 'Two', 'Three'][dark], s).toBe(n[1]);
     const asleep = /(One|Two|Three) houses? still (has its lamp|have their lamps) on/.exec(s); if (asleep) expect([ended(d, 2), ['', 'One', 'Two', 'Three'][unlit(d, 2).length]], s).toEqual([true, asleep[1]]);
     if (/sitting where she always sat|everybody is home/.test(s)) expect([ended(d, 2), unlit(d, 2).length], s).toEqual([true, 0]);
+    if (/The sky is dry/.test(s)) expect([ended(d, 4), unlit(d, 4).length], s).toEqual([true, 0]); const sky = /(One|Two|Three) places?.* still dark in the sky/.exec(s); if (sky) expect([ended(d, 4), ['', 'One', 'Two', 'Three'][unlit(d, 4).length]], s).toEqual([true, sky[1]]);
     if (/watching where he puts/.test(s)) expect([ended(d, 3), unlit(d, 3).length], s).toEqual([true, 0]); const garden = /(One|Two|Three) places?.* still dark in the garden/.exec(s); if (garden) expect([ended(d, 3), ['', 'One', 'Two', 'Three'][unlit(d, 3).length]], s).toEqual([true, garden[1]]);
     expect(s).not.toMatch(/[\u2014]|undefined|\s$|Four (?!Million|places are still wide)|World 2/);
   };
@@ -69,7 +73,7 @@ describe('no line is wrong at any stage', () => {
         const can = levels.map((_, i) => i).filter(i => isOpen(d, i)), fresh = can.filter(i => !d.records[levels[i].id]?.done); if (!fresh.length) break; const from = pick(5) ? fresh : can, k = levels[from[pick(from.length)]].id, first = !d.records[k]?.done;
         const c = card(d, k); truth(c.head, d, first); truth(c.line, d, first); if (k === 'hauler') expect(c.line).toMatch(/rolled up/); d = loadSave(); truth(greeting(d), d, false);
       }
-      expect(unlit(d, 0).length + unlit(d, 1).length).toBe(0); expect(greeting(d)).toBe(webOf(3) ? 'Good morning. He is watching where he puts his feet.' : webOf(2) ? 'Good morning. She is sitting where she always sat.' : 'The lamps are lit and Old Vigil is asleep. Come in quietly.');
+      expect(unlit(d, 0).length + unlit(d, 1).length).toBe(0); expect(greeting(d)).toBe(webOf(4) ? 'The sky is dry. It has been put back.' : webOf(3) ? 'Good morning. He is watching where he puts his feet.' : webOf(2) ? 'Good morning. She is sitting where she always sat.' : 'The lamps are lit and Old Vigil is asleep. Come in quietly.');
     }
   };
   it.each(starts)('%s, played on in many orders', (_, make) => play(make));
