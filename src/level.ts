@@ -95,9 +95,9 @@ export interface BossData { x0: number; x1: number; y: number; lamps: Pt[]; /** 
 export interface Gate { x: number; w: number }
 export interface Roll { stops: number[]; speed: number[]; r: number; y: number }
 /** The bonus houses there are. A new one is written in levels/houses.ts, sim-house.ts and houses.ts. */
-export type HouseKind = 'shadow' | 'moths' | 'drums' | 'drowsy' | 'dreams' | 'spare' | 'sail' | 'cup' | 'post' | 'drawers' | /** no bonus house, and on no board: the hidden room of the worlds */ 'row';
-/** A hidden hook, and how it is hidden. `hush`: whoever stands still for `secs` seconds, no more than `near` from the middle of the breathing hill `hill`, is blown `up` by its next breath; from `shows` seconds on something is seen of it. `cover`: a false wall over this box, which he walks through. */
-export interface HookData extends Pt { hush?: { hill: number; near: number; shows: number; secs: number; up: number }; cover?: { x: number; y: number; w: number; h: number } }
+export type HouseKind = 'shadow' | 'moths' | 'drums' | 'drowsy' | 'dreams' | 'spare' | 'sail' | 'cup' | 'post' | 'drawers' | /** no bonus houses, and on no board: the hidden room of the worlds, and the lamplighter's store */ 'row' | 'chest';
+/** A hidden door, and what stands before it: its foot is at (x, y). `turn`: which of the lamplighter's stores is behind it (levels/house-chest.ts). `duck`: only for whoever is behind the scenery, and he gets there by making himself small for `secs` seconds on the parcel from x0 to x1 whose top is at y; `back`: so many seconds he stays there. `gift`: only so many seconds after the house it is in has given its gift. `clears`: whoever goes through has finished the level. */
+export interface SecretData extends Pt { turn: number; duck?: { x0: number; x1: number; y: number; secs: number; back: number }; gift?: number; clears?: true }
 export interface LevelData {
   id: string; name: string; line: string; dashFromStart: boolean;
   start: Pt; /** Falling below this is a fall. */ floor: number; /** Where it lies higher, such as over clouds. */ floors?: { x0: number; x1: number; y: number }[]; solids: Solid[]; blooms: Pt[]; posts: Pt[]; motes: Pt[]; relics: Pt[]; drums: Pt[]; thorns: Box[];
@@ -119,7 +119,7 @@ export interface LevelData {
   /** A bonus house (levels/houses.ts, sim-house.ts), which one of its versions, and the part of it that should be in the picture. */ house?: HouseKind; turn?: number; view?: { x0: number; x1: number; y0: number; y1: number; /** how steeply the camera looks down, in degrees; without it, hardly at all */ tilt?: number; /** at least this high it also shows whatever is `follow` above his feet */ follow?: number };
   /** Heaps of stones (`star`): once the last of a heap is lit, all rise by their `mx`, `my`, then travel by `dx`, `dy` in `secs`, and lie down again `stay` seconds after they were lit; 0: never. */ heaps?: { stay: number; dx?: number; dy?: number; secs?: number }[];
   /** The long row: between x0 and x1 the house comes down behind him. It sets off `behind` him at `speed`, each time `slower`, but never under `least`; whoever it catches is set down at this post. */ rush?: { x0: number; x1: number; behind: number; speed: number; slower: number; least: number; post: number };
-  /** One of the three hidden hooks (sim-hook.ts). */ hook?: HookData;
+  /** One of the three hidden doors (sim-secret.ts). */ secret?: SecretData;
   /** World 1: this level's own extras draw its platforms, brambles and thorns, as every level of world 2 does. */ own?: true;
 }
 

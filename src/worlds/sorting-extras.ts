@@ -52,7 +52,7 @@ export function createExtras(): Extras {
   const group = new THREE.Group(), paper = paperMat(0.34), O = new THREE.Object3D(), kinds = new Map<string, { h: number; ids: number[] }>(), bag = new Bag(60); group.name = 'sorting-extras';
   level.solids.forEach((o, i) => {
     if (o.kind === 'bramble') { const k = `${o.h.toFixed(2)}|${o.h === 2.5 ? i % 3 : 0}`; if (!kinds.has(k)) kinds.set(k, { h: o.h, ids: [] }); kinds.get(k)!.ids.push(i); }
-    if (o.kind === 'leaf') { const s = bag.at(o.x); if (o.y + o.h === 6.7) hatch(s, o); else rack(s, o, o.w > 4 ? 6 : 0, o.w > 4 ? 0 : 0.9); }
+    if (o.kind === 'leaf' && !o.skin) { const s = bag.at(o.x); if (o.y + o.h === 6.7) hatch(s, o); else rack(s, o, o.w > 4 ? 6 : 0, o.w > 4 ? 0 : 0.9); }
   });
   bag.build(woodMat({ keep: 0.34, rim: 0.4 }), group, true);
   const bales = [...kinds.values()].map(({ h, ids }, k) => { const m = new THREE.InstancedMesh(baleGeo(h, k + 1), paper, ids.length); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(m); return { m, ids }; });

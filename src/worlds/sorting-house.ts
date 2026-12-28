@@ -1,5 +1,6 @@
 /** The post house itself: counters the hero walks on, towers of pigeonholes, and the glass roof with the evening in it. */
 import * as THREE from 'three';
+import { level } from '../level';
 import { clamp, lerp } from '../scenery-kit';
 import { C, DARK, GOLD, GREEN, GX, GY, GZ, NX, NZ, OAK, PAPER, PLUM, V, WAX, XX, YY, ZZ, at, board, box, card, cyl, h1, kindOf, lathe, lying, noise, pick, rng, slab, standing, type House, type Soup } from './sorting-kit';
 
@@ -149,6 +150,8 @@ export function floors(b: House) {
   for (const [a, e, y] of [[183, 186, 16.1], [188.4, 195, 16.1], [183, 192, 13.2], [186, 195, 10.3], [183, 192, 7.4], [186, 195, 4.5]]) shelf(b, a, e, y, 1.15, -2, a + y, a > 183, e < 195);
   deck(b, 179.4, 192, 1.6, FRONT, -2.4, 26); front(b, 174.6, 192, 1.6, -9, FRONT, 26, 0); side(b, 192, 1.6, -1.3, 1, FRONT, -2.4, 27); slab(b.near.at(177), 177, 2.85, FRONT - 0.1, 4.8, 2.5, 0.2, OAK[3], GX); b.holes.add(V(174.8, 1.65, FRONT + 0.012), XX, 4.4, 2.4, 0.88, 0.8, 91, { lit: 0.2, tone: 1 }); b.holes.add(V(179.4, 1.6, 1.8), NZ, 3.8, 2.5, 0.7, 0.62, 92, { lit: 0.25, tone: 1 }); slab(b.near.at(179), 179.3, 2.85, FRONT, 0.24, 2.5, 0.2, OAK[2], GY);
   b.holes.add(V(174.6, 1.6, -2.38), XX, 8.9, 2.55, 0.89, 0.64, 96, { lit: 0.16, tone: 0, deep: 0.8, dim: 0.4 }); b.holes.add(V(191, -1.3, -4.6), XX, 4, 3.6, 0.8, 0.72, 97, { lit: 0.24, tone: 0, deep: 0.8, dim: 0.3 }); deck(b, 192, 197.2, -1.3, FRONT, BACK, 28); front(b, 192, 197.2, -1.3, -9, FRONT, 28, 1); wall(b, 195, 197.2, 1.3, 26, 1, 8); b.holes.add(V(195, 1.3, -2), ZZ, 3.8, 24, 0.95, 0.83, 95, { lit: 0.14 });
+  { // The white parcel over the yard, on two long cords.
+    const o = level.solids.find(o => o.skin === 'white')!, x1 = o.x + o.w; parcel(b, o.x, x1, o.y + o.h, o.y, 1.45, -1.45, C(0xf2ead8), C(0xc8443c), 5); for (const x of [o.x + 0.5, x1 - 0.5]) for (const z of [1.3, -1.3]) b.near.at(x).add(cyl(0.035, 0.035, 16, 5), C(0xc8443c), at(x, o.y + o.h + 8, z)); }
   street(b, 197.2, 224, -1.3, -9, 2); street(b, 224, 240, -1.3, -9, 7); endWall(b, 222, 224, -1.3, 11, 1);
 }
 export { clamp, lerp, tint, STONE, MOSS, MOSSL, GX, GY, GZ, noise, lying, NX };

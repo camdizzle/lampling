@@ -581,8 +581,11 @@ export class Engine {
         this.hush(0.4, 1.8, t); this.note('kalimba', midi('D5'), t, 0.5); this.note('glass', midi('A6'), t + 0.02, 0.2);
         (['A4', 'D5', 'E5', 'A5', 'B5', 'E6', 'A6'] as const).forEach((n, k) => { this.note('kalimba', midi(n), t + 0.16 + k * 0.1, 0.4); this.note('glass', midi(n) + (k > 4 ? 0 : 12), t + 0.18 + k * 0.1, 0.15); });
         for (const m of [45, 57, 64, 71]) this.tone(m, m, t + 0.6, 0.3, 2.2, 0.08, 'triangle', 1200); break;
-      case 'snore': // The breath he has been saving up.
-        this.whoosh(140, 1500, 320, t, 1.5, 0.5, 0.55); this.tone(38, 62, t, 0.08, 0.9, 0.22, 'triangle', 700); this.note('glass', midi('E6'), t + 0.03, 0.3); break;
+      case 'behind': // Through the paper, and everything is further off.
+        this.hush(0.5, 1.2, t); this.whoosh(1500, 260, 180, t, 0.6, 0.34, 0.7); this.tone(62, 45, t, 0.01, 0.4, 0.2, 'triangle', 900); this.note('kalimba', midi('A4'), t + 0.3, 0.26); this.note('kalimba', midi('D5'), t + 0.42, 0.26); break;
+      case 'front': this.whoosh(300, 1500, 700, t, 0.35, 0.2, 0.6); this.note('kalimba', midi('A4'), t + 0.05, 0.22); break;
+      case 'secret': // A latch, and a room nobody has aired.
+        this.hush(0.4, 1.2, t); this.note('block', midi('D4'), t, 0.4); this.whoosh(260, 900, 420, t + 0.06, 0.7, 0.26, 0.6); (['D5', 'E5', 'A5', 'B5'] as const).forEach((n, k) => this.note('kalimba', midi(n), t + 0.14 + k * 0.11, 0.34)); break;
       case 'post':
         this.hush(0.75, 0.6, t); this.whoosh(1800, 2800, 700, t, 0.3, 0.16, 0.7);
         this.note('kalimba', midi('A4'), t + 0.05, 0.4); this.note('glass', midi('E5'), t + 0.19, 0.38); this.note('kalimba', midi('F#5'), t + 0.33, 0.32);

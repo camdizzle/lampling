@@ -29,6 +29,8 @@ ground(183, 192, 7.4, 0.4); bales(190.4, 7.4, 2.5);
 ground(186, 195, 4.5, 0.4); bales(188, 4.5, 2.5, 3);
 ground(179.4, 192, 1.6, 10); bales(182, 1.6, 2.5); bales(188, 1.6, 2.5, 3);
 ground(192, 224, -1.3, 7); bales(195.1, -1.3, 2.6, 2); ground(222, 224, 11, 12.3);
+// Out in the yard a white parcel hangs on its two cords, addressed to nobody. Last, so that everything else keeps its number.
+const WHITE = { x0: 203.4, x1: 206.4, y: 1.4 }; solids.push({ kind: 'leaf', x: WHITE.x0, y: 0.2, w: WHITE.x1 - WHITE.x0, h: WHITE.y - 0.2, skin: 'white' });
 
 const r = (kind: Spawn['kind'], x: number, y: number): Spawn => ({ kind, x, y, range: 0, roams: true });
 const pts = (a: [number, number][]) => a.map(([x, y]) => ({ x, y })) as Pt[];
@@ -43,12 +45,12 @@ export const sorting: LevelData = {
     ...line(114.6, 118.6, 3.9, 3), ...line(124, 124, 6.8, 1), ...line(112.6, 124.6, 9.7, 5), ...line(127.3, 127.3, 9.7, 1), ...line(159, 165, 16.4, 5), ...line(172.8, 172.8, 14.2, 1), ...line(187.2, 187.2, 14.8, 1), ...line(193.6, 193.6, 11.9, 1), ...line(184.4, 184.4, 9, 1), ...line(193.6, 193.6, 6.1, 1), ...line(184.4, 184.4, 4.4, 1), ...line(193.6, 193.6, 0.4, 1), ...line(198.6, 204, -0.4, 4),
   ],
   relics: pts([[54.4, 3.8], [85, 7.7], [180.6, 2.5]]), drums: [], thorns: [], dash: null, waters: [], bubbles: [], winds: [],
-  goal: { x: 211, y: -1.3 },
+  goal: { x: 211, y: -1.3 }, secret: { x: 221.5, y: -1.3, turn: 0, clears: true, duck: { ...WHITE, secs: 5, back: 8 } },
   spawns: [
     { kind: 'stamper', x: 30, y: 0, range: 1.6 }, { kind: 'snuffer', x: 53.2, y: 0, range: 0.6 }, { kind: 'moth', x: 51.6, y: 8.2, range: 2 },
     { kind: 'stamper', x: 73, y: 1.5, range: 1.4 }, r('snuffer', 81.4, 1.5), r('snuffer', 84.4, 1.5),
     r('snuffer', 117, 3), { kind: 'snuffer', x: 125.8, y: 3, range: 1.2 }, r('stamper', 117.4, 5.9), { kind: 'moth', x: 121, y: 11, range: 2 },
     r('stamper', 159.8, 10.3), r('snuffer', 163, 10.3), r('stamper', 166.4, 10.3),
   ],
-  signs: [{ x: 6, y: 0, text: 'Dash into the bales with Shift or X.' }, { x: 18.6, y: 0, text: 'Too springy to squash. Dash it, or use it.' }],
+  signs: [{ x: 6, y: 0, text: 'Dash into the bales with Shift or X.' }, { x: 18.6, y: 0, text: 'Too springy to squash. Dash it, or use it.' }, { x: 204.9, y: 1.4, text: 'A white parcel, and no address. On the lid it says: THIS SIDE DOWN.' }],
 };
