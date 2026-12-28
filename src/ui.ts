@@ -280,8 +280,10 @@ export function createUI(h: UIHandlers & Bell): UI {
   const setSwitch = (b: HTMLElement, on: boolean) => { b.setAttribute('aria-checked', String(on)); b.querySelector('em')!.textContent = on ? 'On' : 'Off'; };
   const soundSwitch = $('.lp-switch[data-act=mute]'), gentleSwitch = $('[data-act=gentle]'), carryBtn = $('[data-act=carry]');
   let gentle = false;
+  /** The one house in which he can be hurt. */
+  const guarded = () => level.house === 'chest' && level.turn === 2;
   /** In a bonus house there is nothing to be gentle about. The hero can only be carried while there is a post ahead of him. */
-  const showGentle = () => { $('.lp-gentle').hidden = !overMap && !!level.house; setSwitch(gentleSwitch, gentle); carryBtn.hidden = !gentle || overMap || !played || played.won || played.post + 1 >= level.posts.length; };
+  const showGentle = () => { $('.lp-gentle').hidden = !overMap && !!level.house && !guarded(); setSwitch(gentleSwitch, gentle); carryBtn.hidden = !gentle || overMap || !played || played.won || played.post + 1 >= level.posts.length; };
   const showMute = () => {
     root.toggleAttribute('data-muted', muted);
     $('.lp-icon[data-act=mute]').setAttribute('aria-pressed', String(!muted));
@@ -529,7 +531,7 @@ export function createUI(h: UIHandlers & Bell): UI {
   const bloomBox = $('.count.blooms'), moteBox = $('.count.motes'), relicBox = $('.count.relics'), health = $('.lp-health');
   const bump = (el: Element) => { el.classList.remove('bump'); void el.getBoundingClientRect(); el.classList.add('bump'); };
   /** The first world's words are lamplight on dusk. The second's are ink on cut paper, to be read by day and by night. */
-  function dress(world: number) { root.dataset.world = String(world + 1); root.toggleAttribute('data-house', !!level.house); }
+  function dress(world: number) { root.dataset.world = String(world + 1); root.toggleAttribute('data-house', !!level.house); root.toggleAttribute('data-guards', guarded()); }
   /** Forget what is shown: the next update writes all of it again, for the level that is playing now. */
   function recount() {
     dress((level.world ?? 1) - 1); const vigil = level.boss?.who === 'vigil', who = level.boss?.who;

@@ -389,7 +389,7 @@ if (import.meta.env.DEV) Object.assign(window, { game: {
   stage, ui, advance, draw, get s() { return s; }, get map() { return board; }, get save() { return save; }, get mode() { return mode; }, gifts,
   start() { title = 0; mode = 'play'; ui.uncover(); },
   /** Into a level or a bonus house, as from the map. */
-  open(id: string) { void enter(levels.findIndex(l => l.id === id)); }, openHouse(kind: HouseKind, turn = 0) { void change(() => { build(-1, houseRoom(kind, turn)); show(false); mode = 'play'; }); },
+  open(id: string) { void enter(levels.findIndex(l => l.id === id)); }, openHouse(kind: HouseKind, turn = 0) { void change(() => { build(-1, houseRoom(kind, turn)); show(false); mode = 'play'; ui.startLevel(level.name, level.line); }); },
   /** The map of the world of level `at`, his place on it from `more` or that level's own; `fresh` as in `toMap`, both numbers in the list of levels. */
   showMap(records: typeof save.records, at = 0, fresh = -1, more: Partial<typeof save> = {}) { save = { ...loadSave(), records, at, ...more }; const w = worldOf(at), web = webOf(w); if (web && !(w ? more.boards : more.spot)) setSpot(save, w, web.stopOf(levels[at].id)); layMap(fresh); mode = 'map'; ui.uncover(); card(); },
 } });

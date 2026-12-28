@@ -114,7 +114,7 @@ p.lp-keys { display: block; text-wrap: balance; }
 /* One bubble for each second of air. */
 .lp-tally { position: relative; min-width: 0; }
 /* A bonus house has nothing to count. */
-.lp[data-house] .lp-tally { visibility: hidden; }
+.lp[data-house] .lp-tally { visibility: hidden; } .lp[data-guards] .lp-health { visibility: visible; }
 /* The whole room is in the picture, so its words hang above it and not over his feet: first its name, then what to do. */
 .lp[data-house] .lp-hint { top: calc(var(--top) + 6px); bottom: auto; max-width: min(40ch, 100vw - 180px); } .lp[data-house] .lp-place { top: calc(var(--top) + 2px); left: 150px; right: 150px; } .lp[data-house] .lp-place b { font-size: min(44px, 9.6vw); }
 @media (max-aspect-ratio: 62/100) { .lp[data-house] .lp-hint { top: calc(var(--top) + 64px); max-width: min(34ch, 100vw - 32px); } .lp[data-house] .lp-place { top: calc(var(--top) + 64px); left: 16px; right: 16px; } }
