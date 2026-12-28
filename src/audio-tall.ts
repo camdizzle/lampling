@@ -62,7 +62,7 @@ const grass: Score = {
 const DEW = `-:2 A4:1 D5:3 | F#5:4 E5:2 | G#5:3 F#5:1 E5:2 | B4:6 | -:2 A4:1 E5:3 | F#5:2 A5:2 G#5:2 | B5:3 A5:1 F#5:2 | E5:6
   | -:2 F#5:1 B5:3 | A5:3 F#5:1 D5:2 | E5:2 G5:2 B5:2 | A5:6 | G5:3 F#5:1 D5:2 | B4:3 D5:1 F#5:2 | E5:3 D5:1 C#5:2 | D5:6`;
 const dew: Score = {
-  bars: 16, steps: 6, step: 0.262, beat: 3, key: 5, trim: 1.06, melody: tune(DEW, 6), counter: tune('F#4:6 | A4:6 | B4:6 | G#4:6 | F#4:6 | A4:6 | B4:3 G#4:3 | B3:6 | D4:6 | F#4:6 | G4:6 | D4:3 C#4:3 | B3:6 | D4:6 | C#4:3 E4:3 | F#4:6', 6),
+  bars: 16, steps: 6, step: 0.262, beat: 3, key: 5, trim: 1.06, melody: tune(DEW, 6), counter: tune('F#4:6 | A4:6 | B4:6 | G#4:6 | F#4:6 | A4:4 B4:2 | B4:3 G#4:3 | B3:6 | D4:6 | F#4:6 | G4:6 | D4:3 C#4:3 | B3:6 | D4:6 | C#4:3 E4:3 | F#4:6', 6),
   dusk: line('Dj D E/D E/D D D E/D E/D Bm D Em7 As G Gj A7 D', H), mix: { pad: [0.5, 0.9], pluck: [0.5, 0.7], echo: [0.42, 0.8], bass: [0.46, 0], melody: [0.76, 0.2], perc: [0.42, 0.8], counter: [0.42, 0.5], sparkle: [0.38, 0.9] }, pad: { low: 54, count: 5, attack: 1.2, release: 1.7, level: 0.1 },
   live: { room: p => 1 + 0.15 * (p.cue ?? 0), moods: [{}, { progress: 1 }, { progress: 1, cue: 1 }], slow: 0.35 },
   levels: p => { const l = grown({ pad: 0.8, pluck: 0.8, bass: 0.7, melody: 0.85, sparkle: 0.3 }, { pad: 0.95, pluck: 1, echo: 0.8, bass: 0.9, melody: 1, perc: 0.8, counter: 0.9, sparkle: 0.9 })(p); /* in a drop: the glass is close, the rest is outside */ if (p.cue) { l.pluck *= 0.45; l.bass *= 0.6; l.perc = 0; l.sparkle = 1; l.echo = 1; } return l; },
@@ -81,7 +81,7 @@ const dew: Score = {
 const POTS = `B4:1 -:1 D5:1 F#5:3 E5:2 | D5:2 E5:1 B4:5 | B4:1 -:1 D5:1 G5:3 F#5:2 | E5:6 -:2 | B4:1 -:1 D5:1 A5:3 G5:2 | F#5:2 G5:1 D5:5 | E5:2 F#5:1 G5:2 E5:1 C#5:2 | B4:6 -:2
   | D5:2 B4:1 D5:2 E5:1 F#5:2 | A5:3 F#5:5 | E5:2 C#5:1 E5:2 F#5:1 G5:2 | B5:3 A5:5 | G5:2 F#5:1 E5:2 D5:1 B4:2 | C#5:3 E5:1 A5:4 | G5:1 F#5:1 E5:2 C#5:2 A#4:2 | B4:6 -:2`;
 const pots: Score = {
-  bars: 16, steps: 8, step: 0.236, beat: 2, key: 3, trim: 1.04, melody: tune(POTS), counter: tune('F#4:4 D4:4 | B3:8 | D4:4 B3:4 | G3:8 | F#4:4 A4:4 | A3:8 | G3:4 E4:4 | D4:8 | B3:4 D4:4 | D4:8 | C#4:4 E4:4 | D4:8 | D4:4 B3:4 | A3:8 | G3:4 C#4:4 | D4:8'),
+  bars: 16, steps: 8, step: 0.236, beat: 2, key: 3, trim: 1.04, melody: tune(POTS), counter: tune('F#4:4 D4:4 | B3:8 | D4:4 B3:4 | G3:8 | F#4:4 A4:4 | A3:8 | G3:4 E4:4 | D4:8 | B3:4 D4:4 | D4:8 | C#4:4 E4:4 | D4:8 | D4:4 B3:4 | A3:8 | A#3:4 C#4:4 | D4:8'),
   dusk: line('Bm Bm/A Gj Em7 Bm D A7 Bm G D A Bm Em7 A F#7 Bm', H), mix: { pad: [0.36, 0.7], pluck: [0.52, 0.5], echo: [0.42, 0.7], bass: [0.6, 0], melody: [0.72, 0.16], perc: [0.56, 0.6], counter: [0.42, 0.4], sparkle: [0.3, 0.8] }, pad: { low: 52, count: 3, attack: 0.6, release: 0.9, level: 0.08 },
   live: { room: () => 0.35, moods: GROWN, slow: 0.6 }, levels: grown({ pad: 0.3, pluck: 0.8, bass: 1, melody: 0.9, perc: 0.6 }, { pad: 0.6, pluck: 1, echo: 0.9, bass: 1, melody: 1, perc: 1, counter: 0.9, sparkle: 0.6 }),
   play(h, s, t0, { bar, pass, chord: c, step, on: o }) {
@@ -100,7 +100,7 @@ const pots: Score = {
 const COMB = `F#5:3 B4:3 | D5:3 C#5:3 | B4:3 F#5:3 | E5:6 | G5:3 F#5:3 | D5:3 E5:3 | C#5:3 A#4:3 | B4:6 | B4:1 C#5:1 D5:1 F#5:3 | G5:3 B5:3 | A5:1 G5:1 F#5:1 E5:3 | F#5:6 | G5:1 F#5:1 E5:1 D5:3 | E5:1 D5:1 C#5:1 B4:3 | A#4:3 C#5:3 | B4:6`;
 const comb: Score = {
   bars: 16, steps: 6, step: 0.2, beat: 3, key: -2, trim: 1.06, melody: tune(COMB, 6), counter: tune('B3:6 | F#4:6 | D4:6 | G4:6 | B3:6 | B3:6 | F#4:6 | D4:6 | F#4:6 | D4:6 | C#4:6 | D4:6 | B3:6 | G3:6 | E4:6 | D4:6', 6),
-  dusk: line('Bm F#m G Em Em7 G F#7 Bm Bm G A7 D Gj Em F#7 Bm', H), mix: { pad: [0.5, 0.9], pluck: [0.5, 0.7], echo: [0.4, 0.8], bass: [0.54, 0], melody: [0.7, 0.25], perc: [0.4, 0.5], counter: [0.46, 0.5], sparkle: [0.36, 0.8] }, pad: { low: 47, count: 4, attack: 1, release: 1.3, level: 0.11 },
+  dusk: line('Bm Bm/A G Em Em7 G F#7 Bm Bm G A7 D Gj Em F#7 Bm', H), mix: { pad: [0.5, 0.9], pluck: [0.5, 0.7], echo: [0.4, 0.8], bass: [0.54, 0], melody: [0.7, 0.25], perc: [0.4, 0.5], counter: [0.46, 0.5], sparkle: [0.36, 0.8] }, pad: { low: 47, count: 4, attack: 1, release: 1.3, level: 0.11 },
   live: { room: () => 0.75, moods: GROWN, slow: 0.7 }, levels: grown({ pad: 0.9, pluck: 0.65, bass: 0.8, melody: 0.8 }, { pad: 1, pluck: 1, echo: 0.8, bass: 1, melody: 1, perc: 0.8, counter: 1, sparkle: 0.8 }),
   play(h, s, t, { bar, pass, chord: c, step, on: o }) {
     const r = root(c), n = spread(c, 47, 6); if (s === 0) h.tine('bass', 1, 'bass', r, t, 0.54, step * 5); if (s === 3 && bar % 2) h.tine('bass', 1, 'bass', fifth(c, r), t, 0.3, step * 2.4);

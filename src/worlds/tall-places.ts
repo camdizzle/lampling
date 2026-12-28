@@ -78,7 +78,7 @@ export const place = (id: string) => (): Scenery => {
   if (k > 0) {
     const foot = (x: number) => Math.max(-9, lowAt(x)); meadow(b.thin.at(0), -13, -12.9, foot, [-5, -5], 1, [4, 5], th, 1);
     const deep = (x: number) => { const y = lowAt(x); return y > -8.9 ? y : -14; }, each = (every: number, z: [number, number], h: [number, number], seed: number, rows: number, wide: number, far = false, sunk = 0) => { h = [h[0] + sunk, h[1] + sunk]; if (far) h = [h[0] + 17, h[1] + 17]; for (let x = -24; x < x1 + 6; x += 26) meadow((far ? b.far : b.thin).at(x + 13), x, x + 26, far ? () => -26 : (X: number) => deep(X) - sunk, z, every / k, h, th, seed + x, rows, wide); };
-    each(0.75, [-6.2, -4.6], [2.5, 7], 11, 7, 0.42); each(0.8, [-10, -7], [6, 14], 12, 8, 0.62, false, 6); each(1.1, [-19, -12], [14, 27], 13, 7, 1.15, true); each(1.9, [-34, -22], [22, 40], 14, 6, 2.1, true); each(5, [2.6, 4], [3.5, 6], 15, 7, 0.4);
+    each(0.8, [-6.2, -4.6], [2.5, 7], 11, 6, 0.42); each(0.9, [-10, -7], [6, 14], 12, 7, 0.62, false, 6); each(1.1, [-19, -12], [14, 27], 13, 6, 1.15, true); each(1.9, [-34, -22], [22, 40], 14, 5, 2.1, true); each(5, [2.6, 4], [3.5, 6], 15, 7, 0.4);
     // Dew where a blade bends.
     const r = rng(71); for (let x = -12; x < x1; x += 0.8) { const y = foot(x) + 0.5 + r() * 7; b.dew.push([x, y, -4.4 - r() * 3.5, 0.06 + r() * r() * 0.26]); }
   }

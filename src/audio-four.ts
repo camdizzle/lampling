@@ -4,10 +4,9 @@ import { BEES, BOUT_SCORES, CELLS, NOSE } from './audio-tall-bouts';
 import { TALL_SCORES } from './audio-tall';
 import type { Land } from './audio-land';
 import type { Kit } from './audio-noon-fx';
-import { penta } from './audio-score';
 import type { TineName, Want } from './audio-synth';
 import { level } from './level';
-import { AIR } from './worlds/tall-kit';
+import { raining } from './sim-dew';
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 /** Something wooden and wet that grows, or remembers how big it was. */
@@ -64,8 +63,8 @@ const own = (...w: (readonly Want[])[]): readonly Want[] => w.flat(), land = (sc
 const inDrop = (): Ear => { let wet = 0, last = 0, cue = -1; return (s, t, _x, _y, to) => { wet += ((s.wet ? 1 : 0) - wet) * (1 - Math.exp(-Math.max(0, t - last) * 7)); last = t; const now = wet > (cue ? 0.35 : 0.65) ? 1 : 0; if (now !== cue) to.cue(cue = now); }; };
 /** Rain on leaves, for as long as it rains; and the piece hears of it too. */
 const shower = (): Ear => {
-  let cue = -1, on = false; return (s, _t, _x, _y, to) => {
-    const w = s.noon?.weather, wet = w && w.mode === 'on' ? !w.sun : w?.mode === 'done' ? false : AIR.rain.value > 0.5, now = wet ? 1 : 0; if (now !== cue) to.cue(cue = now);
+  let cue = -1, on = false; const sky = level.solids.find(o => o.skin === 'leaf' && o.kind === 'shutter'); return (s, t, _x, _y, to) => {
+    const w = s.noon?.weather, wet = w && w.mode === 'on' ? !w.sun : w?.mode === 'done' ? false : (sky ? raining([sky.period!, sky.on!, 0.5], t) : false), now = wet ? 1 : 0; if (now !== cue) to.cue(cue = now);
     if (wet !== on) { on = wet; to.hold(wet ? (k, t) => k.held(45, 45, t, 0.8, 30, 0.012, 'triangle', 300, [2600, 1800, 0.17]) : null); }
   };
 };
@@ -78,4 +77,3 @@ export const LANDS_FOUR: Record<string, Land> = {
   grass: land(grass), dew: land(dew, [], inDrop), pots: land(pots, at('desk', 74, 78)), comb: land(comb, own(BOX, at('kalimba', ...CELLS)), dance), roots: land(roots), clocks: land(clocks), weather: land(weather, HOUSE, shower), sizes: land(sizes), tobias: land(tobias, NOSES, breath),
   bees: land(bees, own(BOX, at('kalimba', ...CELLS), at('bowl', ...CELLS), at('pizz', 50, 56))), foulfair: land(foulfair, HOUSE), nose: land(nose, NOSES),
 };
-void penta;

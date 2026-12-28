@@ -30,7 +30,7 @@ import { ARENA_SIGNS } from './levels/folds-arena';
 import { forgetGifts, gifts, readGifts } from './gifts';
 import { HOUSES, choose } from './houses';
 import { houseRoom } from './levels/houses';
-import { SEATED, WORLDS, indexOfLevel, level, isNight, isNoon, levelIndex, levels, useHouse, useLevel, worldOf, NIGHT_IDS, nightPlaces, TALL_IDS, tallPlaces, type HouseKind, type LevelData } from './level';
+import { SEATED, WORLDS, indexOfLevel, level, isNight, isNoon, isTall, levelIndex, levels, useHouse, useLevel, worldOf, NIGHT_IDS, nightPlaces, TALL_IDS, tallPlaces, type HouseKind, type LevelData } from './level';
 import { ended, eraseData, keepMarks, keepRelic, keepSea, levelAt, loadGentle, loadSave, progressOf, record, setSpot, spotOf, store, storeGentle, worldOpen } from './save';
 import { DT, carry, create, step, type GameEvent, type Input, type VigilMode } from './sim';
 import { bout } from './sim-noon';
@@ -90,7 +90,7 @@ function build(i: number, home: LevelData | null = null) {
 /** World 3's land never sleeps: it is only dark. */
 const ALL = [{ x: 95, y: 18, r: 1e5 }];
 function reset() {
-  s = create(gentle); flip = 1; closing = null; tries = 0; lost.reset(); dawn = life = freeze = endAt = acc = 0; px = s.x; py = s.y; hinted = new Set(); spoke = -1; mood = 'sleep'; missed = false; full.length = 0; pecks = dusk = 0; again = false; U.uDawn.value = 0;
+  s = create(gentle); flip = 1; closing = null; tries = wrong = 0; lost.reset(); dawn = life = freeze = endAt = acc = 0; px = s.x; py = s.y; hinted = new Set(); spoke = -1; mood = 'sleep'; missed = false; full.length = 0; pecks = dusk = 0; again = false; U.uDawn.value = 0;
   // The boss's three lamps wake the land just as flowers do.
   U.uNoon.value = isNoon() ? 1 : 0; U.uMirror.value = level.gates ? 1 : 0;
   spots = [...level.blooms, ...(isNoon() || isNight() ? [] : level.boss?.lamps ?? []), ...(level.view ? [{ x: (level.view.x0 + level.view.x1) / 2, y: 2 }] : [])].map(b => ({ x: b.x, y: b.y + 1, r: 0 })); paintLife(isNight() ? ALL : spots); world?.sea?.reset();
@@ -220,6 +220,7 @@ function handle(e: GameEvent) {
   // World 3's three encounters: each has its piece from the first sign of it to its end, or until he is back at a post before it.
   if (e.type === 'wend-light') audio.setPiece('wend'); if (e.type === 'buttonby-seen') audio.setPiece('buttonby'); if (e.type === 'fright' || e.type === 'eye') audio.setPiece('shell');
   if (e.type === 'wend-done' || e.type === 'buttonby-done' || (e.type === 'respawn' && isNight() && level.boss && s.x < level.boss.x0 + 3)) audio.setPiece(level.id);
+  if (isTall()) tallNews(e);
   if (e.type === 'caught') { freeze = 0.07; stage.kick(0.75); stage.flashHurt(); }
   if (e.type === 'rush') stage.kick(0.6); else if (e.type === 'unroll' && Math.abs(e.x - s.x) < 14) stage.kick(0.25);
   if (e.type === 'boss-land') stage.kick(0.6);
@@ -233,8 +234,8 @@ function handle(e: GameEvent) {
   if (e.type === 'hat' && s.tallow!.missed === 1 && s.tallow!.mode === 'don') ui.hint(s.tallow!.hp === 3 ? 'His hat sticks for a while. Climb it, jump, and dash through his wick.' : 'He is shorter now. Jump, and dash through his wick.', 'now');
   if (e.type === 'respawn') { tries = s.post === triedAt ? tries + 1 : 1; triedAt = s.post; if (tries === 4 && !gentle && !eased) { eased = true; ui.hint('Stuck? The pause menu has a gentle flame.'); } }
   // In worlds 2 and 3 the advice given near a post comes back with the hero, and so does the last he was given: he has just failed at it.
-  if (e.type === 'respawn' && (isNoon() || isNight())) { hinted.delete(spoke); spoke = -1; }
-  if (e.type === 'respawn' && (isNoon() || isNight())) level.signs.forEach((h, i) => { if (Math.abs(s.x - h.x) < 4 && Math.abs(s.y - h.y) < 3) hinted.delete(i); });
+  if (e.type === 'respawn' && (isNoon() || isNight() || isTall())) { hinted.delete(spoke); spoke = -1; }
+  if (e.type === 'respawn' && (isNoon() || isNight() || isTall())) level.signs.forEach((h, i) => { if (Math.abs(s.x - h.x) < 4 && Math.abs(s.y - h.y) < 3) hinted.delete(i); });
   if (e.type === 'relic') keepRelic(save, levelIndex, e.i!);
   if (e.type === 'respawn' && s.vigil?.mode === 'sleep') audio.setPiece(level.id);
   if (e.type === 'boss-aim' && s.vigil) { pecks = s.vigil.dusk > dusk + 1.6 ? 0 : pecks + 1; dusk = s.vigil.dusk; if (pecks === 2) { pecks = -2; ui.hint('Keep all three flowers awake.', 'now'); } }
@@ -251,8 +252,18 @@ function handle(e: GameEvent) {
     result = { level: level.id, first: r.first, best: r.best, newBest: r.newBest, opened: here.map(i => levels[i].name), gates: r.gates, last: web.stopOf(level.id) === web.last, world: w, untimed: s.untimed };
   }
 }
+/** World 4's three encounters: each has its piece from its first moment to its end, or until he is back before it; and what to do is said again once it has gone wrong. */
+let wrong = 0;
+function tallNews(e: GameEvent) {
+  if (e.type === 'dance-wake') { audio.setPiece('bees'); stage.kick(0.3); } if (e.type === 'weather-wake') { audio.setPiece('foulfair'); stage.kick(0.3); } if (e.type === 'tobias-near') audio.setPiece('nose');
+  if (e.type === 'dance-done' || e.type === 'weather-done' || e.type === 'tobias-wakes') { audio.setPiece(level.id); stage.kick(0.5); }
+  if (e.type === 'dance-wrong') { stage.kick(0.35); if (++wrong % 3 === 1) ui.hint('They will show you again. Wait until they have finished.', 'now'); } if (e.type === 'dance-round' || e.type === 'bud-open') { freeze = 0.06; stage.kick(0.4); }
+  if (e.type === 'bud-wet' && !e.n) ui.hint('It has had enough to drink. Now it wants the sun.', 'now');
+  if (e.type === 'strike') stage.kick(e.n ? 0.12 : 0.25); if (e.type === 'sneeze') { freeze = 0.05; stage.kick(1); }
+  if (e.type === 'respawn' && level.boss && s.x < level.boss.x0 + 3 && !(bout(s)?.parts === 3)) { audio.setPiece(level.id); const n = bout(s)?.parts ?? 0; spots.slice(level.blooms.length).forEach((b, i) => { if (i >= n) b.r = 0; }); paintLife(spots); }
+}
 function hints() {
-  level.signs.forEach((h, i) => { if (!hinted.has(i) && (h.side ?? s.side) === s.side && Math.abs(s.x - h.x) < 2.2 && Math.abs(s.y - h.y) < 3 && (!h.needsDash || s.hasDash)) { hinted.add(i); spoke = i; ui.hint(h.text, isNoon() || isNight() ? 'brief' : undefined); } });
+  level.signs.forEach((h, i) => { if (!hinted.has(i) && (h.side ?? s.side) === s.side && Math.abs(s.x - h.x) < 2.2 && Math.abs(s.y - h.y) < 3 && (!h.needsDash || s.hasDash)) { hinted.add(i); spoke = i; ui.hint(h.text, isNoon() || isNight() || isTall() ? 'brief' : undefined); } });
   const v = s.vigil; if (!v || v.mode === mood) return;
   // The first yawn is explained when it comes, and so is the next one after each that was missed.
   if (v.mode === 'yawn' && (v.hp === 3 || missed)) ui.hint('He is yawning. Sit with him.', 'now');

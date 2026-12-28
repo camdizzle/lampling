@@ -12,7 +12,7 @@ export const SNEEZES: Rule = {
   start(n) { n.sneeze = { mode: 'sleep', t: 0, n: 0, hit: false }; },
   step(s, _i, dt, emit) {
     const q = s.noon!.sneeze!, a = level.boss!, L = level.sneeze!; q.t += dt; if (q.mode === 'done') return;
-    if (q.mode === 'sleep') { if (s.x > a.x0 + 3 && s.x < a.x1) set(s, 'wait'); return; }
+    if (q.mode === 'sleep') { if (s.x > a.x0 + 3 && s.x < a.x1) { set(s, 'wait'); emit('tobias-near', a.x1, a.y + 3); } return; }
     s.x = Math.max(a.x0 + 0.5, Math.min(a.x1 - 0.5, s.x));
     if (q.mode === 'wait') { const c = L.clocks[q.n]; if (q.t > 0.6 && Math.abs(s.x - c.x) < 1.1 && s.y < c.y + 0.9 && s.y + HERO.h > c.y - 0.9) { emit('tickle', c.x, c.y, undefined, q.n); emit('inhale-nose', a.x1, a.y + 3, undefined, q.n); set(s, 'in'); } return; }
     if (q.mode === 'in') { if (!s.grounded || !hidden(s)) s.x += SNEEZE.pull * dt * 0.5; if (q.t > SNEEZE.in[q.n] * (s.gentle ? 1.5 : 1)) { q.hit = false; emit('sneeze', a.x1, a.y + 3, undefined, q.n); set(s, 'out'); } return; }
