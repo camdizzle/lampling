@@ -19,16 +19,22 @@ import { SHELLS } from './sim-shell';
 import { FLOAT, SILL, TIDES } from './sim-tide';
 import { TRAIN } from './sim-tow';
 import { WENDS } from './sim-wend';
+import { DANCES } from './sim-dance';
+import { GROW } from './sim-grow';
+import { PAN } from './sim-pan';
+import { SEED } from './sim-seed';
+import { SNEEZES } from './sim-sneeze';
+import { WEATHERS } from './sim-weather';
 import type { State } from './sim';
 export type { NoonState } from './sim-base';
 
-const RULES: Partial<Record<SolidKind, Rule>> = { float: FLOAT, sill: SILL, adrift: DRIFTER, letter: LETTER, tow: TRAIN, gazer: GAZER, flock: FLOCK, bolt: BOLT, star: STAR, /** last: it asks the bolts */ hatch: HATCH };
+const RULES: Partial<Record<SolidKind, Rule>> = { float: FLOAT, sill: SILL, adrift: DRIFTER, letter: LETTER, tow: TRAIN, gazer: GAZER, flock: FLOCK, bolt: BOLT, star: STAR, pan: PAN, seed: SEED, grow: GROW, /** last: it asks the bolts */ hatch: HATCH };
 /** A ship lies among the beds but goes by rules of her own. */
 const ruleOf = (o: Solid) => (o.kind === 'adrift' && o.bow ? STEAMER : RULES[o.kind]);
 /** Rules that belong to the whole level, and when it has them. The sea is not among them: it comes before the platforms, which ask it. */
 const WIDE: [rule: Rule, has: () => unknown][] = [
   [AUNTS, () => level.aunt], [GLOBES, () => level.globes?.length], [RATTLES, () => level.spawns.some(p => p.kind === 'cup')], [CUFFS, () => level.spawns.some(p => p.kind === 'sleeve')],
-  [WENDS, () => level.wend], [BUTTONBYS, () => level.hands], [SHELLS, () => level.shell], [RUSH, () => level.rush],
+  [WENDS, () => level.wend], [BUTTONBYS, () => level.hands], [SHELLS, () => level.shell], [RUSH, () => level.rush], [DANCES, () => level.dance], [WEATHERS, () => level.weather], [SNEEZES, () => level.sneeze],
 ];
 /** What this level has of them: each rule once, with its platforms. Kept for the level being played. */
 let known: Solid[] | null = null, all: { rule: Rule; at: number[] }[] = [], mine: (Rule | undefined)[] = [];
