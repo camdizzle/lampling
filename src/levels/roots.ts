@@ -16,7 +16,7 @@ soft(89, -3.4, 3); leaf(92.5, 97, -3.4); soft(100.5, -3, 3); leaf(104, 107.5, -3
 // 4. The worm's gallery: a floor over a floor.
 leaf(122.6, 126, 0.7); block(127, 150, 3.2, 1.4, 'root'); soft(133, -2, 3.8); ground(138, 160, -4, 6); soft(146, -4, 5.8, 2); soft(141, 3.2, 3);
 // 5. Drips that come and go, then up to the light.
-shutter(162.5, 166, -3, 4, 0.62, 0); shutter(169, 172.5, -2, 4, 0.62, 0.7); soft(174.5, -1.6, 3); ground(177, 188, -2, 8); block(188, 194, 0.4, 9, 'earth'); ground(194, 230, 2.4, 11);
+shutter(162.5, 166, -3, 4, 0.72, 0); shutter(169, 172.5, -2, 4, 0.72, 0.7); soft(176, -2, 3.2); ground(174.4, 188, -2, 8); block(188, 194, 0.4, 9, 'earth'); ground(194, 230, 2.4, 11);
 export const roots: LevelData = {
   ...none4(), id: 'roots', name: 'Under the Lawn', line: 'It is just as tall on the other side.', start: { x: 0, y: 0 }, solids, waters, floor: -14,
   blooms: pts([[5, 0], [21, -4], [40, -4], [70, -4], [94.5, -3.4], [125, -2], [142, -4], [156, -4], [181, -2], [200, 2.4], [211, 2.4]]), posts: pts([[42.4, -4], [81, -4], [124, -2], [158, -4]].map(p => p as [number, number])),
