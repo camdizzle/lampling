@@ -46,6 +46,6 @@ export const TWO = createWeb({
     ladder: { needs: ['N', 'R'], why: () => 'It goes up and up. There is nothing to hold on to yet.' },
     corner: { needs: [], mark: true, head: 'The Paperweight', why: () => 'He has not blinked since the day began. He cannot yawn alone.' },
   },
-  shut: DAYLIGHT, order: id => `This road opens when it is night at ${id}.`, marks: ['stone', 'inside', 'sheep', 'asleep', 'climbed', 'over'], passed: { '4': ['5', 'R'], '5': ['4', 'R'] },
+  shut: DAYLIGHT, order: id => `This road opens when it is night at ${id}.`, marks: ['stone', 'inside', 'sheep', 'asleep', 'climbed', 'over'], passed: { '4': ['5', 'R'], '5': ['R'] },
   back: { stop: 'start', dir: 'down' }, onward: { stop: 'K', dir: 'up' },
 });

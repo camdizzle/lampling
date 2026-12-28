@@ -45,7 +45,7 @@ export const ONE = createWeb({
     bridge: { needs: ['N'], why: () => 'The bridge is turned away. Something up in the clockwork is holding the wheel.' },
     door: { needs: ['5', '6', 'N'], why(p) { const five = p.done.has('5'), six = p.done.has('6'); return !five && !six ? 'Two lanterns hang by the door. Light 5 and 6.' : five && six ? 'Somebody is still curled round the great wheel.' : `One lantern still hangs dark. Light ${five ? 6 : 5}.`; } },
   },
-  shut: 'The road goes on when this lamp is lit.', order: id => `This road opens when lamp ${id} is lit.`, passed: { '2': ['3', 'N'], '3': ['2', 'N'], '4': ['N'] },
+  shut: 'The road goes on when this lamp is lit.', order: id => `This road opens when lamp ${id} is lit.`, passed: { '2': ['3', 'N'], '3': ['N'], '4': ['N'] },
   onward: { stop: 'K', dir: 'up' },
 });
 export const { cols: COLS, rows: ROWS, nodes: NODES, roads: ROADS, played: PLAYED, indexOf, node, lets, gateOpen, reached, roadOpen, cells, ways, choose, route, passed, stopOf, roadName, roadBy, reason } = ONE;

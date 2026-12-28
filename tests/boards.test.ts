@@ -49,6 +49,7 @@ describe.each(BOARDS)('the board %s', (_, w) => {
   it('never locks him in, wherever he stands, whatever he has lit, and however its sea lies', () => {
     const all = everyState(web), some = (what: (s: Stand) => boolean) => [...cannotReach(all, what)].slice(0, 3); expect(some(s => s.done.has(last))).toEqual([]); expect(some(s => s.done.size === web.played.length)).toEqual([]); expect(some(s => s.at === 'start')).toEqual([]);
   });
+  it('calls no place walked past while they are lit in their order', () => { web.played.forEach((_, i) => { const p = at(...web.played.slice(0, i)); expect(web.played.filter(k => web.passed(p, k)), `${i} lit`).toEqual([]); }); });
   it('says why a road is shut, and what a dark place he passed is', () => {
     for (const id of web.passable) { expect(played(node(id)), id).toBe(true); expect(web.passed(at(), id)).toBe(false); }
     const p = at(), r = reached(p); for (const road of roads) if (!web.roadOpen(p, road, r)) { const why = web.reason(p, road); expect(why.length, `${road.a}-${road.b}`).toBeGreaterThan(8); expect(why).not.toMatch(/\u2014|undefined/); }

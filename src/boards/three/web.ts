@@ -61,6 +61,6 @@ export const THREE = createWeb({
   shut: SHUT, order: id => `This road opens when somebody is up at ${id}.`, marks: ['rung', 'deep', 'followed'],
   // It has just come (1), it stays so that the bed can float (2), the ferry lies in the grass (3), the bell is his (D), it stays low so that he can walk back over the stones (4), the beds have brought him (5); then by turns. For the end it is there: she walks in along the lane.
   tide: { lit: { '1': 1, '2': 1, '3': 0, D: 1, '4': 0, '5': 0, K: 1 }, bell: 'D', ring: 'Ring for the sea', out: ['T', 'P'], head: 'The bell', why: 'Not while you are out on it.' },
-  passed: { '4': ['5','6'], '5': ['4','6'], '7': ['8','9'], '8': ['7','9'], M: ['9','K'] },
+  passed: { '4': ['5','6'], '5': ['6'], '7': ['8','9'], '8': ['9'], M: ['9','K'] },
   back: { stop: 'start', dir: 'up' }, onward: { stop: 'K', dir: 'left' },
 });
