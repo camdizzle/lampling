@@ -37,7 +37,7 @@ export const BOARD_THREE: BoardDef = {
     const { group, L, t, solid, put, calm } = bench as Bench<Kit>, afloat = new Kit(), maps = buildLand(t, afloat, group); buildPlaces(t, afloat, L); put(afloat, solid, group, 'afloat', false); const sea = buildSea(maps); group.add(sea); const cast = new Cast(), spray = new Spray(group), guests = buildGuests(bench, cast);
     const parts = PARTS.map(p => p({ bench, group, sea, calm, guests, cast, spray })); cast.build(bench);
     return {
-      frame: framing(), fine: parts.flatMap(p => p.fine ?? []),
+      near: 0.5, frame: framing(), fine: parts.flatMap(p => p.fine ?? []),
       goals(p, set, onward) { const all = ends(p, WEB.over(p)); for (const k in all) { const own = OWN[k as Own] as { n?: number }; for (let i = 0; i < (own.n ?? 1); i++) set(SLOT[k as Own] + i, all[k as Own]!); } parts.forEach(q => q.goals?.(p, set, onward)); },
       rest(p) { spray.clear(); parts.forEach(q => q.rest?.(p)); }, finish(n) { parts.forEach(q => q.finish?.(n)); }, update(m) { cast.busy(false); guests.place(m.time, m.dt); parts.forEach(q => q.update?.(m)); spray.update(m.dt); }, leaveSound: { 8: 'deep', K: 'follow' },
       lamps(m, set) { parts.forEach(q => q.lamps?.(m, set)); }, leave: (stop, first, calm) => Math.max(0, ...parts.map(q => q.leave?.(stop, first, calm) ?? 0)), person(m, who) { parts.forEach(q => q.person?.(m, who)); }, eye(m, e) { parts.forEach(q => q.eye?.(m, e)); }, window(w, h) { parts.forEach(q => q.window?.(w, h)); },

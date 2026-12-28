@@ -15,6 +15,8 @@
 .lp .bd .beyond[aria-disabled=true] { color: #c6cdea; background: #2a3363d9; } .lp .bd .beyond:hover { filter: brightness(1.08); } .lp .bd .beyond:active { translate: 0 1px; }
 .lp .bd .beyond.fresh span { animation: bd-call 1.6s ease-in-out infinite alternate; } @keyframes bd-call { to { color: #d2502c; } }
 .lp .bd .beyond:focus-visible { outline-offset: -4px; outline-color: #0f8f7c; box-shadow: none; }
+.lp .bd .whole.wide { top: auto; right: calc(var(--edge-r) + 112px); bottom: calc(var(--foot, 14px) + 3px); }
+@media (max-height: 460px) { .lp .bd .whole.wide { right: auto; bottom: auto; left: var(--edge); top: calc(var(--top) + 48px); min-height: 34px; font-size: 14px; } }
 .lp .bd .whole { position: absolute; right: var(--edge-r); top: calc(var(--top) + 52px); min-height: 40px; padding: 0 14px 2px; border-radius: 14px; background: #17203fc4; font-size: 16px; }
 /* Sound and pause go to the free corner below, so that neither lies under the card. */
 .lp[data-mode=map][data-board] .lp-tools { position: fixed; right: calc(var(--edge-r) - 2px); bottom: var(--foot); margin: 0; }

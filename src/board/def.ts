@@ -51,6 +51,7 @@ export interface Person { hero: THREE.Group; crumb: THREE.Group; shadow: THREE.O
 
 export interface BoardScene {
   frame: Framing;
+  /** How near the eye comes when it goes along with him, as a part of its way off when all of the board is seen (view.ts, NEAR). */ near?: number;
   /** What the scene's own slots should come to. Runs on every change; `onward`: the way to the next world is open. */ goals?(p: Progress, set: (slot: number, to: number) => void, onward: boolean): void;
   /** Everything stands as it is meant to in the end: on coming in, and when a scene is cut short. */ rest?(p: Progress): void;
   /** Adds the world's own to what a new light sets going, and to what the bell does. */ finish?(n: News): void;
