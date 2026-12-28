@@ -15,10 +15,12 @@ Play: https://lampling.camwow.tv
 
 `site/` is the website and is kept in Git on purpose: the server only copies files and needs no Node.js.
 
-1. Change the source, run `npm run build:site`, and commit the source and `site/` together.
-2. Push to `main`. Plesk is told by a webhook and copies the repository to the server. **A push to `main` is a release.**
+1. Change the source on a branch, run `npm run build:site`, and commit the source and `site/` together. Raise `version` in `package.json` and `package-lock.json` first: the title screen shows it, which is how a release is recognised on the live site. Open a pull request.
+2. When the owner has approved it, merge it into `main`. That alone does not change the website.
+3. Call the Plesk webhook URL of the repository. Plesk then pulls `main` and copies it to the server. The URL is kept out of this repository, because whoever has it can start a deploy.
+4. Check that https://lampling.camwow.tv shows the new version.
 
-To undo a release, `git revert` it and push.
+To undo a release, `git revert` it, merge that, and call the webhook again.
 
 ## Plesk, once
 
@@ -26,4 +28,4 @@ To undo a release, `git revert` it and push.
 2. Branch `main`, automatic deployment, into the subdomain's own folder. That folder should hold nothing else. Leave the additional deploy actions off.
 3. Hosting Settings of the subdomain: set the document root to that folder **plus `/site`**. Without this, visitors get the source and a blank page.
 4. Turn on an SSL certificate (Let's Encrypt) and the redirect from HTTP to HTTPS before anybody plays: saved progress belongs to one exact address, and http and https count as two.
-5. Git > Repository Settings: copy the webhook URL. On GitHub, Settings > Webhooks > Add webhook: paste it and choose just the push event. If GitHub reports a certificate error, Plesk itself needs a valid certificate.
+5. The webhook URL is under Git > Repository Settings. It is called by hand for each release and is not added to GitHub, so that nothing goes live by a push alone.

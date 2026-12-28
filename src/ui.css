@@ -12,7 +12,7 @@
 html:has(.lp), html:has(.lp) body { margin: 0; overflow: hidden; overscroll-behavior: none; }
 #view { touch-action: none; }
 .lp *, .lp *::before, .lp *::after { box-sizing: border-box; }
-.lp [hidden] { display: none !important; }
+.lp [hidden] { display: none; }
 .lp h1, .lp h2, .lp p, .lp dl, .lp dd, .lp ul, .lp fieldset { margin: 0; padding: 0; border: 0; list-style: none; }
 .lp button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
 .lp :focus { outline: none; }
@@ -21,7 +21,7 @@ html:has(.lp), html:has(.lp) body { margin: 0; overflow: hidden; overscroll-beha
 .lp-stage { position: absolute; inset: 0; }
 
 /* Text straight on the scene carries an ink edge, so it holds over dusk and over dawn. */
-.lp-line, .lp-keys, .lp-loading, .lp-hint, .lp-hud .count b, .lp-title .lp-plain, .lp-boss b, .lp-place { -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; stroke-linejoin: round; }
+.lp-line, .lp-keys, .lp-loading, .lp-hint, .lp-hud .count b, .lp-title .lp-plain, .lp-boss b, .lp-place, .lp-version { -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; stroke-linejoin: round; }
 
 /* ---------- lantern-paper buttons ---------- */
 .lp .lp-lit {
@@ -60,6 +60,7 @@ html:has(.lp), html:has(.lp) body { margin: 0; overflow: hidden; overscroll-beha
 .lp-begin { display: grid; justify-items: center; gap: 8px; max-width: 100%; }
 .lp-line { font-size: 24px; text-wrap: balance; }
 .lp-title .lp-plain { margin-top: -8px; }
+.lp-version { position: absolute; right: var(--edge-r); bottom: max(3px, env(safe-area-inset-bottom)); font-size: 12px; line-height: 1; opacity: .8; -webkit-text-stroke-width: 3px; }
 p.lp-keys { display: block; text-wrap: balance; }
 .lp-slot { display: grid; place-items: center; min-height: 78px; }
 .lp-loading { display: flex; align-items: center; gap: 8px; }
@@ -289,8 +290,8 @@ p.lp-keys { display: block; text-wrap: balance; }
   .lp-pause .opts { margin-top: 6px; gap: 4px; } .lp .lp-pause .lp-plain { padding-inline: 5px; font-size: 18px; } .lp-gentle p { font-size: 16px; } .lp-gentle .lp-plain { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lp *, .lp *::before, .lp *::after { animation: none !important; transition-duration: .01s !important; }
+  .lp *, .lp *::before, .lp *::after { animation: none; transition-duration: .01s !important; }
   .lp-hint { transform: translate(-50%, 0); } .lp-place, .bubble.gone { transform: none; }
-  .lp .lp-caption { transition: opacity .6s ease !important; }
-  .lp .lp-cover { transform: none; opacity: 0; transition: opacity .35s ease !important; } .lp .lp-cover.on { opacity: 1; } .lp .lp-cover.still { transition: none !important; }
+  .lp .lp-caption { transition: opacity .6s ease; }
+  .lp .lp-cover { transform: none; opacity: 0; transition: opacity .35s ease; } .lp .lp-cover.on { opacity: 1; } .lp .lp-cover.still { transition: none !important; }
 }
