@@ -2,6 +2,7 @@
 import type { Ear } from './audio';
 import { BEES, BOUT_SCORES, CELLS, NOSE } from './audio-tall-bouts';
 import { TALL_SCORES } from './audio-tall';
+import { GARDEN } from './audio-garden';
 import type { Land } from './audio-land';
 import type { Kit } from './audio-noon-fx';
 import type { TineName, Want } from './audio-synth';
@@ -75,5 +76,5 @@ const { grass, dew, pots, comb, roots, clocks, weather, sizes, tobias } = TALL_S
 const BOX = at('box', ...CELLS, 78, 81), HOUSE = own(at('zither', 62, 66, 69, 74, 78, 81), at('felt', 62, 66, 69, 71, 74), at('bowl', 57, 62, 66)), NOSES = at('glass', 83, 88);
 export const LANDS_FOUR: Record<string, Land> = {
   grass: land(grass), dew: land(dew, [], inDrop), pots: land(pots, at('desk', 74, 78)), comb: land(comb, own(BOX, at('kalimba', ...CELLS)), dance), roots: land(roots), clocks: land(clocks), weather: land(weather, HOUSE, shower), sizes: land(sizes), tobias: land(tobias, NOSES, breath),
-  bees: land(bees, own(BOX, at('kalimba', ...CELLS), at('bowl', ...CELLS), at('pizz', 50, 56))), foulfair: land(foulfair, HOUSE), nose: land(nose, NOSES),
+  garden: GARDEN, bees: land(bees, own(BOX, at('kalimba', ...CELLS), at('bowl', ...CELLS), at('pizz', 50, 56))), foulfair: land(foulfair, HOUSE), nose: land(nose, NOSES),
 };

@@ -95,7 +95,7 @@ export interface BossData { x0: number; x1: number; y: number; lamps: Pt[]; /** 
 export interface Gate { x: number; w: number }
 export interface Roll { stops: number[]; speed: number[]; r: number; y: number }
 /** The bonus houses there are. A new one is written in levels/houses.ts, sim-house.ts and houses.ts. */
-export type HouseKind = 'shadow' | 'moths' | 'drums' | 'drowsy' | 'dreams' | 'spare' | 'sail' | 'cup';
+export type HouseKind = 'shadow' | 'moths' | 'drums' | 'drowsy' | 'dreams' | 'spare' | 'sail' | 'cup' | 'post' | 'drawers';
 export interface LevelData {
   id: string; name: string; line: string; dashFromStart: boolean;
   start: Pt; /** Falling below this is a fall. */ floor: number; /** Where it lies higher, such as over clouds. */ floors?: { x0: number; x1: number; y: number }[]; solids: Solid[]; blooms: Pt[]; posts: Pt[]; motes: Pt[]; relics: Pt[]; drums: Pt[]; thorns: Box[];

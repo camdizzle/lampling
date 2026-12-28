@@ -5,6 +5,7 @@ import { drowsy } from './house-drowsy';
 import { spare } from './house-spare';
 import { sail } from './house-sail';
 import { cup } from './house-cup';
+import { drawers, post } from './houses-four';
 import type { HouseKind, LevelData, Pt } from '../level';
 
 /** A: two shelves to climb. `turn`: which of the three creatures hangs there. */
@@ -30,6 +31,6 @@ const drums = (): LevelData => {
     signs: [{ x: 1.4, y: 0, text: 'Watch the drums hum, then land on the same ones. There is no hurry.' }] };
 };
 /** Every version of each house's room. */
-const ROOMS: Record<HouseKind, LevelData[]> = { shadow: [0, 1, 2].map(shadow), moths: [0, 1, 2].map(moths), drums: [drums()], drowsy: [drowsy()], dreams: [0, 1, 2, 3].map(dreams), spare: [spare()], sail: [sail()], cup: [cup()] };
+const ROOMS: Record<HouseKind, LevelData[]> = { shadow: [0, 1, 2].map(shadow), moths: [0, 1, 2].map(moths), drums: [drums()], drowsy: [drowsy()], dreams: [0, 1, 2, 3].map(dreams), spare: [spare()], sail: [sail()], cup: [cup()], post: [post()], drawers: [drawers()] };
 /** The room of a house, in one of its versions; null if there is no such house. */
 export const houseRoom = (house = '', turn = 0): LevelData | null => { const all = Object.hasOwn(ROOMS, house) ? ROOMS[house as HouseKind] : null; return all && all[turn % all.length]; };

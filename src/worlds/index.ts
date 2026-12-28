@@ -65,6 +65,8 @@ import { createScenery as fathom } from './fathom';
 import { createExtras as fathomX } from './fathom-extras';
 import { createScenery as sail, createExtras as sailX } from './house-sail';
 import { createScenery as cup, createExtras as cupX } from './house-cup';
+import { createScenery as post, createExtras as postX } from './house-post';
+import { createScenery as drawers, createExtras as drawersX } from './house-drawers';
 import { createExtras as tallExtras } from './tall-extras';
 import { place, themeOf } from './tall-places';
 const tall = (id: string): World => ({ scenery: place(id), extras: () => tallExtras(themeOf(id)) });
@@ -79,5 +81,5 @@ export const worlds: Record<string, World> = {
   town: { scenery: town, extras: townX }, beds: { scenery: beds, extras: bedsX }, ferry: { scenery: ferry, extras: ferryX }, doors: { scenery: doors, extras: doorsX }, upstairs: { scenery: upstairs, extras: upstairsX }, pears: { scenery: pears, extras: pearsX }, letters: { scenery: letters, extras: lettersX }, market: { scenery: market, extras: marketX }, gorge: { scenery: gorge, extras: gorgeX }, cloaks: { scenery: cloaks, extras: cloaksX }, stairs: { scenery: stairs, extras: stairsX }, fathom: { scenery: fathom, extras: fathomX },
   // World 4.
   ...Object.fromEntries(['grass', 'dew', 'pots', 'comb', 'roots', 'clocks', 'weather', 'sizes', 'tobias'].map(id => [id, tall(id)])),
-  sail: { scenery: sail, extras: sailX }, cup: { scenery: cup, extras: cupX },
+  sail: { scenery: sail, extras: sailX }, cup: { scenery: cup, extras: cupX }, post: { scenery: post, extras: postX }, drawers: { scenery: drawers, extras: drawersX },
 };

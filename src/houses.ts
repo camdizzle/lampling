@@ -2,6 +2,7 @@
 import type { Choice, SaveData } from './contracts';
 import { bringCrumb, found, gifts, nextShadow, readGifts, wear } from './gifts';
 import { creature } from './house-creatures';
+import { HOUSES_FOUR } from './houses-four';
 import { HOUSES_THREE } from './houses-three';
 import { HOUSES_TWO, chooseTwo } from './houses-two';
 import type { HouseKind } from './level';
@@ -27,6 +28,7 @@ export const HOUSES: Record<HouseKind, House> = {
   drums: { give(d, stop) { const first = visit(d, stop); readGifts(d); return { first, says: 'It is your tune now. The whole map will hum it.' }; }, note: () => 'Play it again whenever you like.' },
   ...HOUSES_TWO,
   ...HOUSES_THREE,
+  ...HOUSES_FOUR,
 };
 /** He has chosen something at a house, on the board. */
 export function choose(d: SaveData, what: Choice) { if (what === 'cap' || what === 'dream') chooseTwo(d, what); else if (what === 'crumb') bringCrumb(d, !gifts.crumb); else { const all = ['', ...found(d)]; wear(d, all[(all.indexOf(gifts.scarf) + 1) % all.length]); } }

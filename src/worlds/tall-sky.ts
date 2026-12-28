@@ -88,7 +88,7 @@ export function glass(tint: number, o: { alpha?: number; wobble?: number; instan
       vec3 c = mix(uTint * 1.15, uTint * 0.34, smoothstep(-0.9, 0.7, n.y)); c += vec3(1.0, 1.0, 0.8) * smoothstep(0.25, 0.95, dot(n, normalize(vec3(0.35, -0.75, 0.55)))) * 0.42; c = mix(c, vec3(0.92, 1.0, 0.95), f * 0.75);
       float hi = smoothstep(0.93, 0.97, dot(n, normalize(vec3(-0.42, 0.55, 0.72)))) + 0.5 * smoothstep(0.965, 0.985, dot(n, normalize(vec3(-0.12, 0.72, 0.68)))); c = damp(c, max(0.35, vL)) + hi * 1.3; gl_FragColor = vec4(c, clamp(uA + f * 0.62 + hi, 0.0, 1.0)); ${TAIL} }` });
 }
-export function dewdrops(list: number[][], tint: number) { const o = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), glass(tint, { alpha: 0.45 }), list.length), M = new THREE.Matrix4(); list.forEach(([x, y, z, r], i) => o.setMatrixAt(i, M.makeScale(r, r * 0.92, r).setPosition(x, y, z))); o.renderOrder = 5; o.name = 'dew'; o.computeBoundingSphere(); o.frustumCulled = false; return o; }
+export function dewdrops(list: number[][], tint: number) { const o = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), glass(tint, { alpha: 0.45 }), list.length), M = new THREE.Matrix4(); list.forEach(([x, y, z, r], i) => o.setMatrixAt(i, M.makeScale(r, r * 0.92, r).setPosition(x, y, z))); o.renderOrder = 5; o.name = 'dew'; o.computeBoundingSphere(); o.frustumCulled = false; return o; }
 /** Still water, honey, or a pond: a box of it with a bright skin. */
 export function pool(tint: number, deep: number, thick = false) {
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, uTint: { value: new THREE.Color(tint) }, uDeep: { value: new THREE.Color(deep) }, uThick: { value: thick ? 1 : 0 } },

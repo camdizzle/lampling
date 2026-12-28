@@ -24,7 +24,7 @@ export function sheet(m: Mesher, nu: number, nv: number, f: (u: number, v: numbe
 /** One blade of grass as high as a house: folded along its middle, bent by its own weight. */
 export function blade(m: Mesher, x: number, y: number, z: number, h: number, w: number, lean: number, c: [number, number], seed: number, rows = 9, swing = 1) {
   const a = (h1(seed) - 0.5) * 1.5, ca = Math.cos(a), sa = Math.sin(a), dz = (h1(seed + 3) - 0.5) * h * 0.16, droop = 0.1 + 0.25 * h1(seed + 5), pale = h1(seed + 7);
-  sheet(m, rows, 4, (t, v) => { const s = v * 2 - 1, k = w * Math.min(1, 0.5 + t * 3) * Math.pow(1 - t, 0.55) + 0.01, f = Math.abs(s) * k * 0.34; return [x + lean * t * t + (s * ca + 0) * k * 0.5 + f * sa, y + h * (t - droop * t * t * t * Math.min(1, Math.abs(lean) / 2)), z + dz * t * t - s * sa * k * 0.5 + f * ca]; },
+  sheet(m, rows, 2, (t, v) => { const s = v * 2 - 1, k = w * Math.min(1, 0.5 + t * 3) * Math.pow(1 - t, 0.55) + 0.01, f = Math.abs(s) * k * 0.34; return [x + lean * t * t + (s * ca + 0) * k * 0.5 + f * sa, y + h * (t - droop * t * t * t * Math.min(1, Math.abs(lean) / 2)), z + dz * t * t - s * sa * k * 0.5 + f * ca]; },
     (t, v, o) => { const s = Math.abs(v * 2 - 1); mixc(o, c[0], c[1], Math.pow(t, 0.7) * (0.8 + 0.3 * pale)); o.multiplyScalar(0.88 + 0.12 * Math.sin(v * 25)); if (s < 0.1) o.lerp(Q2.set(0xf0f7b0), 0.35); }, t => 0.05 * h * 0.12 * swing * t * t);
 }
 /** A row of them, dense at the foot. */
