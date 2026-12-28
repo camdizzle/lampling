@@ -33,7 +33,7 @@ export function createCrumb(kept: () => readonly boolean[]): Extras {
   own();
   return {
     group, reset() { own(); had = kept(); fresh = true; keen = joy = scare = idle = doze = 0; p.asleep = 0; },
-    onEvent(e) { if (e.type === 'relic' || e.type === 'bloom' || e.type === 'win' || e.type === 'post') joy = e.type === 'relic' ? 2.2 : 1.3; if (e.type === 'hurt' || e.type === 'fall') scare = 0.8; },
+    onEvent(e) { if (e.type === 'relic' || e.type === 'hook' || e.type === 'bloom' || e.type === 'win' || e.type === 'post') joy = e.type === 'relic' || e.type === 'hook' ? 2.2 : 1.3; if (e.type === 'hurt' || e.type === 'fall') scare = 0.8; },
     update(s, f) {
       if (!moth || !gifts.crumb) { group.visible = false; return; } const dt = Math.min(f.dt, 0.05), T = f.time;
       // Once the last bell has rung she is as tired as everybody else, and curls up on his cap.

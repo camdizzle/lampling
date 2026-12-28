@@ -577,6 +577,12 @@ export class Engine {
         ([['F#5', 0], ['A5', 0.11], ['E5', 0.22], ['B5', 0.33], ['A5', 0.5], ['E6', 0.64]] as const).forEach(([n, at], k) => { this.note('kalimba', midi(n), t + at, 0.42 + k * 0.02); this.note('glass', midi(n) + (k > 3 ? 12 : 0), t + at, 0.18); });
         for (const m of [50, 57, 64, 69]) this.tone(m, m, t + 0.5, 0.25, 1.9, 0.09, 'triangle', 1300);
         break;
+      case 'hook': // Brass on brass, and the line above it answers.
+        this.hush(0.4, 1.8, t); this.note('kalimba', midi('D5'), t, 0.5); this.note('glass', midi('A6'), t + 0.02, 0.2);
+        (['A4', 'D5', 'E5', 'A5', 'B5', 'E6', 'A6'] as const).forEach((n, k) => { this.note('kalimba', midi(n), t + 0.16 + k * 0.1, 0.4); this.note('glass', midi(n) + (k > 4 ? 0 : 12), t + 0.18 + k * 0.1, 0.15); });
+        for (const m of [45, 57, 64, 71]) this.tone(m, m, t + 0.6, 0.3, 2.2, 0.08, 'triangle', 1200); break;
+      case 'snore': // The breath he has been saving up.
+        this.whoosh(140, 1500, 320, t, 1.5, 0.5, 0.55); this.tone(38, 62, t, 0.08, 0.9, 0.22, 'triangle', 700); this.note('glass', midi('E6'), t + 0.03, 0.3); break;
       case 'post':
         this.hush(0.75, 0.6, t); this.whoosh(1800, 2800, 700, t, 0.3, 0.16, 0.7);
         this.note('kalimba', midi('A4'), t + 0.05, 0.4); this.note('glass', midi('E5'), t + 0.19, 0.38); this.note('kalimba', midi('F#5'), t + 0.33, 0.32);

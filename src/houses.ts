@@ -7,7 +7,7 @@ import { HOUSES_THREE } from './houses-three';
 import { HOUSES_TWO, chooseTwo } from './houses-two';
 import type { HouseKind } from './level';
 import { shadowName, type HouseState } from './sim-house';
-import { visit, visited } from './save';
+import { hooks, visit, visited } from './save';
 
 /** `stop`: the house's stop as the save calls it (`Web.kept`), for a house of one kind may stand on more than one board. */
 export interface House {
@@ -29,6 +29,8 @@ export const HOUSES: Record<HouseKind, House> = {
   ...HOUSES_TWO,
   ...HOUSES_THREE,
   ...HOUSES_FOUR,
+  // The hidden room gives nothing. A second hook lets its steps down.
+  row: { turn: d => (hooks(d) > 1 ? 1 : 0), give: () => ({ first: false, says: '' }) },
 };
 /** He has chosen something at a house, on the board. */
 export function choose(d: SaveData, what: Choice) { if (what === 'cap' || what === 'dream') chooseTwo(d, what); else if (what === 'crumb') bringCrumb(d, !gifts.crumb); else { const all = ['', ...found(d)]; wear(d, all[(all.indexOf(gifts.scarf) + 1) % all.length]); } }

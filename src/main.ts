@@ -25,6 +25,7 @@ import { createProps } from './props';
 import { createUI } from './ui';
 import { Fx } from './fx';
 import { createCrumb } from './crumb';
+import { createHook } from './hook';
 import { createDream } from './dream';
 import { createFolderolArena } from './folderol-arena';
 import { ARENA_SIGNS } from './levels/folds-arena';
@@ -32,7 +33,7 @@ import { forgetGifts, gifts, readGifts } from './gifts';
 import { HOUSES, choose } from './houses';
 import { houseRoom } from './levels/houses';
 import { SEATED, WORLDS, indexOfLevel, level, isNight, isNoon, isTall, levelIndex, levels, useHouse, useLevel, worldOf, NIGHT_IDS, nightPlaces, TALL_IDS, tallPlaces, type HouseKind, type LevelData } from './level';
-import { ended, eraseData, keepMarks, keepRelic, keepSea, levelAt, loadGentle, loadSave, progressOf, record, setSpot, spotOf, store, storeGentle, worldOpen } from './save';
+import { before as worldBefore, ended, eraseData, hasHook, hooks, keepHook, keepMarks, keepRelic, keepSea, levelAt, loadGentle, loadSave, progressOf, record, setSpot, spotOf, store, storeGentle, warp, worldOpen } from './save';
 import { DT, carry, create, step, type GameEvent, type Input, type VigilMode } from './sim';
 import { bout } from './sim-noon';
 import { nearFirst } from './sorting';
@@ -80,7 +81,7 @@ function build(i: number, home: LevelData | null = null) {
   stage.enter(worldOf(home ? save.at : i), false);
   if (world && (home ? level === home : levelIndex === i)) { stage.setLook(world.scenery.look); reset(); return; }
   drop(); extraPools.length = 0; if (home) useHouse(home); else useLevel(i);
-  const w = worlds[level.id], extras = w.extras ? [w.extras()] : []; if (level.boss && !level.boss.who) extras.push(createBoss()); if (level.boss?.who === 'vigil') extras.push(createVigil()); if (level.boss?.who === 'folderol') extras.push(createFolderolArena()); if (level.boss?.who === 'wend') extras.push(createWend()); if (level.boss?.who === 'buttonby') extras.push(createButtonby()); if (level.boss?.who === 'fathom') extras.push(createShell()); /* in the Nursery she is one of the five */ if (!home?.house || !HOUSES[home.house].noCrumb) extras.push(createCrumb(() => save.records[level.id]?.relics ?? [])); extras.push(createDream());
+  const w = worlds[level.id], extras = w.extras ? [w.extras()] : []; if (level.boss && !level.boss.who) extras.push(createBoss()); if (level.boss?.who === 'vigil') extras.push(createVigil()); if (level.boss?.who === 'folderol') extras.push(createFolderolArena()); if (level.boss?.who === 'wend') extras.push(createWend()); if (level.boss?.who === 'buttonby') extras.push(createButtonby()); if (level.boss?.who === 'fathom') extras.push(createShell()); /* in the Nursery she is one of the five */ if (!home?.house || !HOUSES[home.house].noCrumb) extras.push(createCrumb(() => save.records[level.id]?.relics ?? [])); if (level.hook) extras.push(createHook()); extras.push(createDream());
   world = { scenery: w.scenery(), props: createProps(level.gates ? 0 : undefined), night: level.gates ? createProps(1) : null, actors: createActors(), extras, sea: null };
   // World 3: the sea lies over all of it, and every material learns of it.
   if (isNight()) { const { scenery } = world, small = scenery.panes === false ? [] : level.waters; for (const g of groups()) drenchAll(g, small.length > 0); world.sea = createSea(scenery.sea ?? seaOf(level.id), !!level.tide, small.map(w => ({ ...w, hangs: !level.solids.some(o => Math.abs(o.y + o.h - w.y) < 0.3 && o.x < w.x + w.w && o.x + o.w > w.x) }))); }
@@ -91,7 +92,7 @@ function build(i: number, home: LevelData | null = null) {
 /** World 3's land never sleeps: it is only dark. */
 const ALL = [{ x: 95, y: 18, r: 1e5 }];
 function reset() {
-  s = create(gentle); flip = 1; closing = null; tries = wrong = 0; lost.reset(); dawn = life = freeze = endAt = acc = 0; px = s.x; py = s.y; hinted = new Set(); spoke = -1; mood = 'sleep'; missed = false; full.length = 0; pecks = dusk = 0; again = false; U.uDawn.value = 0;
+  s = create(gentle); if (s.hook) s.hook.taken = hasHook(save, level.id); flip = 1; closing = null; tries = wrong = 0; lost.reset(); dawn = life = freeze = endAt = acc = 0; px = s.x; py = s.y; hinted = new Set(); spoke = -1; mood = 'sleep'; missed = false; full.length = 0; pecks = dusk = 0; again = false; U.uDawn.value = 0;
   // The boss's three lamps wake the land just as flowers do.
   U.uNoon.value = isNoon() ? 1 : 0; U.uMirror.value = level.gates ? 1 : 0;
   spots = [...level.blooms, ...(isNoon() || isNight() ? [] : level.boss?.lamps ?? []), ...(level.view ? [{ x: (level.view.x0 + level.view.x1) / 2, y: 2 }] : [])].map(b => ({ x: b.x, y: b.y + 1, r: 0 })); paintLife(isNight() ? ALL : spots); world?.sea?.reset();
@@ -121,6 +122,8 @@ const show = (map3d: boolean) => { if (board) board.group.visible = map3d; fx.po
 const enter = (i: number) => change(() => { save.at = i; store(save); build(i); show(false); title = 0; mode = 'play'; audio.setPaused(false); audio.setPiece(level.id); ui.startLevel(level.name, level.line); });
 /** Into a bonus house. Its room is no level: it has no number, and what he does there is kept by `visit`. */
 const enterHouse = (n: Node) => change(() => { inside = webOf(worldOf(save.at))!.kept(n.id); build(-1, houseRoom(n.house, HOUSES[n.house as HouseKind].turn?.(save, inside))); show(false); title = 0; mode = 'play'; audio.setPaused(false); audio.setPiece(level.id); ui.startLevel(level.name, level.line); });
+/** Up on the line where all the worlds hang. It is a room like the houses, but no board has a stop for it. */
+const hang = () => { if (mode !== 'map' || !board || board.walking || board.showing || !hooks(save)) return; void change(() => { inside = ''; build(-1, houseRoom('row', HOUSES.row.turn!(save, ''))); show(false); title = 0; mode = 'play'; audio.setPaused(false); audio.setPiece(level.id); ui.startLevel(level.name, level.line); }); };
 /** The stop of the house he is in, as the save calls it. */
 let inside = '';
 /** The map of the world he is in, with him on it. */
@@ -165,7 +168,7 @@ function card() {
 }
 /** To the next world's board or the one before: there he stands where he left it. */
 function cross(by: 1 | -1) {
-  const w = worldOf(save.at) + by; if (mode !== 'map' || !webOf(w) || !worldOpen(save, w)) return;
+  const from = worldOf(save.at), w = by < 0 ? worldBefore(save, from) : from + 1; if (mode !== 'map' || !webOf(w) || !worldOpen(save, w)) return;
   setSpot(save, w, spotOf(save, w)); save.at = levelAt(save, w);
   store(save); void toMap();
 }
@@ -188,7 +191,7 @@ const ui = createUI({
   boardMove(dir) { if (mode === 'map' && board) answer(board.move(dir)); },
   mapEnter() { if (mode === 'map') goIn(); },
   ring() { if (mode === 'map' && board) answer(board.ring()); },
-  cross, progress: () => save, wholeBoard(flip) { if (board && flip) board.whole = !board.whole; return !!board?.whole; },
+  cross, hang, progress: () => save, wholeBoard(flip) { if (board && flip) board.whole = !board.whole; return !!board?.whole; },
   skipShow() { if (mode !== 'map' || !board?.showing) return false; hurryOn(); return true; },
   watchEnding() { if (mode === 'map' && LANDS[worldOf(save.at)].ending && ended(save, worldOf(save.at))) void change(showEnding); },
   toMap() { void toMap(opened, lit); },
@@ -238,6 +241,9 @@ function handle(e: GameEvent) {
   if (e.type === 'respawn' && (isNoon() || isNight() || isTall())) { hinted.delete(spoke); spoke = -1; }
   if (e.type === 'respawn' && (isNoon() || isNight() || isTall())) level.signs.forEach((h, i) => { if (Math.abs(s.x - h.x) < 4 && Math.abs(s.y - h.y) < 3) hinted.delete(i); });
   if (e.type === 'relic') keepRelic(save, levelIndex, e.i!);
+  // Kept at once as well, and for good.
+  if (e.type === 'hook') { const first = !hooks(save); keepHook(save, level.id); freeze = 0.08; stage.kick(0.4); ui.hint(first ? 'A lamplighter\u2019s hook! On the map, hang yourself up by it.' : hooks(save) === 2 ? 'A second hook! Now the high line will hold you too.' : 'Another hook. He must have lost all of them.', 'now'); }
+  if (e.type === 'lantern') stage.kick(0.3); if (e.type === 'warp') { warp(save, e.n!); void toMap(); }
   if (e.type === 'respawn' && s.vigil?.mode === 'sleep') audio.setPiece(level.id);
   if (e.type === 'boss-aim' && s.vigil) { pecks = s.vigil.dusk > dusk + 1.6 ? 0 : pecks + 1; dusk = s.vigil.dusk; if (pecks === 2) { pecks = -2; ui.hint('Keep all three flowers awake.', 'now'); } }
   if (e.type === 'gift') {
