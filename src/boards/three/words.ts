@@ -23,5 +23,5 @@ export const TEXT: BoardText = {
   aside: (p, stop) => (stop === 'start' && p.done.has('K') ? 'It is morning, and everybody is holding it.' : stop === 'K' && p.done.has('9') && !p.done.has('K') ? 'She went to look for the sea. The sea went to look for her.' : stop === 'P' && p.done.has('K') && p.done.has('P') ? CUP : stop === '8' && p.done.has('K') && !p.done.has('8') ? 'She found it without you. She would still like to show you.' : ''),
   heard: p => (p.sea ? 'The sea is high.' : 'The sea is low.'),
   tally: (left, won) => (won ? (left ? awake(left) : 'Good morning.') : left ? `${left + 1} places still asleep` : '1 place still asleep'),
-  strip: true, own: true, go: { 8: 'Go down', K: 'Follow her' }, again: { K: 'Play' }, beyond: CUP,
+  strip: true, own: true, go: { 8: 'Go down', K: 'Follow her' }, again: { K: 'Play' }, beyond: CUP, onward: 'The cup that was left over has drifted ashore. It is very green over there.',
 };

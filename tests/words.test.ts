@@ -55,9 +55,10 @@ describe('no line is wrong at any stage', () => {
     if (/Both lanterns/.test(s)) expect(!!d.records.glasshouse?.done && !!d.records.harbor?.done, s).toBe(true);
     if (/One of the two lanterns/.test(s)) expect([d.records.glasshouse, d.records.harbor].filter(r => r?.done).length, s).toBe(1);
     if (/still curled/.test(s)) expect(d.records.nest?.done, s).toBeFalsy();
-    const n = /(One|Two|Three) places?.* still dark/.exec(s); if (n) expect(['', 'One', 'Two', 'Three'][dark], s).toBe(n[1]);
+    const n = / in the garden/.test(s) ? null : /(One|Two|Three) places?.* still dark/.exec(s); if (n) expect(['', 'One', 'Two', 'Three'][dark], s).toBe(n[1]);
     const asleep = /(One|Two|Three) houses? still (has its lamp|have their lamps) on/.exec(s); if (asleep) expect([ended(d, 2), ['', 'One', 'Two', 'Three'][unlit(d, 2).length]], s).toEqual([true, asleep[1]]);
-    if (/^Good morning\.|everybody is home/.test(s)) expect([ended(d, 2), unlit(d, 2).length], s).toEqual([true, 0]);
+    if (/sitting where she always sat|everybody is home/.test(s)) expect([ended(d, 2), unlit(d, 2).length], s).toEqual([true, 0]);
+    if (/watching where he puts/.test(s)) expect([ended(d, 3), unlit(d, 3).length], s).toEqual([true, 0]); const garden = /(One|Two|Three) places?.* still dark in the garden/.exec(s); if (garden) expect([ended(d, 3), ['', 'One', 'Two', 'Three'][unlit(d, 3).length]], s).toEqual([true, garden[1]]);
     expect(s).not.toMatch(/[\u2014]|undefined|\s$|Four (?!Million|places are still wide)|World 2/);
   };
   let seed = 7; const pick = (n: number) => { seed = (seed * 16807) % 2147483647; return seed % n; };
@@ -68,7 +69,7 @@ describe('no line is wrong at any stage', () => {
         const can = levels.map((_, i) => i).filter(i => isOpen(d, i)), fresh = can.filter(i => !d.records[levels[i].id]?.done); if (!fresh.length) break; const from = pick(5) ? fresh : can, k = levels[from[pick(from.length)]].id, first = !d.records[k]?.done;
         const c = card(d, k); truth(c.head, d, first); truth(c.line, d, first); if (k === 'hauler') expect(c.line).toMatch(/rolled up/); d = loadSave(); truth(greeting(d), d, false);
       }
-      expect(unlit(d, 0).length + unlit(d, 1).length).toBe(0); expect(greeting(d)).toBe(webOf(2) ? 'Good morning. She is sitting where she always sat.' : 'The lamps are lit and Old Vigil is asleep. Come in quietly.');
+      expect(unlit(d, 0).length + unlit(d, 1).length).toBe(0); expect(greeting(d)).toBe(webOf(3) ? 'Good morning. He is watching where he puts his feet.' : webOf(2) ? 'Good morning. She is sitting where she always sat.' : 'The lamps are lit and Old Vigil is asleep. Come in quietly.');
     }
   };
   it.each(starts)('%s, played on in many orders', (_, make) => play(make));

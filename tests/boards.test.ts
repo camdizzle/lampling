@@ -94,7 +94,7 @@ describe('a save with more than one board', () => {
   });
   it('an older page left open in another tab cannot lose it, and starting over does', () => { const d = from({ v: 3, place: 'sample-pond', records: recs(before) }); setSpot(d, LAST, '1', ['start-1']); store(d); const o = JSON.parse(kept[KEY]); delete o.boards; kept[KEY] = JSON.stringify(o); expect(spotOf(loadSave(), LAST)).toBe('1'); eraseData(); expect(Object.keys(kept)).toEqual([]); });
   it('the words after a level and on the title come from the right world', () => {
-    const d = from({ v: 3, place: 'sample-pond', records: recs(before) }), i = { level: 'sample-pond', first: true, best: 9, newBest: false, opened: [], gates: [], last: false, world: LAST, untimed: false }; finish(d, 'sample-pond'); expect(endWords(d, i)).toEqual({ head: 'A lamp is lit', line: 'Two places are still dark.' }); expect(greeting(d)).toBe('Good morning. She is sitting where she always sat.');
+    const d = from({ v: 3, place: 'sample-pond', records: recs(before) }), i = { level: 'sample-pond', first: true, best: 9, newBest: false, opened: [], gates: [], last: false, world: LAST, untimed: false }; finish(d, 'sample-pond'); expect(endWords(d, i)).toEqual({ head: 'A lamp is lit', line: 'Two places are still dark.' }); expect(greeting(d)).toBe('Good morning. He is watching where he puts his feet.');
   });
 });
 
