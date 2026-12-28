@@ -1,4 +1,4 @@
-import { level, isNight, isNoon, isTall, type Pt, type Side, type Solid, type Spawn, type Wind } from './level';
+import { level, isAiry, isNight, isNoon, isTall, type Pt, type Side, type Solid, type Spawn, type Wind } from './level';
 import { cloneBoss, newBoss, stepBoss, type BossState } from './sim-boss';
 import { newVigil, stepVigil, type VigilState } from './sim-vigil';
 import { stepStamper } from './sim-stamper';
@@ -13,6 +13,7 @@ import { cloneNoon, isNoonKind, newNoon, noonAt, noonOver, noonBack, noonGone, n
 import { cloneFolderol, newFolderol, pulled, stepFolderol, type FolderolState } from './sim-folderol';
 import { stepShade } from './sim-shade';
 import { isCupboard, stepCupboard } from './sim-cupboard';
+import { calmAiry, isAiryKind, stepAiry } from './sim-airy';
 import { HONEY, dewMove, dewTop, inDew } from './sim-dew';
 import { TIDE, buoyed, call, isBud } from './sim-tide';
 export { TALLOW, bellDown, hatOn, waxHot, waxSet, type TallowMode, type TallowState } from './sim-tallow';
@@ -53,10 +54,14 @@ export type GameEvent = { type: HouseEvent | 'jump' | 'land' | 'dash' | 'bloom' 
   /** The bees: they begin, cell `n` is danced, he steps on the right one (`n`), on a wrong one, they fly at him, a round is done, the end */ | 'dance-wake' | 'dance-cell' | 'dance-step' | 'dance-wrong' | 'swarm' | 'dance-round' | 'dance-done'
   /** The weather house: rain, sun, a drop or a ray is coming, strikes; bud `n` has drunk, is open; they meet */ | 'weather-wake' | 'rain' | 'sun' | 'omen' | 'strike' | 'bud-wet' | 'bud-open' | 'weather-done'
   /** Tall Tobias: he is near, a clock tickles him, he breathes in, sneezes, is still again, opens his eyes */ | 'tobias-near' | 'tickle' | 'inhale-nose' | 'sneeze' | 'sniff' | 'tobias-wakes'
-  /** The white parcel lets him through, and he is behind the scenery; he is back in front; he is through a hidden door. */ | 'behind' | 'front' | 'secret'; x: number; y: number; i?: number;
+  /** The white parcel lets him through, and he is behind the scenery; he is back in front; he is through a hidden door. */ | 'behind' | 'front' | 'secret'
+  /** World 5 (sim-airy.ts). A peg takes aim, snaps, is giddy; soap is thrown, bursts; a towel comes down; somebody falls out of his thimble; a burr is dropped, is trodden on; a kite spits; a scald leaps; a reel is shot, is out; an iron plate shakes, is down */ | 'snap-aim' | 'snap' | 'giddy' | 'toss' | 'soap-pop' | 'flop' | 'bumped' | 'burr-drop' | 'burr-out' | 'spit' | 'scald' | 'reel' | 'reel-out' | 'press-shake' | 'press-down'
+  /** He is in a thimble, has lost it. An arm spins, throws him; suds give way, are there again; goose `i` has him aboard; the wind takes the line along, lets it be */ | 'thimble-on' | 'thimble-off' | 'whirl' | 'flung' | 'suds-go' | 'suds-back' | 'honk' | 'sweep' | 'sweep-end'
+  /** Old Starch, and Mistress Flatly: `n` the how-manieth landing. pressed: she came down while he stood on the deck */ | 'starch-wake' | 'starch-leap' | 'starch-land' | 'starch-rush' | 'starch-puff' | 'starch-dive' | 'starch-hit' | 'starch-done' | 'flatly-wake' | 'flatly-aim' | 'flatly-steam' | 'flatly-jump' | 'flatly-land' | 'flatly-hit' | 'flatly-done' | 'pressed'; x: number; y: number; i?: number;
   /** stomp: landed on, not dashed through or put to sleep by a flower; the how-manieth in a row without touching ground, from 1. */ n?: number };
 export interface Enemy { x: number; y: number; vx: number; alive: boolean; side: Side; /** sleepwalkers: 0 while dozing, then seconds since it noticed the hero */ roam: number; /** and how fast it is falling */ vy: number; /** stampers: seconds since a dash knocked it over, 0 or absent while it stands */ down?: number; /** the rolling night has put it to sleep */ nap?: boolean;
-  /** shades: seconds it still holds still, seconds he has stood on its toes, the clock of its cart, and whether a pool of night has put it out */ held?: number; stood?: number; cart?: number; dark?: boolean }
+  /** shades: seconds it still holds still, seconds he has stood on its toes, the clock of its cart, and whether a pool of night has put it out */ held?: number; stood?: number; cart?: number; dark?: boolean;
+  /** World 5 (sim-airy.ts): its clock, where a peg snaps to, what somebody has thrown (x, y, vx, vy, age), the burrs of a darner. Never changed, only replaced: a copy of the state shares them. */ clock?: number; aim?: number[]; shot?: number[]; shots?: number[][] }
 /** Sleepwalkers (`Spawn.roams`): how near and how level the hero must be, the start, the walk, how high a step it takes, how deep it drops, and how far off the hero must be for it to go home. */
 export const ROAM = { see: 11, level: 2.2, start: 0.4, speed: { squint: 2.8, peep: 3.4, stamper: 2.2, cup: 3.4 } as Partial<Record<Spawn['kind'], number>>, usual: 2.8, step: 0.3, drop: 6, fall: 6, toe: 0.35, far: 24, high: 14 };
 
@@ -185,7 +190,7 @@ function respawn(s: State) {
   const py = p.y + aloft(p, s.t);
   Object.assign(s, { x: p.x, y: py, vx: 0, vy: 0, grounded: true, ride: -1, hill: -1, dashT: 0, canDash: true, safe: 1.5, stun: 0.25, jumping: false, wet: false, bob: 0, breath: TUNE.breath, side: 0, peak: py, chain: 0 });
   level.spawns.forEach((sp, i) => { if (sp.roams && s.enemies[i].alive) goHome(s, s.enemies[i], sp); });
-  s.enemies.forEach((e, i) => { if (e.down) e.down = 0; if (level.spawns[i].kind === 'shade') e.roam = e.held = e.stood = 0; });
+  s.enemies.forEach((e, i) => { calmAiry(e, level.spawns[i]); if (e.down) e.down = 0; if (level.spawns[i].kind === 'shade') e.roam = e.held = e.stood = 0; });
   if (s.hp <= 0) { s.hp = 3; if (s.boss && s.boss.mode !== 'calm') s.boss = newBoss(); if (s.vigil && s.vigil.mode !== 'calm') s.vigil = { ...newVigil(), /** gentle: the suns already down stay down */ hp: s.gentle ? s.vigil.hp : 3 }; if (s.tallow && s.tallow.hp > 0) s.tallow = newTallow(s.gentle ? s.tallow.hp : 3); if (s.folderol && s.folderol.mode !== 'calm') s.folderol = newFolderol(s.gentle ? s.folderol.hp : 3); }
   s.sunk.fill(0); if (s.noon) noonBack(s, out);
   if (s.roll) s.roll = nightAtStop(Math.max(0, level.roll!.stops.findIndex(x => x > s.x)));
@@ -193,6 +198,8 @@ function respawn(s: State) {
 }
 function hurt(s: State, fromX: number) {
   if (s.safe > 0) return;
+  // A thimble takes one knock for him.
+  const th = s.noon?.thimble; if (th?.on) { th.on = false; s.safe = s.gentle ? 3 : 1.5; s.chain = 0; s.vy = 9; s.vx = (s.x < fromX ? -1 : 1) * 3; s.grounded = false; s.ride = -1; s.jumping = false; emit(s, 'thimble-off'); return; }
   s.hp--; s.dashT = 0; s.chain = 0; emit(s, 'hurt');
   if (s.hp <= 0) { s.falls++; respawn(s); return; }
   s.vx = (s.x < fromX ? -1 : 1) * 7; s.vy = 8; s.safe = s.gentle ? 3 : 1.5; s.stun = 0.22; s.grounded = false; s.ride = -1; s.jumping = false; s.bob = 0;
@@ -299,7 +306,7 @@ export function step(s: State, inp: Input) {
     s.x += b[0] - a[0]; s.y += b[1] - a[1];
   }
   for (const i of hills) { const o = level.solids[i]; if (Math.abs(o.x + o.w / 2 - s.x) > HILL.hear) continue; const a = hillPhase(o, t0), b = hillPhase(o, s.t); if (b < a) emit(s, 'inhale', o.x + o.w / 2, o.y + o.h, i); else if (a < HILL.in && b >= HILL.in) emit(s, 'exhale', o.x + o.w / 2, o.y + o.h + o.my!, i); }
-  if (isNoon() || isNight() || isTall()) level.solids.forEach((o, i) => { if (o.wake !== undefined && s.glow[o.wake] > 0 && s.woke[o.wake] >= (o.after ?? 0) && s.woke[o.wake] - DT < (o.after ?? 0)) emit(s, 'open', o.x + o.w / 2, o.y + o.h, i); });
+  if (isNoon() || isNight() || isTall() || isAiry()) level.solids.forEach((o, i) => { if (o.wake !== undefined && s.glow[o.wake] > 0 && s.woke[o.wake] >= (o.after ?? 0) && s.woke[o.wake] - DT < (o.after ?? 0)) emit(s, 'open', o.x + o.w / 2, o.y + o.h, i); });
   for (let i = 0; i < level.solids.length; i++) if (s.crumble[i] > 0) { s.crumble[i] += DT; if (s.crumble[i] > CRUMBLE.back) s.crumble[i] = 0; }
 
   if (move) s.face = move > 0 ? 1 : -1;
@@ -385,6 +392,7 @@ export function step(s: State, inp: Input) {
     if (sp.kind === 'stamper') { if (stepStamper(s, e, sp, DT, () => roam(s, e, sp, i), (type, x, y) => emit(s, type, x, y, i))) hurt(s, e.x); continue; }
     if (sp.kind === 'shade') { if (stepShade(s, e, sp, DT, (type, x, y) => emit(s, type, x, y, i)) && !s.won) hurt(s, e.x); continue; }
     if (isCupboard(sp)) { if (stepCupboard(s, e, sp, i, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
+    if (isAiryKind(sp)) { if (stepAiry(s, e, sp, i, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
     if (s.roll) nod(s, e); const nap = napping(s, e); if (nap) e.roam = 0; else if (sp.roams) roam(s, e, sp, i);
     if (!e.alive || !sp.roams && Math.abs(sp.x - s.x) > 26) continue;
     if (sp.roams) { /* has walked already */ }
@@ -402,7 +410,7 @@ export function step(s: State, inp: Input) {
     else if (s.vy < 0 && dy > 0.3 * big * big && !(sp.sharp && !inPool(s, e.x, e.y))) {
       e.alive = false; s.vy = jump ? (sp.big ? 18 : 15.5) : 10.5; s.jumping = false; s.canDash = true; s.dashCool = 0; emit(s, 'stomp', e.x, e.y, i, ++s.chain);
     // Two walkers may be in one place by now: a bounce off one must not end in the other.
-    } else if (!nap && (!(isNoon() || isNight() || isTall()) || !s.chain || s.vy <= 0 || dy < 0.3)) hurt(s, e.x);
+    } else if (!nap && (!(isNoon() || isNight() || isTall() || isAiry()) || !s.chain || s.vy <= 0 || dy < 0.3)) hurt(s, e.x);
   }
   if (s.boss) {
     const b = s.boss, a = level.boss!;
@@ -430,7 +438,7 @@ export function step(s: State, inp: Input) {
     if (from !== null) hurt(s, from);
     if (v.mode !== 'calm' && v.mode !== 'sleep' && s.x > a.x0 - 1) s.x = Math.max(a.x0 + 0.5, Math.min(a.x1 - 0.5, s.x));
   }
-  for (const h of level.thorns) if (here(s, h) && s.x + hw > h.x + 0.1 && s.x - hw < h.x + h.w - 0.1 && s.y < h.y + h.h - 0.1 && s.y > h.y - 1) hurt(s, s.x - s.vx);
+  if (!s.noon?.thimble?.on) for (const h of level.thorns) if (here(s, h) && s.x + hw > h.x + 0.1 && s.x - hw < h.x + h.w - 0.1 && s.y < h.y + h.h - 0.1 && s.y > h.y - 1) hurt(s, s.x - s.vx);
   level.drums.forEach((d, i) => {
     if (s.vy <= 0 && Math.abs(s.x - d.x) < 0.95 && s.y < d.y + 0.55 && s.y > d.y - 0.2 && s.dashT <= 0) {
       s.vy = T.drum; s.y = d.y + 0.55; s.grounded = false; s.jumping = false; s.canDash = true; s.coyote = 0; emit(s, 'drum', d.x, d.y, i);

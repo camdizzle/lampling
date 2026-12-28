@@ -66,11 +66,16 @@ import { createExtras as fathomX } from './fathom-extras';
 import { createScenery as sail, createExtras as sailX } from './house-sail';
 import { createScenery as cup, createExtras as cupX } from './house-cup';
 import { createScenery as post, createExtras as postX } from './house-post';
+import { createScenery as lost, createExtras as lostX } from './house-lost';
+import { createScenery as odd, createExtras as oddX } from './house-odd';
 import { createScenery as drawers, createExtras as drawersX } from './house-drawers';
 import { createScenery as row, createExtras as rowX } from './house-row';
 import { createScenery as chest, createExtras as chestX } from './house-chest';
 import { createExtras as tallExtras } from './tall-extras';
 import { place, themeOf } from './tall-places';
+import { createExtras as airyExtras } from './airy-extras';
+import { airyPlace } from './airy-places';
+const airy = (id: string): World => ({ scenery: airyPlace(id), extras: airyExtras });
 const tall = (id: string): World => ({ scenery: place(id), extras: () => tallExtras(themeOf(id)) });
 export const worlds: Record<string, World> = {
   orchard: { scenery: orchard }, downs: { scenery: downs, extras: downsX }, sorting: { scenery: sorting, extras: sortingX }, fall: { scenery: fall, extras: fallX }, glasshouse: { scenery: glasshouse, extras: glasshouseX }, harbor: { scenery: harbor, extras: harborX }, nest: { scenery: nest, extras: nestX }, hauler: { scenery: hauler, extras: haulerX },
@@ -83,7 +88,10 @@ export const worlds: Record<string, World> = {
   town: { scenery: town, extras: townX }, beds: { scenery: beds, extras: bedsX }, ferry: { scenery: ferry, extras: ferryX }, doors: { scenery: doors, extras: doorsX }, upstairs: { scenery: upstairs, extras: upstairsX }, pears: { scenery: pears, extras: pearsX }, letters: { scenery: letters, extras: lettersX }, market: { scenery: market, extras: marketX }, gorge: { scenery: gorge, extras: gorgeX }, cloaks: { scenery: cloaks, extras: cloaksX }, stairs: { scenery: stairs, extras: stairsX }, fathom: { scenery: fathom, extras: fathomX },
   // World 4.
   ...Object.fromEntries(['grass', 'dew', 'pots', 'comb', 'roots', 'clocks', 'weather', 'sizes', 'tobias'].map(id => [id, tall(id)])),
+  // World 5.
+  ...Object.fromEntries(['green', 'chute', 'pins', 'mangle', 'winding', 'airers', 'suds', 'geese', 'linen', 'copper', 'burrs', 'skyline', 'flatiron'].map(id => [id, airy(id)])),
   sail: { scenery: sail, extras: sailX }, cup: { scenery: cup, extras: cupX }, post: { scenery: post, extras: postX }, drawers: { scenery: drawers, extras: drawersX },
+  lost: { scenery: lost, extras: lostX }, odd: { scenery: odd, extras: oddX },
   // The hidden rooms, which no board knows.
   row: { scenery: row, extras: rowX }, chest: { scenery: chest, extras: chestX },
 };

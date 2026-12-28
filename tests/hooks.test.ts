@@ -82,8 +82,8 @@ describe('the save', () => {
   });
   it('hooks from the version before hold once each', () => { const d = loadSave(); d.open = ['hook:downs', 'hook:nest', 'hook:spare']; store(d); let e = loadSave(); expect(hooks(e)).toBe(3); for (const left of [2, 1, 0]) { warp(e, 1); e = loadSave(); expect(hooks(e)).toBe(left); } });
   it('a lantern opens its world at the beginning, and nothing else', () => {
-    for (const w of [1, 2, 3]) {
-      kept.clear(); const d = loadSave(); keepHook(d, 'nest'); warp(d, w); const e = loadSave(); expect(worldOf(e.at), `${w}`).toBe(w); expect(spotOf(e, w)).toBe('start'); expect([1, 2, 3].filter(k => worldOpen(e, k))).toEqual([w]);
+    for (const w of [1, 2, 3, 4]) {
+      kept.clear(); const d = loadSave(); keepHook(d, 'nest'); warp(d, w); const e = loadSave(); expect(worldOf(e.at), `${w}`).toBe(w); expect(spotOf(e, w)).toBe('start'); expect([1, 2, 3, 4].filter(k => worldOpen(e, k))).toEqual([w]);
       // Inside, only the first place is open.
       expect(levels.map((_, i) => i).filter(i => worldOf(i) === w && isOpen(e, i)).map(i => i - WORLDS[w][0])).toEqual([0]); expect(before(e, w)).toBe(0); expect(webOf(w)!.islandsOf(progressOf(e, w))).toEqual([]);
     }

@@ -4,6 +4,7 @@ import { DREAMS } from './audio-dreams';
 import { CUP } from './audio-cup';
 import { DRAWERS, POST } from './audio-garden';
 import { DROWSY } from './audio-drowsy';
+import { LOST, ODD } from './audio-line';
 import { SAIL } from './audio-sail';
 import type { Land } from './audio-land';
 import { CHEST_LAND } from './audio-chest';
@@ -17,7 +18,7 @@ import type { Want } from './audio-synth';
 
 const map = SCORES.map, KEY = map.key, none: Levels = { pad: 0, pluck: 0, echo: 0, bass: 0, melody: 0, perc: 0, counter: 0, sparkle: 0 };
 const room = (levels: Partial<Levels>, play: Score['play']): Score => ({ ...map, levels: () => ({ ...none, ...levels }), play });
-export const HOUSES_TWO: Record<string, Land> = { drowsy: DROWSY, dreams: DREAMS, spare: SPARE, /* and World 3's */ sail: SAIL, cup: CUP, /* and World 4's */ post: POST, drawers: DRAWERS, /* and the hidden rooms */ row: ROW_LAND, chest: CHEST_LAND };
+export const HOUSES_TWO: Record<string, Land> = { drowsy: DROWSY, dreams: DREAMS, spare: SPARE, /* and World 3's */ sail: SAIL, cup: CUP, /* and World 4's */ post: POST, drawers: DRAWERS, /* and World 5's */ lost: LOST, odd: ODD, /* and the hidden rooms */ row: ROW_LAND, chest: CHEST_LAND };
 export const HOUSE_SCORES: Record<string, Score> = {
   // Two plucked notes and what the wall gives back.
   shadow: room({ pad: 0.8, pluck: 0.9, echo: 0.7, bass: 0.6 }, (h, s, t, { bar, chord, step }) => {
