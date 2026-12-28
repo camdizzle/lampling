@@ -5486,7 +5486,7 @@ if (vPart < 0.5) diffuseColor.rgb = mix(vec3(0.42, 0.45, 0.66), diffuseColor.rgb
     <p class="lp-keys for-touch">Left thumb runs, right thumb jumps.</p>
     <p class="lp-keys for-pad">Run with the left stick, jump with the bottom button.</p>
   </div>
-  <small class="lp-version">v1.0.1</small>
+  <small class="lp-version">v1.0.3</small>
 </section>
 
 <section class="lp-hud" aria-label="Progress">
