@@ -41,7 +41,7 @@ export interface UIHandlers {
   pause(on: boolean): void; restart(): void; mute(on: boolean): void; quality(q: 0 | 1 | 2 | 'auto'): void;
   /** The road that leaves on that side. */ boardMove(dir: Dir): void; /** Start the chosen level. */ mapEnter(): void;
   /** The save as it stands, also where this page cannot keep one. */ progress(): SaveData;
-  /** From one world's map to the next one's, or back to the one before. */ cross(by: 1 | -1): void; /** Tall windows: both banks of the board, or one. Returns what is shown now. */ wholeBoard(): boolean;
+  /** From one world's map to the next one's, or back to the one before. */ cross(by: 1 | -1): void; /** All of the board, or only the part near him (tall windows: one bank). Returns what is shown now; without `flip` nothing changes. */ wholeBoard(flip: boolean): boolean;
   /** Any key while a lamp's light is spreading over the board: true if that is now cut short, and the key means nothing more. */ skipShow(): boolean;
   /** Leave a level for the map, from pause or the end card. */ toMap(): void;
   /** From the map, once a world is finished: its closing scene once more. */ watchEnding(): void;

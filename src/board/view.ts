@@ -26,7 +26,7 @@ export interface BoardView {
   /** He goes in where he stands. `then` is called at once, or after the scene that the world plays first (`BoardScene.leave`). */ leave(then: () => void): void;
   /** What lies under a point (-1..1): a stop, or an arrow. */ pick(x: number, y: number, camera: THREE.PerspectiveCamera, within: number): { stop?: string; dir?: Dir } | null;
   /** The part of the window that is free of words, in pixels from each edge. */ frame(left: number, top: number, right: number, bottom: number): void;
-  /** Tall windows show one page of the board at a time; this shows all of it. */ whole: boolean; readonly paged: boolean;
+  /** The eye goes along with him, near by, and tall windows show one page of the board at a time; this shows all of it. */ whole: boolean; readonly paged: boolean;
   /** The sound at which the words may speak of what is new. */ readonly tellAt: BoardSound;
   /** Called on every arrival at a stop. */ onArrive: (id: string) => void; onSound: (s: BoardSound, n: number) => void;
   /** Something of the board's own has happened (`WebData.marks`) and is to be kept, with the gates it opened. */ onMarks: (marks: string[], gates: string[]) => void; /** Now the words may say so: at once, or at the sound the scene has named. */ onSay: (marks: string[]) => void;
@@ -40,6 +40,8 @@ const HERO = 0.90, PACE = 6.2, FOV = 24, T = Math.tan((FOV / 2) * (Math.PI / 180
 const FLOOD = 0.35, FIRST = 1.5, EACH = 0.12;
 /** The sea sets out so many seconds after a lamp, or after the bell, and takes so long, if the scene does not say otherwise. */
 const EBB = 3.4, RUNG = 0.7, TURNS = 2.2;
+/** How far off the eye is that goes along with him, as a part of how far it is when all of the board is in the picture; and how fast it comes and goes. */
+const NEAR = 0.55, NEARER = 1.1;
 const OFF: Record<Dir, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 export function createBoard(def: BoardDef): BoardView {
@@ -60,7 +62,7 @@ export function createBoard(def: BoardDef): BoardView {
   const hero = createHero(), holder = new THREE.Group(), s = create(), f: Frame = { dt: 0, time: 0, hx: 0, hy: 0, dawn: 0, day: 1 }; s.hp = 3; s.grounded = true; s.vx = s.vy = 0; s.y = 0; holder.scale.setScalar(HERO); holder.add(hero.group); group.add(holder); hero.group.traverse(o => { o.castShadow = false; }); const crumb = createEscort(HERO * 0.8); group.add(crumb.group);
   const under = new THREE.Mesh(new THREE.CircleGeometry(0.30, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2a1a3a, transparent: true, opacity: 0.42, depthWrite: false })); under.renderOrder = 4; group.add(under);
 
-  let p: Progress = { done: new Set(), walked: new Set() }, seen = new Set<string>(), spot = 'start', now: (Way & { s: number }) | null = null, queue: Way[] = [], speed = 0, turn = 0, tilt = 0, hx = 0, lean = 0, leanX = 0, leanZ = 0, day = 0, whole = false, page = 0, stale = true, hurry = false, trod = 0, /** a scene that has not begun yet, how long the one going on has run and will run, and whether it is the last one */ pending: { id: string; after: number } | null = null, more = true, /** places he may play without a road, and the one he looks at */ isles: string[] = [], look = '', /** the stop before, and whose light is spreading */ from = '', source = 'start', /** marks the words have not spoken of yet */ unsaid: string[] = [], /** in so many seconds it is looked whether something happens where he stands; -1: not now */ ask = -1, /** on his way in: what comes after the scene, how long it is and how far it has come */ then: (() => void) | null = null, leaving = -1, leaveFor = 0, /** a scene is going on in which no lamp was lit */ plain = false, since = 0, until = 0, home = false, onward = false, cues: [number, BoardSound, number][] = [], tellAt: BoardSound = 'flood', /** seconds since a spark set out, and when it arrives */ spark = 9, sparkAt = 1, /** the sea turns: at which second of the scene it sets out (-1: it has, or does not), how long it takes, and whether the words still have to hear of it */ turnAt = -1, turnFor = TURNS, seaNews = false;
+  let p: Progress = { done: new Set(), walked: new Set() }, seen = new Set<string>(), spot = 'start', now: (Way & { s: number }) | null = null, queue: Way[] = [], speed = 0, turn = 0, tilt = 0, hx = 0, lean = 0, leanX = 0, leanZ = 0, day = 0, whole = false, page = 0, /** 0: all of the board is in the picture, 1: the eye is near him, and where it looks then */ near = 1, lookX = NaN, lookZ = 0, stale = true, hurry = false, trod = 0, /** a scene that has not begun yet, how long the one going on has run and will run, and whether it is the last one */ pending: { id: string; after: number } | null = null, more = true, /** places he may play without a road, and the one he looks at */ isles: string[] = [], look = '', /** the stop before, and whose light is spreading */ from = '', source = 'start', /** marks the words have not spoken of yet */ unsaid: string[] = [], /** in so many seconds it is looked whether something happens where he stands; -1: not now */ ask = -1, /** on his way in: what comes after the scene, how long it is and how far it has come */ then: (() => void) | null = null, leaving = -1, leaveFor = 0, /** a scene is going on in which no lamp was lit */ plain = false, since = 0, until = 0, home = false, onward = false, cues: [number, BoardSound, number][] = [], tellAt: BoardSound = 'flood', /** seconds since a spark set out, and when it arrives */ spark = 9, sparkAt = 1, /** the sea turns: at which second of the scene it sets out (-1: it has, or does not), how long it takes, and whether the words still have to hear of it */ turnAt = -1, turnFor = TURNS, seaNews = false;
   const goal = new Float32Array(S.length), wait = new Float32Array(S.length), P = V(0, 0, 0), H = V(1, 0, 0), Q = V(0, 0, 0), E = new THREE.Euler(0, 0, 0, 'XYZ'), QT = new THREE.Quaternion(), m: Moment = { dt: 0, time: 0, calm, p, S, light: 0, finale: -1, spot, from, walking: false, at: P, way: null, afar: look, leaving, hear: (k, n = 0) => view.onSound(k, n) }, /** seconds a road takes, where the scene has said so */ laid = ROADS.map(() => 0), eye: Eye = { x: 0, y: 0, z: 0, far: 30, tip: PITCH, yaw: 0 }, who = { hero: holder, crumb: crumb.group, shadow: under };
   const damp = (a: number, b: number, r: number, dt: number) => a + (b - a) * (1 - Math.exp(-r * dt)), stand = (id: string, o: THREE.Vector3) => { const n = node(id); return o.set(X(n.x), base(n.y) + 0.15, Z(n.y)); }, setGoal = (slot: number, to: number) => { goal[slot] = to; };
 
@@ -134,7 +136,7 @@ export function createBoard(def: BoardDef): BoardView {
     get hurry() { return hurry; }, set hurry(v) { hurry = v; }, get day() { return day * day * (3 - 2 * day); }, get showing() { return !!pending || since < until || !!then || carried(); },
     get tellAt() { return tellAt; }, get spot() { return spot; }, get walking() { return !!now; }, get paged() { return paged; }, get whole() { return whole; }, set whole(v) { whole = v; },
     enter(q, at, relics = {}, far = '') {
-      p = m.p = q; pending = null; then = null; leaving = -1; from = ''; unsaid = []; laid.fill(0); since = until = 0; home = false; cues = []; spark = 9; turnAt = -1; seaNews = false; goals(); spot = source = seen.has(at) ? at : 'start'; look = isles.includes(far) ? far : ''; ask = 0.7; now = null; queue = []; speed = 0; S.set(goal); wait.fill(0); day = goal[SLOT.day]; hx = 0; lean = 0; turn = 0; s.face = 1; stand(spot, P);
+      p = m.p = q; pending = null; then = null; leaving = -1; from = ''; unsaid = []; laid.fill(0); since = until = 0; home = false; cues = []; spark = 9; turnAt = -1; seaNews = false; goals(); spot = source = seen.has(at) ? at : 'start'; look = isles.includes(far) ? far : ''; ask = 0.7; near = whole ? 0 : 1; lookX = NaN; now = null; queue = []; speed = 0; S.set(goal); wait.fill(0); day = goal[SLOT.day]; hx = 0; lean = 0; turn = 0; s.face = 1; stand(spot, P);
       NODES.forEach((n, i) => { B.uRelic.value[i] = relics[n.id] ?? 0; }); B.uAside.value.fill(0); B.uAside.value[indexOf(spot)] = 1; scene.rest?.(p); page = scene.frame.pageAt(X(node(look || spot).x)); hero.reset(); crumb.reset();
     },
     skip() {
@@ -146,7 +148,7 @@ export function createBoard(def: BoardDef): BoardView {
       if (sec <= 0) { go(); return; } then = go; leaveFor = sec; leaving = 0; const sound = scene.leaveSound?.[spot]; if (sound) view.onSound(sound, 0);
     },
     finish(id, after = 0) {
-      if (p.done.has(id)) return; if (after > 0) { pending = { id, after }; return; } spread(id, true, web.islands && id === web.last && seen.has(id) ? ['over'] : []);
+      if (p.done.has(id)) return; if (after > 0) { pending = { id, after }; /* the light is about to spread: all of it is to be seen */ near = 0; return; } spread(id, true, web.islands && id === web.last && seen.has(id) ? ['over'] : []);
     },
     ring() {
       const { tide } = web, can = web.bell(p, spot); if (!tide || can === 'none' || now || view.showing) return { kind: 'none' };
@@ -207,7 +209,14 @@ export function createBoard(def: BoardDef): BoardView {
       // camera
       const w = innerWidth, h = innerHeight; if (stale || w !== W || h !== HH) fit(w, h); B.uSign.value = paged ? 1.12 : h < 460 ? 1.3 : 1; const see = look || (since < until && isles.includes(source) ? source : ''), side = scene.frame.pageAt(see ? X(node(see).x) : P.x); page = calm ? side : clamp(page + Math.sign(side - page) * Math.min(Math.abs(side - page), dt / 0.9), 0, LAST); const n = Math.min(LAST, Math.floor(page)), q = page - n, e = q * q * (3 - 2 * q), a = shot[1 + n], b = shot[1 + Math.min(LAST, n + 1)], o = shot[0], many = paged && !whole;
       const x = many ? lerp(a.x, b.x, e) : o.x, y = many ? lerp(a.y, b.y, e) : o.y, z = many ? lerp(a.z, b.z, e) : o.z, d = many ? Math.max(...shot.slice(1).map(v => v.d)) : o.d, yaw = calm ? 0 : 0.0075 * Math.sin(time * 0.31);
-      Object.assign(eye, { x, y, z, far: d, tip: paged ? STEEP : PITCH, yaw }); scene.eye?.(m, eye); const cp = Math.cos(eye.tip) * eye.far;
+      Object.assign(eye, { x, y, z, far: d, tip: paged ? STEEP : PITCH, yaw });
+      if (!paged) { // near him, but never past the edge of what the whole picture shows; and back to all of it while something goes on that is meant to be seen from there
+        const back = whole || !!pending || since < until || carried() || (!!then && node(spot).kind === 'castle'), step = dt / NEARER; near = calm ? (back ? 0 : 1) : clamp(near + (back ? -step : step), 0, 1);
+        const n = look ? node(look) : calm && now ? node(now.to) : null, k = scene.near ?? NEAR, sx = (1 - k) * o.d * T * (w / h), sz = ((1 - k) * o.d * T) / Math.sin(PITCH), tx = clamp(n ? X(n.x) : P.x, o.x - sx, o.x + sx), tz = clamp(n ? Z(n.y) : P.z, o.z - sz, o.z + sz);
+        if (calm || lookX !== lookX) { lookX = tx; lookZ = tz; } else { lookX = damp(lookX, tx, 5, dt); lookZ = damp(lookZ, tz, 5, dt); }
+        const u = near * near * (3 - 2 * near); eye.x = lerp(x, lookX, u); eye.z = lerp(z, lookZ, u); eye.far = d * lerp(1, k, u);
+      }
+      scene.eye?.(m, eye); const cp = Math.cos(eye.tip) * eye.far;
       if (camera.fov !== FOV) { camera.fov = FOV; camera.updateProjectionMatrix(); } camera.position.set(eye.x + Math.sin(eye.yaw) * cp, eye.y + Math.sin(eye.tip) * eye.far, eye.z + Math.cos(eye.yaw) * cp); camera.lookAt(eye.x, eye.y, eye.z); camera.updateMatrixWorld();
     },
     setQuality(q) { for (const o of fine) o.visible = q > 0; if (B.uFine) B.uFine.value = q > 0 ? 1 : 0; },

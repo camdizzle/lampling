@@ -24,18 +24,20 @@ export interface BoardWords {
 }
 /** What the main program does when he rings for the sea on a board that has one (`WebData.tide`). */
 export interface Bell { ring(): void }
-export interface BoardAsks extends Bell { move(d: Dir): void; enter(): void; /** to the next world, or back to the one before */ cross(by: 1 | -1): void; /** the world's closing scene once more */ watch(): void; whole(): boolean; /** what he changes at a house */ choose(what: Choice): void }
+export interface BoardAsks extends Bell { move(d: Dir): void; enter(): void; /** to the next world, or back to the one before */ cross(by: 1 | -1): void; /** the world's closing scene once more */ watch(): void; /** all of the board, or near him; without `flip` it only says which */ whole(flip: boolean): boolean; /** what he changes at a house */ choose(what: Choice): void }
 /** A small brass bell on its bracket. */
 const BELL = '<svg viewBox="0 0 28 30" aria-hidden="true" focusable="false"><path class="arm" d="M4 3h13M14 3v4"/><g class="cup"><circle class="tongue" cx="14" cy="24.5" r="3"/><path class="brass" d="M14 6c6 0 6.6 6 7 10 .2 2.6 1.6 4 3.5 5.5 .6.6.2 1.5-.7 1.5H4.200c-.9 0-1.3-.9-.7-1.5C5.4 20 6.8 18.6 7 16c.4-4 1-10 7-10Z"/><path class="shine" d="M10.5 10.5c-.8 1.8-.9 4-1.1 6"/></g></svg>';
 /** `art`: the game's small drawings. `keeps`: this page can remember. `pretend`: the preview, where unmade places can be lit too. */
 export function createBoardWords(h: BoardAsks, art: { mote: string; relic: string }, keeps: boolean, pretend = false): BoardWords {
   const el = document.createElement('div'); el.className = 'bd'; el.innerHTML = `
-    <header><p class="world"></p><p class="ropes" role="status"></p><button type="button" class="beyond"><span></span></button><button type="button" class="back" hidden><span></span></button><p class="keep"></p></header><button type="button" class="whole" hidden aria-pressed="false">Whole board</button>
+    <header><p class="world"></p><p class="ropes" role="status"></p><button type="button" class="beyond"><span></span></button><button type="button" class="back" hidden><span></span></button><p class="keep"></p></header><button type="button" class="whole"></button>
     <section class="bd-card" aria-label="This place"><i class="rod"></i><div class="about" role="status"><h2></h2><p class="line"></p><p class="note"></p><p class="roads"></p></div><div class="ways"></div><button type="button" class="go"></button><button type="button" class="bell" hidden>${BELL}<span></span></button><i class="rod low"></i></section>`;
   const $ = <E extends HTMLElement>(s: string) => el.querySelector<E>(s)!, card = $('.bd-card'), go = $<HTMLButtonElement>('.go'), waysEl = $('.ways'), note = $('.note'), line = $('.line'), name = $('.about h2'), whole = $<HTMLButtonElement>('.whole'), beyond = $<HTMLButtonElement>('.beyond'), back = $<HTMLButtonElement>('.back'), bell = $<HTMLButtonElement>('.bell');
   let timer = 0, startable = false, onward = false, w = 0, last: SaveData | null = null, since: Now = {}, was = '';
   const button = (text: string, act: () => void, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.className = cls; b.onclick = act; return b; };
-  bell.onclick = () => h.ring(); go.onclick = () => h.enter(); whole.onclick = () => { const on = h.whole(); whole.textContent = on ? text().part ?? 'One bank' : 'Whole board'; whole.setAttribute('aria-pressed', String(on)); };
+  bell.onclick = () => h.ring(); go.onclick = () => h.enter(); whole.onclick = () => { h.whole(true); }; whole.title = 'V';
+  /** The button says what a press would show; `tall`: one page of the board, else near him. */
+  const wholeSays = (tall: boolean) => { const on = h.whole(false), says = on ? (tall ? text().part ?? 'One bank' : 'Come closer') : tall ? 'Whole board' : 'Whole map'; if (whole.textContent === says) return; whole.textContent = says; whole.classList.toggle('wide', !tall); };
   beyond.onclick = () => { if (onward) h.cross(1); else say(`The way to World ${w + 2}`, text().beyond); }; back.onclick = () => h.cross(-1);
   const text = () => LANDS[w].text, web = (): Web => webOf(w)!;
   /** A very long name is written smaller, so that it takes no more room than others. */
@@ -85,7 +87,7 @@ export function createBoardWords(h: BoardAsks, art: { mote: string; relic: strin
   return {
     el, show, say, get open() { return startable; }, get beyond() { return onward; },
     room() {
-      const wide = innerWidth, high = innerHeight, tall = wide / high < 0.62, sea = !!web().tide; whole.hidden = !tall; if (tall) return [8, 112, 0, sea ? 184 : 132]; if (high < 460) return [4, 4, Math.max(8, Math.min(196, wide - 470)), 2];
+      const wide = innerWidth, high = innerHeight, tall = wide / high < 0.62, sea = !!web().tide; wholeSays(tall); if (tall) return [8, 112, 0, sea ? 184 : 132]; if (high < 460) return [4, 4, Math.max(8, Math.min(196, wide - 470)), 2];
       return [22, wide / high < 1.68 || text().strip ? (sea ? 124 : 112) * (high < 661 ? 0.78 : sea && high >= 1300 && wide >= 2300 ? 1.85 : sea && high >= 1000 && wide >= 1700 ? 1.4 : high >= 860 && wide >= 1400 ? 1.2 : 1) : 8, 22, 20];
     },
   };

@@ -56,7 +56,7 @@ let world: { scenery: Scenery; props: Props; /** things of the night side, in mi
 const boards: BoardView[] = []; let board: BoardView | null = null;
 function useMap(w: number) {
   if (!boards[w]) { const past = boards.indexOf(board!); boards.forEach((b, i) => { if (b && i !== past) { stage.scene.remove(b.group); dispose(b.group); for (const t of b.group.userData.sheets as THREE.Texture[]) t.dispose(); delete boards[i]; } }); const b = boards[w] = createBoard(SCENES[webOf(w)!.id]); b.group.userData.sheets = sheets.splice(0); b.setQuality(stage.quality); stage.scene.add(b.group); }
-  board = boards[w]; board.more = !!webOf(w + 1); board.onArrive = arrive; board.onSound = ring; board.onMarks = (marks, gates) => { keepMarks(save, w, marks, gates); if (before) keepMarks(before, w, marks, gates); store(save); /* the evening is seen without the card, also when no lamp was lit just now */ if (marks.includes('over') && mode === 'map') ui.showBoard(save, undefined, true, { afar: '', marks: [] }); }; board.onSea = sea => { keepSea(save, w, sea); store(save); }; board.onSay = marks => { news = marks; if (mode === 'map') card(); };
+  const whole = !!board?.whole; board = boards[w]; board.whole = whole; board.more = !!webOf(w + 1); board.onArrive = arrive; board.onSound = ring; board.onMarks = (marks, gates) => { keepMarks(save, w, marks, gates); if (before) keepMarks(before, w, marks, gates); store(save); /* the evening is seen without the card, also when no lamp was lit just now */ if (marks.includes('over') && mode === 'map') ui.showBoard(save, undefined, true, { afar: '', marks: [] }); }; board.onSea = sea => { keepSea(save, w, sea); store(save); }; board.onSay = marks => { news = marks; if (mode === 'map') card(); };
   for (const b of boards) if (b) b.group.visible = b === board; stage.setLook(board.look); lens();
 }
 /** The board is drawn through a longer lens; everything else through the game's own. */
@@ -186,7 +186,7 @@ const ui = createUI({
   boardMove(dir) { if (mode === 'map' && board) answer(board.move(dir)); },
   mapEnter() { if (mode === 'map') goIn(); },
   ring() { if (mode === 'map' && board) answer(board.ring()); },
-  cross, progress: () => save, wholeBoard() { return board ? (board.whole = !board.whole) : false; },
+  cross, progress: () => save, wholeBoard(flip) { if (board && flip) board.whole = !board.whole; return !!board?.whole; },
   skipShow() { if (mode !== 'map' || !board?.showing) return false; hurryOn(); return true; },
   watchEnding() { if (mode === 'map' && LANDS[worldOf(save.at)].ending && ended(save, worldOf(save.at))) void change(showEnding); },
   toMap() { void toMap(opened, lit); },

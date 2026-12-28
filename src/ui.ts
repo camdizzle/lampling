@@ -269,7 +269,7 @@ export function createUI(h: UIHandlers & Bell): UI {
   /* ---------- map ---------- */
   const keeps = canStore();
   const go = (dir: Dir) => { if (mode === 'map' && !h.skipShow()) h.boardMove(dir); };
-  const words = createBoardWords({ move: go, enter: () => goIn(), cross: by => { if (mode === 'map' && !h.skipShow()) h.cross(by); }, watch: () => { if (mode === 'map' && !h.skipShow()) h.watchEnding(); }, whole: h.wholeBoard, ring: () => ringBell(), choose: what => { if (mode === 'map' && !h.skipShow()) h.choose(what); } }, { mote: MOTE, relic: RELIC }, keeps); $('.lp-map').append(words.el);
+  const words = createBoardWords({ move: go, enter: () => goIn(), cross: by => { if (mode === 'map' && !h.skipShow()) h.cross(by); }, watch: () => { if (mode === 'map' && !h.skipShow()) h.watchEnding(); }, whole: flip => h.wholeBoard(flip), ring: () => ringBell(), choose: what => { if (mode === 'map' && !h.skipShow()) h.choose(what); } }, { mote: MOTE, relic: RELIC }, keeps); $('.lp-map').append(words.el);
   // After a press on the board's own buttons, Enter means "go in" again.
   words.el.addEventListener('click', e => { if (e.detail) focusStage(); });
   /** The button that dashes in a level rings on a board, where he has a bell. */
@@ -336,7 +336,7 @@ export function createUI(h: UIHandlers & Bell): UI {
     if (mode === 'end' && !button) { if (press) e.preventDefault(); if (press && e.code !== 'Space' && !e.repeat) leave(); return; }
     if (mode === 'map') {
       const d = STEPS[e.code]; if (e.code === 'Tab' || (button && press)) return; if (d || press || e.code === 'KeyZ') { e.preventDefault(); setDevice('key'); } if (e.repeat) return;
-      if (d) go(d); else if (press || e.code === 'KeyZ') goIn(); else if (KEYS[e.code] === 'dash') ringBell(); else h.skipShow();
+      if (d) go(d); else if (press || e.code === 'KeyZ') goIn(); else if (KEYS[e.code] === 'dash') ringBell(); else if (e.code === 'KeyV') h.wholeBoard(true); else h.skipShow();
       return;
     }
     if (mode !== 'play' || (button && press)) return;
@@ -408,7 +408,7 @@ export function createUI(h: UIHandlers & Bell): UI {
     padGone = false;
     const ax = g.axes[0] ?? 0, ay = g.axes[1] ?? 0, mag = Math.abs(ax);
     const up = padDown(g, 12) || ay < -0.6, dn = padDown(g, 13) || ay > 0.6, lt = padDown(g, 14) || ax < -0.6, rt = padDown(g, 15) || ax > 0.6;
-    const now = [padDown(g, 0), padDown(g, 1), padDown(g, 2), up || lt, dn || rt, padDown(g, 5), false, padDown(g, 7), false, padDown(g, 9), false, false, false, false, padDown(g, 14), padDown(g, 15)];
+    const now = [padDown(g, 0), padDown(g, 1), padDown(g, 2), up || lt, dn || rt, padDown(g, 5), false, padDown(g, 7), padDown(g, 3) || padDown(g, 8), padDown(g, 9), false, false, false, false, padDown(g, 14), padDown(g, 15)];
     let any = mag > 0.3; for (let i = 0; i < now.length; i++) if (now[i]) any = true;
     if (any) setDevice('pad');
     if (mag < 0.25 && !now[14] && !now[15] && Math.abs(ay) < 0.25) stickWait = false; if (mode !== 'map') { stickDir = ''; padDir = padDown(g, 12) ? 'up' : padDown(g, 13) ? 'down' : padDown(g, 14) ? 'left' : padDown(g, 15) ? 'right' : ''; }
@@ -427,7 +427,7 @@ export function createUI(h: UIHandlers & Bell): UI {
       else if (hit(0) || hit(9)) play();
     } else if (mode === 'map') {
       const far = Math.max(mag, Math.abs(ay)), points: Dir | '' = far < 0.35 ? '' : far > 0.6 ? (mag > Math.abs(ay) ? (ax > 0 ? 'right' : 'left') : ay > 0 ? 'down' : 'up') : stickDir, cross: Dir | '' = padDown(g, 12) ? 'up' : padDown(g, 13) ? 'down' : padDown(g, 14) ? 'left' : padDown(g, 15) ? 'right' : '';
-      if (points && !stickDir && !stickWait) go(points); else if (cross && cross !== padDir) go(cross); else if (hit(9)) pause(); else if (hit(0)) goIn(); else if (hit(1) || hit(2)) ringBell(); else if (hit(5) || hit(7)) h.ring(); stickDir = points; padDir = cross;
+      if (points && !stickDir && !stickWait) go(points); else if (cross && cross !== padDir) go(cross); else if (hit(9)) pause(); else if (hit(0)) goIn(); else if (hit(1) || hit(2)) ringBell(); else if (hit(5) || hit(7)) h.ring(); else if (hit(8)) h.wholeBoard(true); stickDir = points; padDir = cross;
     }
     else if (mode === 'scene') {
       if (hit(0) || hit(1) || hit(2)) { pressScene(true); held = 'pad'; } else if (hit(9)) pressScene(false);
