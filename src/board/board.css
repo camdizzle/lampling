@@ -7,7 +7,10 @@
 .bd header .ropes { font-size: 18px; color: var(--gold); }
 /* Back to the world before: the same signpost, turned round. */
 .lp .bd .back { position: relative; left: auto; top: auto; display: block; margin: 6px 0 4px -4px; min-height: 34px; padding: 3px 14px 5px 26px; font: 400 16px/1 var(--hand); color: var(--ink); background: linear-gradient(#fffdf2, #fff0c4); clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%); } .lp .bd .back[hidden], .lp .bd .beyond[hidden] { display: none; }
-.lp .bd .back:hover { filter: brightness(1.15); } .lp .bd .back:active { translate: 0 1px; } .lp .bd .back:focus-visible { outline-offset: -4px; outline-color: #0f8f7c; box-shadow: none; }
+.lp .lp-map .bd .back:hover { color: var(--ink); filter: brightness(1.15); } .lp .bd .back:active { translate: 0 1px; } .lp .bd .back:focus-visible { outline-offset: -4px; outline-color: #0f8f7c; box-shadow: none; }
+/* With a lamplighter's hook: up to the line where all the worlds hang. */
+.lp .bd .hang { position: relative; left: auto; top: auto; display: flex; align-items: center; gap: 7px; margin: 6px 0 4px -4px; min-height: 40px; padding: 2px 15px 4px 12px; border-radius: 14px; font: 400 17px/1 var(--hand); color: #ffd98a; background: #2a3363e6; box-shadow: inset 0 0 0 2px #d89a4488; } .lp .bd .hang[hidden] { display: none; }
+.lp .bd .hang svg { width: 15px; height: 24px; fill: none; stroke: #f0b04a; stroke-width: 2.6; stroke-linecap: round; } .lp .bd .hang:hover { filter: brightness(1.15); } .lp .bd .hang:active { translate: 0 1px; }
 /* That nothing can be kept is said in the clouds below the board, away from every road. */
 .bd header .keep { position: fixed; left: calc(var(--edge) + 6px); bottom: 7px; white-space: nowrap; font-size: 15px; line-height: 1.2; } .bd header .keep:empty { display: none; }
 /* The signpost to the next world. It is always there; it lights up when that way is open. */
@@ -86,6 +89,7 @@
   .bd header .world { font-size: 20px; } .bd header .ropes { font-size: 13px; } .bd header .keep { left: auto; right: calc(var(--edge-r) + 2px); top: calc(var(--top) + 94px); bottom: auto; width: 176px; white-space: normal; text-align: right; font-size: 12px; } .lp .bd .beyond { font-size: 14px; min-height: 34px; padding: 3px 24px 5px 11px; margin: 0; position: fixed; right: calc(var(--edge-r) + 2px); top: calc(var(--top) + 54px); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%); }
   .lp[data-mode=map][data-board] .lp-tools { top: var(--top); bottom: auto; }
   .lp .bd .back { position: fixed; left: auto; right: calc(var(--edge-r) + 112px); top: calc(var(--top) + 54px); margin: 0; font-size: 14px; } .lp .bd .beyond:not([hidden])[aria-disabled=false] ~ .back { right: calc(var(--edge-r) + 142px); }
+  .lp .bd .hang { position: fixed; left: auto; right: calc(var(--edge-r) + 2px); top: calc(var(--top) + 92px); margin: 0; min-height: 34px; font-size: 14px; }
   .bd-card { top: auto; bottom: calc(var(--foot) + 2px); } .bd-card:not(.fork) :is(.go, .ways) { grid-area: 4 / 1; } .bd-card.two:not(.fork) .ways { grid-area: 5 / 1; margin-top: 0; }
   .bd-card, .bd-card.shut { width: 188px; min-height: 0; padding: 8px 12px 10px; border-radius: 22px; grid-template-columns: 1fr; row-gap: 6px; text-align: center; } .bd-card .rod { height: 7px; left: 16px; right: 16px; }
   .lp .bd-card h2, .lp .bd-card.shut h2 { font-size: 19px; text-align: center; } .lp-map .bd-card .about { text-align: center; } .bd-card .line, .bd-card .note { font-size: 13.5px; } .bd-card .note { justify-content: center; gap: 0 7px; } .bd-card .note svg { width: 16px; height: 16px; } .bd-card .note .relic { width: 11px; height: 15px; } .bd-card:not(.shut, .said, .fork) .line { display: none; } .lp .bd-card .go { font-size: 18px; padding: 6px 13px 9px; border-width: 3px; justify-self: center; }

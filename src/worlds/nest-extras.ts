@@ -6,6 +6,7 @@ import { level, type Solid } from '../level';
 import { shutterPhase, solidOffset, type State } from '../sim';
 import { METAL, clamp01, facet, glowMat, gp, mesh, smooth, taper } from '../props-kit';
 import { cog } from './nest-kit';
+import { createHollow } from './nest-hollow';
 import { createTickers } from './nest-ticker';
 
 const TAU = Math.PI * 2, C = new THREE.Color(), O = new THREE.Object3D(), LACQ = 0xb23a4e, LACQ2 = 0x7d2747, GOLD = 0xd99a42, DEEP = 0x9a6228, BULB = 0xffb95c;
@@ -104,7 +105,7 @@ export function createExtras(): Extras {
     fs.forEach((o, i) => { const m = mesh(rG, warm); ropes.push({ m, o }); m.userData.top = yT; const w = mesh(sG, warm); w.position.set(xs[i] + (i ? -Rs : Rs), yT, -1.2); sheaves.push({ m: w, o, s: i ? 1 : -1 }); group.add(m, w); });
     const over = mesh(merge([gp(cyl(0.035, 0.035, xs[1] - xs[0] - Rs * 2, 6).rotateZ(Math.PI / 2).translate((xs[0] + xs[1]) / 2, yT + Rs, -1.2), 0xcbb08a), gp(box(xs[1] - xs[0] + 5, 0.5, 0.4, (xs[0] + xs[1]) / 2, yT, -1.75), 0x6b4038), gp(box(0.3, 7, 0.3, xs[0] - 1.6, yT + 3, -1.9), 0x5f3640), gp(box(0.3, 7, 0.3, xs[1] + 1.6, yT + 3, -1.9), 0x5f3640)]), warm); group.add(over);
   }
-  const tick = createTickers(); group.add(tick.group); const pose = { open: 0, warn: 0 };
+  const tick = createTickers(), hollow = createHollow(); group.add(tick.group, hollow.group); const pose = { open: 0, warn: 0 };
   return {
     group,
     update(s: State, f) {
@@ -120,9 +121,9 @@ export function createExtras(): Extras {
         O.position.set(o.x + half, top - 0.72, -1.08); O.scale.setScalar(1); O.rotation.set(0, 0, -shutterPhase(o, s.t) * TAU); O.updateMatrix(); hands.setMatrixAt(j, O.matrix);
       });
       flaps.instanceMatrix.needsUpdate = hands.instanceMatrix.needsUpdate = true; if (flaps.instanceColor) flaps.instanceColor.needsUpdate = true;
-      tick.update(s, f);
+      tick.update(s, f); hollow.update(s, f);
     },
-    onEvent(e) { tick.onEvent(e); }, reset() { tick.reset(); },
+    onEvent(e) { tick.onEvent(e); }, reset() { tick.reset(); hollow.reset(); },
   };
 }
 const AZ = new THREE.Vector3(0, 0, 1), HALF = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);

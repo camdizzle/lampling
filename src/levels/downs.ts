@@ -17,8 +17,10 @@ ground(109.5, 120, 0, 9);
 hill(124, 132, 0, UP, T, 0); hill(137, 146, 0, UP, T, 0.75); hill(151.5, 159, 0, UP, T, 0.5); leaf(133.2, 135.8, -2.4);
 // 4. The deep breath, then three in a row on a still meadow.
 ground(163.5, 167.5, 0, 9); ground(167.5, 172.5, 1.2, 9);
-hill(172.5, 188.5, 0, 3.5, 6, 0, 11); leaf(178.5, 184.5, 7.3);
+const DEEP = solids.length; hill(172.5, 188.5, 0, 3.5, 6, 0, 11); leaf(178.5, 184.5, 7.3);
 ground(188.5, 235, 1.5, 9);
+// What the sleeper dreams, far over the deep breath and out of every picture. Only his own snore gets anybody up there.
+solids.push({ kind: 'leaf', x: 175.6, y: 19.5, w: 9.8, h: 0.3, skin: 'dream' });
 
 const pts = (a: [number, number][]) => a.map(([x, y]) => ({ x, y })) as Pt[];
 /** Dozes until the hero is near, then sets off towards him. */
@@ -34,6 +36,7 @@ export const downs: LevelData = {
     ...arc(199, 204.5, 3.4, 1.4, 3), ...arc(205.5, 211, 3.4, 1.4, 3), ...line(219, 222.5, 2.3, 4),
   ],
   relics: pts([[102.6, 9.5], [134.5, -1.6], [183.3, 8.1]]), drums: [], thorns: [], dash: null, waters: [], bubbles: [], winds: [],
+  hook: { x: 180.5, y: 21.6, hush: { hill: DEEP, near: 4.8, shows: 3, secs: 8, up: 38 } },
   goal: { x: 225.5, y: 1.5 },
   spawns: [
     walks(29.5), { kind: 'snuffer', x: 48, y: 0.5, range: 0.6 }, walks(62.2, 1.5), walks(64, 1.5), walks(99, -1), walks(100.8, -1), { kind: 'moth', x: 98.5, y: 12, range: 1.2 }, { kind: 'moth', x: 148.75, y: -0.4, range: 1.2 },

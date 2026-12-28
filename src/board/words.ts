@@ -5,7 +5,7 @@ import { LANDS } from '../boards';
 import { webOf } from '../boards/webs';
 import { HOUSES } from '../houses';
 import { levels, worldOf, type HouseKind } from '../level';
-import { progressOf, spotOf, worldOpen } from '../save';
+import { before, hooks, progressOf, spotOf, worldOpen } from '../save';
 import { played, type Dir, type Node, type Progress, type Web } from './web';
 
 const ARROW: Record<Dir, string> = { up: '\u2191', right: '\u2192', down: '\u2193', left: '\u2190' }, SIDE: Record<Dir, string> = { up: 'up', right: 'right', down: 'down', left: 'left' };
@@ -24,21 +24,23 @@ export interface BoardWords {
 }
 /** What the main program does when he rings for the sea on a board that has one (`WebData.tide`). */
 export interface Bell { ring(): void }
-export interface BoardAsks extends Bell { move(d: Dir): void; enter(): void; /** to the next world, or back to the one before */ cross(by: 1 | -1): void; /** the world's closing scene once more */ watch(): void; /** all of the board, or near him; without `flip` it only says which */ whole(flip: boolean): boolean; /** what he changes at a house */ choose(what: Choice): void }
+export interface BoardAsks extends Bell { move(d: Dir): void; enter(): void; /** to the next world, or back to the one before */ cross(by: 1 | -1): void; /** the world's closing scene once more */ watch(): void; /** all of the board, or near him; without `flip` it only says which */ whole(flip: boolean): boolean; /** up on the lamplighter's line, if he has a hook */ hang(): void; /** what he changes at a house */ choose(what: Choice): void }
 /** A small brass bell on its bracket. */
 const BELL = '<svg viewBox="0 0 28 30" aria-hidden="true" focusable="false"><path class="arm" d="M4 3h13M14 3v4"/><g class="cup"><circle class="tongue" cx="14" cy="24.5" r="3"/><path class="brass" d="M14 6c6 0 6.6 6 7 10 .2 2.6 1.6 4 3.5 5.5 .6.6.2 1.5-.7 1.5H4.200c-.9 0-1.3-.9-.7-1.5C5.4 20 6.8 18.6 7 16c.4-4 1-10 7-10Z"/><path class="shine" d="M10.5 10.5c-.8 1.8-.9 4-1.1 6"/></g></svg>';
+/** A lamplighter's hook. */
+const HOOK = '<svg viewBox="0 0 18 28" aria-hidden="true" focusable="false"><circle cx="6" cy="4.5" r="3"/><path d="M6 7.5v9.5a5 5 0 0 0 10 0v-1.5"/></svg>';
 /** `art`: the game's small drawings. `keeps`: this page can remember. `pretend`: the preview, where unmade places can be lit too. */
 export function createBoardWords(h: BoardAsks, art: { mote: string; relic: string }, keeps: boolean, pretend = false): BoardWords {
   const el = document.createElement('div'); el.className = 'bd'; el.innerHTML = `
-    <header><p class="world"></p><p class="ropes" role="status"></p><button type="button" class="beyond"><span></span></button><button type="button" class="back" hidden><span></span></button><p class="keep"></p></header><button type="button" class="whole"></button>
+    <header><p class="world"></p><p class="ropes" role="status"></p><button type="button" class="beyond"><span></span></button><button type="button" class="back" hidden><span></span></button><button type="button" class="hang" hidden title="H" aria-label="Hang up by your hook, where every world hangs">${HOOK}<span>Hang up</span></button><p class="keep"></p></header><button type="button" class="whole"></button>
     <section class="bd-card" aria-label="This place"><i class="rod"></i><div class="about" role="status"><h2></h2><p class="line"></p><p class="note"></p><p class="roads"></p></div><div class="ways"></div><button type="button" class="go"></button><button type="button" class="bell" hidden>${BELL}<span></span></button><i class="rod low"></i></section>`;
-  const $ = <E extends HTMLElement>(s: string) => el.querySelector<E>(s)!, card = $('.bd-card'), go = $<HTMLButtonElement>('.go'), waysEl = $('.ways'), note = $('.note'), line = $('.line'), name = $('.about h2'), whole = $<HTMLButtonElement>('.whole'), beyond = $<HTMLButtonElement>('.beyond'), back = $<HTMLButtonElement>('.back'), bell = $<HTMLButtonElement>('.bell');
+  const $ = <E extends HTMLElement>(s: string) => el.querySelector<E>(s)!, card = $('.bd-card'), go = $<HTMLButtonElement>('.go'), waysEl = $('.ways'), note = $('.note'), line = $('.line'), name = $('.about h2'), whole = $<HTMLButtonElement>('.whole'), beyond = $<HTMLButtonElement>('.beyond'), back = $<HTMLButtonElement>('.back'), hang = $<HTMLButtonElement>('.hang'), bell = $<HTMLButtonElement>('.bell');
   let timer = 0, startable = false, onward = false, w = 0, last: SaveData | null = null, since: Now = {}, was = '';
   const button = (text: string, act: () => void, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.className = cls; b.onclick = act; return b; };
   bell.onclick = () => h.ring(); go.onclick = () => h.enter(); whole.onclick = () => { h.whole(true); }; whole.title = 'V';
   /** The button says what a press would show; `tall`: one page of the board, else near him. */
   const wholeSays = (tall: boolean) => { const on = h.whole(false), says = on ? (tall ? text().part ?? 'One bank' : 'Come closer') : tall ? 'Whole board' : 'Whole map'; if (whole.textContent === says) return; whole.textContent = says; whole.classList.toggle('wide', !tall); };
-  beyond.onclick = () => { if (onward) h.cross(1); else say(`The way to World ${w + 2}`, text().beyond); }; back.onclick = () => h.cross(-1);
+  beyond.onclick = () => { if (onward) h.cross(1); else say(`The way to World ${w + 2}`, text().beyond); }; back.onclick = () => h.cross(-1); hang.onclick = () => h.hang();
   const text = () => LANDS[w].text, web = (): Web => webOf(w)!;
   /** A very long name is written smaller, so that it takes no more room than others. */
   const call = (what: string) => { name.textContent = what; card.classList.toggle('wordy', what.length > 30); };
@@ -66,22 +68,22 @@ export function createBoardWords(h: BoardAsks, art: { mote: string; relic: strin
     return out;
   }
   function show(d: SaveData, refused?: Refused, now: Now = {}) {
-    last = d; since = now; w = worldOf(d.at); const { node, reached, ways, roadOpen, roads, islandsOf } = web(), id = now.afar || spotOf(d, w), n = node(id), p = progressOf(d, w); if (pretend) p.lenient = false; const seen = reached(p), rings = web().bell(p, id), isles = islandsOf(p, seen), afar = isles.includes(id), said = (now.marks ?? []).map(k => text().marks?.[k]).find(s => !!s), won = p.done.has(id), square = n.kind === 'square', exit = web().onward, next = !!webOf(w + 1); onward = next && worldOpen(d, w + 1);
+    last = d; since = now; w = worldOf(d.at); const { node, reached, ways, roadOpen, roads, islandsOf } = web(), id = now.afar || spotOf(d, w), n = node(id), p = progressOf(d, w); if (pretend) p.lenient = false; const seen = reached(p), rings = web().bell(p, id), isles = islandsOf(p, seen), afar = isles.includes(id), said = (now.marks ?? []).map(k => text().marks?.[k]).find(s => !!s), won = p.done.has(id), square = n.kind === 'square', exit = web().onward, next = !!webOf(w + 1); onward = next && worldOpen(d, w + 1); const prev = before(d, w) + 1;
     $('.world').textContent = `World ${w + 1}`;
     if (refused) { say(refused.head ?? (node(refused.to).kind === 'square' || node(refused.to).kind === 'start' ? 'Not this way yet' : title(node(refused.to))), refused.why); return; }
     clearTimeout(timer); card.classList.remove('shut', 'no'); card.classList.toggle('fork', square);
     const open = ways(id).filter(e => roadOpen(p, roads[e.road], seen) && !web().hushed(p, e.road)), /* the way on is new to him: that is what this place speaks of */ fresh = id === exit?.stop && onward && !d.boards?.[webOf(w + 1)!.id] ? text().onward : undefined, ahead = open.filter(e => played(node(e.to)) && !p.done.has(e.to));
     call(square && ahead.length < 2 ? 'Where to?' : n.kind === 'castle' && won ? n.name : title(n)); line.textContent = said ?? fresh ?? lineFor(n, won, p); card.classList.toggle('said', !!said); note.replaceChildren(...noteFor(d, p, n, won, afar));
-    $('.roads').textContent = `${text().heard?.(p) ?? ''} ${afar ? `No road leads here yet. ${isles.length > 1 ? 'Left goes on to the next place you know.' : ''}` : ''}`.trim() + (afar ? '' : ` Roads from here: ${[...open.map(e => `${SIDE[e.dir]} to ${label(w, e.to)}`), ...(id === exit?.stop && onward ? [`${SIDE[exit.dir]} to World ${w + 2}`] : []), ...(id === web().back?.stop && w ? [`${SIDE[web().back!.dir]} to World ${w}`] : [])].join(', ')}.${id === 'start' && isles.length ? ' Left looks at the places you know.' : ''}`).trimStart();
+    $('.roads').textContent = `${text().heard?.(p) ?? ''} ${afar ? `No road leads here yet. ${isles.length > 1 ? 'Left goes on to the next place you know.' : ''}` : ''}`.trim() + (afar ? '' : ` Roads from here: ${[...open.map(e => `${SIDE[e.dir]} to ${label(w, e.to)}`), ...(id === exit?.stop && onward ? [`${SIDE[exit.dir]} to World ${w + 2}`] : []), ...(id === web().back?.stop && w ? [`${SIDE[web().back!.dir]} to World ${prev}`] : [])].join(', ')}.${id === 'start' && isles.length ? ' Left looks at the places you know.' : ''}`).trimStart();
     // On a clear square each open way is a button; what is still to be lit comes first, then a house he has not been to.
     const rank = (k: string) => (p.done.has(k) ? 3 : played(node(k)) ? 0 : node(k).kind === 'house' ? 1 : 2);
     waysEl.replaceChildren(...(square ? open.slice().sort((a, b) => rank(a.to) - rank(b.to)).map(e => button(`${ARROW[e.dir]} ${label(w, e.to)}`, () => h.move(e.dir), p.done.has(e.to) ? 'lit' : '')) : [
-      ...(id === exit?.stop && onward ? [button(`${ARROW[exit.dir]} On to World ${w + 2}`, () => h.cross(1))] : []), ...(id === web().back?.stop && w ? [button(`${ARROW[web().back!.dir]} Back to World ${w}`, () => h.cross(-1))] : []), ...(id === 'start' && isles.length ? [button(`${ARROW.left} Where you have been`, () => h.move('left'))] : []), ...(n.kind === 'castle' && won && LANDS[w].ending ? [button('Watch the ending again', h.watch)] : [])]));
+      ...(id === exit?.stop && onward ? [button(`${ARROW[exit.dir]} On to World ${w + 2}`, () => h.cross(1))] : []), ...(id === web().back?.stop && w ? [button(`${ARROW[web().back!.dir]} Back to World ${prev}`, () => h.cross(-1))] : []), ...(id === 'start' && isles.length ? [button(`${ARROW.left} Where you have been`, () => h.move('left'))] : []), ...(n.kind === 'castle' && won && LANDS[w].ending ? [button('Watch the ending again', h.watch)] : [])]));
     startable = !square && n.kind !== 'start' && (pretend ? !won : !!levelOf(n) || n.kind === 'house'); go.hidden = !startable; go.textContent = pretend ? 'Light it' : (won ? text().again?.[id] : undefined) ?? text().go?.[id] ?? (n.kind === 'house' ? 'Go in' : 'Play'); card.classList.toggle('wide', go.hidden && !waysEl.childElementCount);
     bell.hidden = rings === 'none'; bell.lastElementChild!.textContent = web().tide?.ring ?? ''; bell.classList.toggle('call', rings === 'here' && !p.marks?.has('rung')); bell.classList.toggle('mute', rings === 'out'); 
     $('.ropes').textContent = text().tally(web().played.filter(k => k !== web().last && !p.done.has(k)).length, p.done.has(web().last), p);
     card.classList.toggle('long', square && [...waysEl.children].some(b => b.textContent!.length > 28)); el.classList.toggle('tides', !!web().tide); card.classList.toggle('pair', !square && go.hidden && waysEl.childElementCount > 1); card.classList.toggle('two', !square && !go.hidden && !!waysEl.childElementCount); card.classList.toggle('trio', !square && !go.hidden && waysEl.childElementCount > 1); card.classList.toggle('last', n.kind === 'castle' && won && go.hidden && waysEl.childElementCount === 1); beyond.hidden = !next; beyond.setAttribute('aria-disabled', String(!onward)); beyond.firstElementChild!.textContent = onward ? `On to World ${w + 2}` : `World ${w + 2}`; beyond.setAttribute('aria-label', onward ? `On to World ${w + 2}${LANDS[w + 1]?.name ? `, ${LANDS[w + 1].name}` : ''}` : `World ${w + 2}, still shut`); beyond.classList.toggle('fresh', onward && !levels.some((l, i) => worldOf(i) > w && d.records[l.id]));
-    back.hidden = !w; back.firstElementChild!.textContent = `World ${w}`; back.setAttribute('aria-label', `Back to World ${w}`);
+    back.hidden = !w; back.firstElementChild!.textContent = `World ${prev}`; back.setAttribute('aria-label', `Back to World ${prev}`); hang.hidden = !hooks(d);
     $('.keep').textContent = keeps ? '' : 'This page cannot remember your lamps. They last until you close it.'; if (was && was !== id) { card.classList.remove('come'); void card.offsetWidth; card.classList.add('come'); } was = id;
   }
   return {

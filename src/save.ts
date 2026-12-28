@@ -13,7 +13,7 @@ const ORDER = 3, FIRST_ORDER = ['orchard', 'glasshouse', 'harbor', 'nest', 'reef
 const blank = (): SaveData => ({ records: {}, at: 0, v: ORDER, open: [], walked: [], spot: 'start' });
 const words = (a: unknown): string[] => (Array.isArray(a) ? [...new Set(a.filter((x): x is string => typeof x === 'string'))] : []), num = (n: unknown) => { const v = Number(n); return Number.isFinite(v) && v > 0 ? v : 0; };
 /** `house:<stop>`: visited. `shadow:<creature>`: found in the Shadow House. Stops of later worlds are kept with their board's name before them, `house:two.A`, and so is what else those boards remember: `mark:two.over`, `known:two.R`, `gate:two.corner`. */
-const ofHouse = (o: string) => /^(house:([ABC]|\w+\.\w+)|shadow:[a-z]+|(mark|known|gate):\w+\.\w+)$/.test(o);
+const ofHouse = (o: string) => /^(house:([ABC]|\w+\.\w+)|(shadow|hook):[a-z]+|(mark|known|gate):\w+\.\w+)$/.test(o);
 /** Where he stands on the boards of later worlds, and the roads he knows there. Boards this page does not know are kept as they are. */
 type Boards = Record<string, Board>;
 /** `sea`: how the sea of that board lies, if it has one (`WebData.tide`), 0 low, 1 high. Missing in what an older page has written: then it is worked out (`Web.seaOf`). */
@@ -131,6 +131,15 @@ export function record(d: SaveData, i: number, s: State): { newBest: boolean; be
 export function visit(d: SaveData, stop: string, found = ''): boolean {
   const open = (d.open ??= []), first = !open.includes(`house:${stop}`); for (const o of [`house:${stop}`, ...(found ? [`shadow:${found}`] : [])]) if (!open.includes(o)) open.push(o); store(d); return first;
 }
+/** The places where a lamplighter's hook is hidden (`LevelData.hook`). In the save each that he has is `hook:<place>`. */
+export const HOOKS = ['downs', 'nest', 'spare'];
+export const hasHook = (d: SaveData, id: string) => !!d.open?.includes(`hook:${id}`);
+export const hooks = (d: SaveData) => HOOKS.filter(id => hasHook(d, id)).length;
+export function keepHook(d: SaveData, id: string) { if (!hasHook(d, id)) (d.open ??= []).push(`hook:${id}`); store(d); }
+/** Through the lantern of a world: it is open from now on, whatever comes before it, and he stands where he last stood there, or at its beginning. Inside a world the levels keep their order. */
+export function warp(d: SaveData, w: number) { const id = levels[WORLDS[w][0]].id, open = (d.open ??= []); if (w && !open.includes(id)) open.push(id); setSpot(d, w, spotOf(d, w)); d.at = levelAt(d, w); store(d); }
+/** The world that the way back leads to: the one before, or, for somebody who came by a lantern, the nearest before it that he has been let into. */
+export function before(d: SaveData, w: number) { let b = w - 1; while (b > 0 && !worldOpen(d, b)) b--; return b; }
 export const visited = (d: SaveData, stop: string) => !!d.open?.includes(`house:${stop}`);
 /** Whether this page may keep anything at all. */
 export function canStore() { try { const k = 'lampling.try'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch { return false; } }

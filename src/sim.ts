@@ -3,6 +3,7 @@ import { cloneBoss, newBoss, stepBoss, type BossState } from './sim-boss';
 import { newVigil, stepVigil, type VigilState } from './sim-vigil';
 import { stepStamper } from './sim-stamper';
 import { driftAt, driftClock, driftFirm } from './sim-drift';
+import { newHook, stepHook, type HookState } from './sim-hook';
 import { cloneHouse, newHouse, stepHouse, type HouseEvent, type HouseState } from './sim-house';
 export { STAMPER, toppled } from './sim-stamper';
 import { cloneTallow, newTallow, stepTallow, waxSet, type TallowState } from './sim-tallow';
@@ -51,7 +52,8 @@ export type GameEvent = { type: HouseEvent | 'jump' | 'land' | 'dash' | 'bloom' 
   /** World 4. pan `i` sets off; seed `i` sets off, lets go; something overgrown, `i`, shrinks, shoots up */ | 'pan' | 'seed-off' | 'seed-gone' | 'shrink' | 'sprout'
   /** The bees: they begin, cell `n` is danced, he steps on the right one (`n`), on a wrong one, they fly at him, a round is done, the end */ | 'dance-wake' | 'dance-cell' | 'dance-step' | 'dance-wrong' | 'swarm' | 'dance-round' | 'dance-done'
   /** The weather house: rain, sun, a drop or a ray is coming, strikes; bud `n` has drunk, is open; they meet */ | 'weather-wake' | 'rain' | 'sun' | 'omen' | 'strike' | 'bud-wet' | 'bud-open' | 'weather-done'
-  /** Tall Tobias: he is near, a clock tickles him, he breathes in, sneezes, is still again, opens his eyes */ | 'tobias-near' | 'tickle' | 'inhale-nose' | 'sneeze' | 'sniff' | 'tobias-wakes'; x: number; y: number; i?: number;
+  /** Tall Tobias: he is near, a clock tickles him, he breathes in, sneezes, is still again, opens his eyes */ | 'tobias-near' | 'tickle' | 'inhale-nose' | 'sneeze' | 'sniff' | 'tobias-wakes'
+  /** He takes a hidden hook; the sleeping hill blows him up to one. */ | 'hook' | 'snore'; x: number; y: number; i?: number;
   /** stomp: landed on, not dashed through or put to sleep by a flower; the how-manieth in a row without touching ground, from 1. */ n?: number };
 export interface Enemy { x: number; y: number; vx: number; alive: boolean; side: Side; /** sleepwalkers: 0 while dozing, then seconds since it noticed the hero */ roam: number; /** and how fast it is falling */ vy: number; /** stampers: seconds since a dash knocked it over, 0 or absent while it stands */ down?: number; /** the rolling night has put it to sleep */ nap?: boolean;
   /** shades: seconds it still holds still, seconds he has stood on its toes, the clock of its cart, and whether a pool of night has put it out */ held?: number; stood?: number; cart?: number; dark?: boolean }
@@ -74,7 +76,7 @@ export interface State {
   /** The rolling night: its middle now and one step ago, its speed, the stop it is at or has left, and whether it is on its way back. */ roll: { x: number; px: number; v: number; leg: number; back: boolean } | null;
   /** Per platform: seconds since a falling leaf that waits was stepped on, 0 while it waits. */ sunk: number[];
   /** What goes on in a bonus house (sim-house.ts); null in every level. */ house: HouseState | null;
-  /** World 2's moving things (sim-noon.ts), null in a level without them; Miss Folderol. */ noon: NoonState | null; folderol: FolderolState | null;
+  /** World 2's moving things (sim-noon.ts), null in a level without them; Miss Folderol. */ noon: NoonState | null; folderol: FolderolState | null; /** A hidden hook (sim-hook.ts), null in a level without one. */ hook: HookState | null;
   events: GameEvent[];
 }
 
@@ -87,11 +89,11 @@ export function create(gentle = false): State {
     blooms: level.blooms.map(() => false), motes: level.motes.map(() => false), relics: level.relics.map(() => false),
     brambles: level.solids.map(() => false), crumble: level.solids.map(() => 0),
     enemies: level.spawns.map(s => ({ x: s.x, y: s.y + aloft(s, 0), vx: -1, alive: true, side: 0, roam: 0, vy: 0 })), wet: false, bob: 0, breath: TUNE.breath, boss: level.boss && !level.boss.who ? newBoss() : null, vigil: level.boss?.who === 'vigil' ? newVigil() : null, tallow: level.boss?.who === 'tallow' ? newTallow() : null,
-    glow: level.blooms.map(() => 0), woke: level.blooms.map(() => 0), side: 0, peak: level.start.y, gentle, untimed: gentle, chain: 0, roll: level.roll ? nightAtStop(0) : null, sunk: level.solids.map(() => 0), house: level.house ? newHouse() : null, noon: newNoon(), folderol: level.boss?.who === 'folderol' ? newFolderol() : null, events: [],
+    glow: level.blooms.map(() => 0), woke: level.blooms.map(() => 0), side: 0, peak: level.start.y, gentle, untimed: gentle, chain: 0, roll: level.roll ? nightAtStop(0) : null, sunk: level.solids.map(() => 0), house: level.house ? newHouse() : null, noon: newNoon(), folderol: level.boss?.who === 'folderol' ? newFolderol() : null, hook: newHook(), events: [],
   };
 }
 export function clone(s: State): State {
-  return { ...s, blooms: s.blooms.slice(), motes: s.motes.slice(), relics: s.relics.slice(), brambles: s.brambles.slice(), crumble: s.crumble.slice(), enemies: s.enemies.map(e => ({ ...e })), boss: s.boss && cloneBoss(s.boss), vigil: s.vigil && { ...s.vigil }, tallow: s.tallow && cloneTallow(s.tallow), glow: s.glow.slice(), woke: s.woke.slice(), roll: s.roll && { ...s.roll }, sunk: s.sunk.slice(), house: s.house && cloneHouse(s.house), noon: s.noon && cloneNoon(s.noon), folderol: s.folderol && cloneFolderol(s.folderol), events: [] };
+  return { ...s, blooms: s.blooms.slice(), motes: s.motes.slice(), relics: s.relics.slice(), brambles: s.brambles.slice(), crumble: s.crumble.slice(), enemies: s.enemies.map(e => ({ ...e })), boss: s.boss && cloneBoss(s.boss), vigil: s.vigil && { ...s.vigil }, tallow: s.tallow && cloneTallow(s.tallow), glow: s.glow.slice(), woke: s.woke.slice(), roll: s.roll && { ...s.roll }, sunk: s.sunk.slice(), house: s.house && cloneHouse(s.house), noon: s.noon && cloneNoon(s.noon), folderol: s.folderol && cloneFolderol(s.folderol), hook: s.hook && { ...s.hook }, events: [] };
 }
 
 export const ROLL = { rise: 5.5, wake: [11, 6], stand: [7, 14], ahead: 1, pull: 1.2, extra: 6, tow: 4, haul: 24, room: 2.5, acc: 16, brake: 20, home: 16, far: 9 };
@@ -435,6 +437,8 @@ export function step(s: State, inp: Input) {
   });
 
   if (s.house) stepHouse(s, s.house, inp, !was && s.grounded ? -vyIn : 0, DT, (type, x, y, i, n) => emit(s, type, x, y, i, n));
+
+  if (s.hook) { const o = level.solids[s.hill]; stepHook(s, s.hook, !move && !inp.jump && !inp.dash && !s.won, !!o && hillPhase(o, t0) < HILL.in && hillPhase(o, s.t) >= HILL.in, saying(s)); }
 
   // Things to touch
   level.blooms.forEach((b, i) => {

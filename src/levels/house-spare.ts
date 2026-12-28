@@ -7,5 +7,6 @@ export const SPARE_TOPS: [number, number, number][] = [[4.7, 6.7, 1], [7.7, 9.7,
 export const spare = (): LevelData => {
   const { solids, leaf } = room(14); leaf(...SPARE_TOPS[0]); leaf(...SPARE_TOPS[1]); leaf(...SPARE_TOPS[2]);
   return { ...none(), id: 'spare', house: 'spare', name: 'The House of Spare Stars', line: 'A few would not stay down. She keeps them in a box.', start: { x: 2, y: 0 }, solids, view: { x0: -0.4, x1: 14.4, y0: -0.9, y1: 9.2 },
+    hook: { x: 13.1, y: 5.9 },
     signs: [{ x: 2, y: 0, text: 'Jump. Each one stays where you were highest.' }] };
 };
