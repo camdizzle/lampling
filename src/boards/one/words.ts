@@ -2,7 +2,7 @@
 import type { BoardText, Tale } from '../../board/tell';
 import { count, done, stillDark, unlit } from '../../board/tell';
 import { levels, worldOf } from '../../level';
-import { ended, hooks, visited } from '../../save';
+import { HOOKS, ended, hasHook, visited } from '../../save';
 
 export const TEXT: BoardText = {
   squares: { X: 'The fork', Y: 'The northern crossing', Z: 'The far bank', W: 'The last crossing' },
@@ -20,7 +20,7 @@ export const TALE: Tale = {
   },
   /** For somebody who had the way to World 2 before there was a ship. It counts only places he has never been to. */
   news: { mark: 'told:dusk', line(d) {
-    if (!levels.some((l, i) => worldOf(i) === 1 && d.open?.includes(l.id)) || ended(d, 0) || /* he came by a lantern, and missed nothing */ hooks(d)) return null;
+    if (!levels.some((l, i) => worldOf(i) === 1 && d.open?.includes(l.id)) || ended(d, 0) || /* he came by a lantern, and missed nothing */ HOOKS.some(id => hasHook(d, id))) return null;
     const n = unlit(d, 0).filter(l => !d.records[l.id]).length; return n ? `The dusk has crept back over ${n === 1 ? 'a place' : `${count(n)} places`} you have never seen.` : null;
   } },
   card(d, i, left, news) {

@@ -45,7 +45,8 @@ export class Fx {
     if (e.type === 'bloom') { this.burst(x, y + 1.6, 46, 6, warm, { life: 1.3, size: 0.17, up: 2, g: -1 }); for (let i = 0; i < 26; i++) { const a = (i / 26) * 6.283; this.add(x, y + 0.2, 0, Math.cos(a) * 9, 0.4, Math.sin(a) * 5, 0.8, 0.2, noon ? 0x7fc8ff : 0xffc25a, 0, 1.4, 2.5); } }
     if (e.type === 'wake') this.burst(x, y + 1.6, 26, 4.5, warm, { life: 0.9, size: 0.15, up: 1.5, g: -1 });
     if (e.type === 'relic') this.burst(x, y, 60, 7, [0x59f0d8, 0xc8fff2], { life: 1.2, size: 0.19 });
-    if (e.type === 'hook') this.burst(x, y, 60, 7, [0xffc25a, 0xfff0cf, 0xf0903a], { life: 1.2, size: 0.18 }); if (e.type === 'lantern') this.burst(x, y, 50, 5, warm, { life: 1, size: 0.17 }); if (e.type === 'snore') this.burst(x + 0.8, y + 0.8, 40, 6, [0xbfd8ff, 0xf0c8ff, 0xffffff], { life: 0.8, size: 0.14, up: 4 });
+    if (e.type === 'hook') this.burst(x, y, 60, 7, [0xffc25a, 0xfff0cf, 0xf0903a], { life: 1.2, size: 0.18 }); if (e.type === 'lantern') this.burst(x, y, 50, 5, warm, { life: 1, size: 0.17 }); if (e.type === 'behind' || e.type === 'front') this.burst(x, y + 0.5, 34, 5, [0xffffff, 0xf4ead8, 0xffd9a0], { life: 0.8, size: 0.15, up: 1.5 }); if (e.type === 'secret') this.burst(x, y + 1, 34, 4, warm, { life: 0.9, size: 0.15 });
+    if (e.type === 'guard-out') this.burst(x, y + 0.6, 44, 7, [...cold, 0xffc25a, 0xfff0cf], { life: 0.7, size: 0.18, g: -8 }); if (e.type === 'lid') this.burst(x, y, 30, 4, warm, { life: 0.8, size: 0.14, up: 2 }); if (e.type === 'wick') this.burst(x, y, 6, 2, [0xff9a4c, 0xffd27a], { life: 0.35, size: 0.12 });
     if (e.type === 'power') this.burst(x, y + 1.3, 80, 8, warm, { life: 1.4, size: 0.2 });
     if (e.type === 'post') this.burst(x, y + 2, 22, 3, warm, { life: 0.9, up: 1 });
     if (e.type === 'stomp' && noon) this.burst(x, y + 0.5, 12, 1.6, warm, { life: 1.1, size: 0.13, up: 1 }); else if (e.type === 'stomp') this.burst(x, y + 0.4, 24, 6, [...cold, 0xfff0cf], { life: 0.55, size: 0.17, g: -8 });

@@ -5,7 +5,7 @@ import { LANDS } from '../boards';
 import { webOf } from '../boards/webs';
 import { HOUSES } from '../houses';
 import { levels, worldOf, type HouseKind } from '../level';
-import { before, hooks, progressOf, spotOf, worldOpen } from '../save';
+import { before, hooks, lineOpen, progressOf, spotOf, worldOpen } from '../save';
 import { played, type Dir, type Node, type Progress, type Web } from './web';
 
 const ARROW: Record<Dir, string> = { up: '\u2191', right: '\u2192', down: '\u2193', left: '\u2190' }, SIDE: Record<Dir, string> = { up: 'up', right: 'right', down: 'down', left: 'left' };
@@ -19,7 +19,7 @@ export interface Refused { to: string; why: string; head?: string }
 /** `afar`: the place without a road that he looks at (`WebData.islands`). `marks`: what has just happened where he stands. */
 export interface Now { afar?: string; marks?: string[] }
 export interface BoardWords {
-  el: HTMLElement; /** `refused`: a stop he cannot go to, and why; said for a few seconds. */ show(d: SaveData, refused?: Refused, now?: Now): void; /** A heading and a line in place of the card, for a few seconds. */ say(head: string, why: string): void;
+  el: HTMLElement; /** `refused`: a stop he cannot go to, and why; said for a few seconds. */ show(d: SaveData, refused?: Refused, now?: Now): void; /** A heading and a line in place of the card, for a few seconds. */ say(head: string, why: string): void; /** He wants up on the lamplighter's line. */ hang(): void;
   /** Pixels the board keeps free: left, top, right, bottom. */ room(): [number, number, number, number]; /** something can be started where he stands */ readonly open: boolean; /** the way to the next world is open */ readonly beyond: boolean;
 }
 /** What the main program does when he rings for the sea on a board that has one (`WebData.tide`). */
@@ -32,7 +32,7 @@ const HOOK = '<svg viewBox="0 0 18 28" aria-hidden="true" focusable="false"><cir
 /** `art`: the game's small drawings. `keeps`: this page can remember. `pretend`: the preview, where unmade places can be lit too. */
 export function createBoardWords(h: BoardAsks, art: { mote: string; relic: string }, keeps: boolean, pretend = false): BoardWords {
   const el = document.createElement('div'); el.className = 'bd'; el.innerHTML = `
-    <header><p class="world"></p><p class="ropes" role="status"></p><button type="button" class="beyond"><span></span></button><button type="button" class="back" hidden><span></span></button><button type="button" class="hang" hidden title="H" aria-label="Hang up by your hook, where every world hangs">${HOOK}<span>Hang up</span></button><p class="keep"></p></header><button type="button" class="whole"></button>
+    <header><p class="world"></p><p class="ropes" role="status"></p><button type="button" class="beyond"><span></span></button><button type="button" class="back" hidden><span></span></button><button type="button" class="hang" hidden title="H">${HOOK}<span>Hang up</span></button><p class="keep"></p></header><button type="button" class="whole"></button>
     <section class="bd-card" aria-label="This place"><i class="rod"></i><div class="about" role="status"><h2></h2><p class="line"></p><p class="note"></p><p class="roads"></p></div><div class="ways"></div><button type="button" class="go"></button><button type="button" class="bell" hidden>${BELL}<span></span></button><i class="rod low"></i></section>`;
   const $ = <E extends HTMLElement>(s: string) => el.querySelector<E>(s)!, card = $('.bd-card'), go = $<HTMLButtonElement>('.go'), waysEl = $('.ways'), note = $('.note'), line = $('.line'), name = $('.about h2'), whole = $<HTMLButtonElement>('.whole'), beyond = $<HTMLButtonElement>('.beyond'), back = $<HTMLButtonElement>('.back'), hang = $<HTMLButtonElement>('.hang'), bell = $<HTMLButtonElement>('.bell');
   let timer = 0, startable = false, onward = false, w = 0, last: SaveData | null = null, since: Now = {}, was = '';
@@ -40,7 +40,7 @@ export function createBoardWords(h: BoardAsks, art: { mote: string; relic: strin
   bell.onclick = () => h.ring(); go.onclick = () => h.enter(); whole.onclick = () => { h.whole(true); }; whole.title = 'V';
   /** The button says what a press would show; `tall`: one page of the board, else near him. */
   const wholeSays = (tall: boolean) => { const on = h.whole(false), says = on ? (tall ? text().part ?? 'One bank' : 'Come closer') : tall ? 'Whole board' : 'Whole map'; if (whole.textContent === says) return; whole.textContent = says; whole.classList.toggle('wide', !tall); };
-  beyond.onclick = () => { if (onward) h.cross(1); else say(`The way to World ${w + 2}`, text().beyond); }; back.onclick = () => h.cross(-1); hang.onclick = () => h.hang();
+  beyond.onclick = () => { if (onward) h.cross(1); else say(`The way to World ${w + 2}`, text().beyond); }; back.onclick = () => h.cross(-1); const hangUp = () => { if (!last || !hooks(last)) return; if (lineOpen(w)) h.hang(); else say('The line is dark here', `From World ${w + 1} it only runs on to worlds nobody has lit yet. Your hook keeps. In World 1 the line is lit.`); }; hang.onclick = hangUp;
   const text = () => LANDS[w].text, web = (): Web => webOf(w)!;
   /** A very long name is written smaller, so that it takes no more room than others. */
   const call = (what: string) => { name.textContent = what; card.classList.toggle('wordy', what.length > 30); };
@@ -83,11 +83,11 @@ export function createBoardWords(h: BoardAsks, art: { mote: string; relic: strin
     bell.hidden = rings === 'none'; bell.lastElementChild!.textContent = web().tide?.ring ?? ''; bell.classList.toggle('call', rings === 'here' && !p.marks?.has('rung')); bell.classList.toggle('mute', rings === 'out'); 
     $('.ropes').textContent = text().tally(web().played.filter(k => k !== web().last && !p.done.has(k)).length, p.done.has(web().last), p);
     card.classList.toggle('long', square && [...waysEl.children].some(b => b.textContent!.length > 28)); el.classList.toggle('tides', !!web().tide); card.classList.toggle('pair', !square && go.hidden && waysEl.childElementCount > 1); card.classList.toggle('two', !square && !go.hidden && !!waysEl.childElementCount); card.classList.toggle('trio', !square && !go.hidden && waysEl.childElementCount > 1); card.classList.toggle('last', n.kind === 'castle' && won && go.hidden && waysEl.childElementCount === 1); beyond.hidden = !next; beyond.setAttribute('aria-disabled', String(!onward)); beyond.firstElementChild!.textContent = onward ? `On to World ${w + 2}` : `World ${w + 2}`; beyond.setAttribute('aria-label', onward ? `On to World ${w + 2}${LANDS[w + 1]?.name ? `, ${LANDS[w + 1].name}` : ''}` : `World ${w + 2}, still shut`); beyond.classList.toggle('fresh', onward && !levels.some((l, i) => worldOf(i) > w && d.records[l.id]));
-    back.hidden = !w; back.firstElementChild!.textContent = `World ${prev}`; back.setAttribute('aria-label', `Back to World ${prev}`); hang.hidden = !hooks(d);
+    back.hidden = !w; back.firstElementChild!.textContent = `World ${prev}`; back.setAttribute('aria-label', `Back to World ${prev}`); const left = hooks(d); hang.hidden = !left; hang.lastElementChild!.textContent = left > 1 ? `Hang up \u00d7${left}` : 'Hang up'; hang.setAttribute('aria-label', `Hang up by a hook, where the worlds hang. You have ${left}, and each holds once`);
     $('.keep').textContent = keeps ? '' : 'This page cannot remember your lamps. They last until you close it.'; if (was && was !== id) { card.classList.remove('come'); void card.offsetWidth; card.classList.add('come'); } was = id;
   }
   return {
-    el, show, say, get open() { return startable; }, get beyond() { return onward; },
+    el, show, say, hang: hangUp, get open() { return startable; }, get beyond() { return onward; },
     room() {
       const wide = innerWidth, high = innerHeight, tall = wide / high < 0.62, sea = !!web().tide; wholeSays(tall); if (tall) return [8, 112, 0, sea ? 184 : 132]; if (high < 460) return [4, 4, Math.max(8, Math.min(196, wide - 470)), 2];
       return [22, wide / high < 1.68 || text().strip ? (sea ? 124 : 112) * (high < 661 ? 0.78 : sea && high >= 1300 && wide >= 2300 ? 1.85 : sea && high >= 1000 && wide >= 1700 ? 1.4 : high >= 860 && wide >= 1400 ? 1.2 : 1) : 8, 22, 20];

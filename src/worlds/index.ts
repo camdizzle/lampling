@@ -68,6 +68,7 @@ import { createScenery as cup, createExtras as cupX } from './house-cup';
 import { createScenery as post, createExtras as postX } from './house-post';
 import { createScenery as drawers, createExtras as drawersX } from './house-drawers';
 import { createScenery as row, createExtras as rowX } from './house-row';
+import { createScenery as chest, createExtras as chestX } from './house-chest';
 import { createExtras as tallExtras } from './tall-extras';
 import { place, themeOf } from './tall-places';
 const tall = (id: string): World => ({ scenery: place(id), extras: () => tallExtras(themeOf(id)) });
@@ -83,6 +84,6 @@ export const worlds: Record<string, World> = {
   // World 4.
   ...Object.fromEntries(['grass', 'dew', 'pots', 'comb', 'roots', 'clocks', 'weather', 'sizes', 'tobias'].map(id => [id, tall(id)])),
   sail: { scenery: sail, extras: sailX }, cup: { scenery: cup, extras: cupX }, post: { scenery: post, extras: postX }, drawers: { scenery: drawers, extras: drawersX },
-  // The hidden room, which no board knows.
-  row: { scenery: row, extras: rowX },
+  // The hidden rooms, which no board knows.
+  row: { scenery: row, extras: rowX }, chest: { scenery: chest, extras: chestX },
 };

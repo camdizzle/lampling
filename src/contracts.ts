@@ -51,7 +51,7 @@ export interface UIHandlers {
 }
 export interface EndInfo { /** which level was finished, and whether for the first time */ level: string; first: boolean; best: number; newBest: boolean; /** names of the levels of this world that finishing this one opened */ opened: string[]; /** gates of its board that open now, such as World 1's bridge */ gates: string[]; /** the last level of its world */ last: boolean; world: number; /** gentle mode was used, so the time does not count */ untimed: boolean }
 export interface UI {
-  /** merged keyboard, touch and gamepad state; call once per frame */ input(): { x: number; jump: boolean; dash: boolean };
+  /** merged keyboard, touch and gamepad state; call once per frame */ input(): { x: number; jump: boolean; dash: boolean; duck: boolean };
   update(s: State): void; onEvent(e: GameEvent): void;
   /** A light beside the picture: -1 left of it, 1 right, 0 none; `y` from 0 at the top to 1. */ glow(side: number, y: number): void;
   /** Says a line of advice after the one that is showing. 'brief': it may be cut short by the next. 'now': it takes the place of whatever is showing or waiting. */ hint(text: string, how?: 'brief' | 'now'): void;

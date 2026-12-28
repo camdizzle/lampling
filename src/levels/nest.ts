@@ -18,15 +18,15 @@ gear(105.8, 15.2, 5.6, 6, 2.4, 16); ground(93.6, 98.4, 20.6, 1.2);
 ground(113.6, 122, 17.6, 5);
 // 4. Counterweights: one up, one down.
 ferry(123.5, 14, 2.6, 0, 7.6, 7); ferry(128.4, 14, 2.6, 0, 7.6, 7, 0.5);
-ground(132.8, 142.6, 24, 1.4);
+ground(132.8, 142.6, 24, 5);
 // 5. Down the broken stair.
 crumble(144.3, 146.6, 21.6); ground(148.3, 150.6, 19.2, 1.2); shutter(152.2, 154.8, 17, TICK, 0.66, 0.2);
 ground(142.8, 146, 15.4, 1.2); ground(157, 165.2, 14.5, 6);
 // 6. Everything at once, then the bell chamber.
 gear(170.7, 18.2, 3.5, 3, 2.2, 9); shutter(177.8, 180.4, 20.8, TICK, 0.62);
 ground(183.4, 211, 22, 6); ground(211, 212, 26, 10);
-// Behind the broken stair: the block it hangs from is hollow. Its side is only painted on (`hook.cover`). Last, so that everything else keeps its number.
-ground(132.8, 142.6, 19.6, 0.6); ground(132.8, 133.6, 22.6, 3);
+// Over the first hall, where nobody looks: a sill that only the top of the second wheel reaches, and a way along the broken wall. Last, so that everything else keeps its number.
+ground(41.6, 43.4, 11, 0.8); ground(45.4, 56, 13.4, 0.9);
 
 const pts = (a: [number, number][]) => a.map(([x, y]) => ({ x, y })) as Pt[];
 export const nest: LevelData = {
@@ -45,7 +45,7 @@ export const nest: LevelData = {
   ],
   relics: pts([[37.2, 0.3], [95.9, 21.5], [143.1, 16.3]]),
   drums: [], thorns: [], dash: null, waters: [], bubbles: [], winds: [],
-  hook: { x: 135.2, y: 20.9, cover: { x: 132.8, y: 19, w: 9.8, h: 5 } },
+  secret: { x: 54.6, y: 13.4, turn: 1 },
   goal: { x: 199, y: 22 }, boss: { x0: 188, x1: 210, y: 22, lamps: pts([[190, 22], [199, 22], [208, 22]]) },
   spawns: [
     { kind: 'snuffer', x: 27.6, y: 5, range: 1.8 }, { kind: 'moth', x: 37.2, y: 11, range: 1.4 }, { kind: 'ticker', x: 46.8, y: 5, range: 1.2 },

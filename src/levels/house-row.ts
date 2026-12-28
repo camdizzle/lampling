@@ -1,13 +1,14 @@
-/** The hidden room: the loft where the lamplighter keeps the worlds, each in its lantern on a line. No board has a stop for it; he hangs himself up there by a hook (`hook` in the save). The rule is in sim-row.ts. */
+/** The hidden room: the loft where the lamplighter keeps the worlds, each in its lantern on a line. No board has a stop for it; he hangs himself up there by a hook (`hooks` in save.ts), and the lantern he jumps into uses that hook up. The rule is in sim-row.ts. */
 import type { LevelData } from '../level';
 import { none, room } from './house-kit';
 
-/** Where each world hangs: the middle of its lantern. `world` counts from 0. `high`: on the second line, over the shelf, for whoever has two hooks. */
-export const ROW_AT: { world: number; x: number; y: number; high?: true }[] = [{ world: 0, x: 4.6, y: 4 }, { world: 1, x: 9.2, y: 4 }, { world: 2, x: 13.8, y: 4 }, { world: 3, x: 18.6, y: 8.9, high: true }];
-/** The shelf, and the two steps that a second hook lets down to it. */
-export const LOFT = { x0: 16.7, x1: 20.6, y: 5.2 }, STEPS: readonly [number, number, number][] = [[18.2, 20, 1.8], [16.3, 18, 3.5]];
-export const row = (turn: number): LevelData => {
-  const { solids, leaf } = room(20.6); leaf(LOFT.x0, LOFT.x1, LOFT.y); if (turn) for (const s of STEPS) leaf(...s);
-  return { ...none(), id: 'row', house: 'row', turn, name: 'The Lamplighter\u2019s Line', line: 'Every world hangs here when nobody is using it.', start: { x: 2, y: 0 }, solids, view: { x0: -0.4, x1: 21, y0: -0.9, y1: 11.2 },
-    signs: [{ x: 2, y: 0, text: turn ? 'Two hooks, two lines. Jump into a lantern to go there. The door leads back.' : 'Jump into a lantern to go there. The door leads back.' }] };
-};
+/** Which worlds hang on the line together, counted from 0. Which row he finds depends on the world he hangs himself up in: there is no way back, and no way to the end at once. */
+export const ROWS: readonly (readonly number[])[] = [[1, 2, 3], [4, 5, 6], [7]];
+export const rowFrom = (world: number) => (world < 1 ? 0 : world < 6 ? 1 : 2);
+/** Where the lanterns of a row hang: the middle of each. */
+export const HANGS: readonly { x: number; y: number }[] = [{ x: 5.6, y: 4 }, { x: 10.2, y: 4 }, { x: 14.8, y: 4 }];
+export const ROW_W = 18;
+export const row = (turn: number): LevelData => ({
+  ...none(), id: 'row', house: 'row', turn, name: 'The Lamplighter\u2019s Line', line: 'Every world hangs here when nobody is using it.', start: { x: 2, y: 0 }, solids: room(ROW_W).solids, view: { x0: -0.4, x1: ROW_W + 0.4, y0: -0.9, y1: 9.6 },
+  signs: [{ x: 2, y: 0, text: 'Jump into a lantern to go there. Your hook holds once.' }],
+});

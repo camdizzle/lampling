@@ -63,10 +63,10 @@ const HTML = `
     </div>
     <button type="button" class="lp-plain" data-act="erase" hidden></button>
     <ul class="lp-keys for-key" aria-label="Controls">
-      <li><kbd aria-label="Left arrow">←</kbd><kbd aria-label="Right arrow">→</kbd> run</li><li><kbd>Space</kbd> jump</li><li><kbd>Esc</kbd> pause</li>
+      <li><kbd aria-label="Left arrow">←</kbd><kbd aria-label="Right arrow">→</kbd> run</li><li><kbd>Space</kbd> jump</li><li><kbd aria-label="Down arrow">↓</kbd> duck</li><li><kbd>Esc</kbd> pause</li>
     </ul>
-    <p class="lp-keys for-touch">Left thumb runs, right thumb jumps.</p>
-    <p class="lp-keys for-pad">Run with the left stick, jump with the bottom button.</p>
+    <p class="lp-keys for-touch">Left thumb runs, and ducks when you pull it down. Right thumb jumps.</p>
+    <p class="lp-keys for-pad">Run with the left stick, pull it down to duck, jump with the bottom button.</p>
   </div>
   <small class="lp-version">v${version}</small>
 </section>
@@ -186,10 +186,11 @@ function forDevice(text: string, d: Device) {
     .replace(/Shift or X|\bShift\b/g, touch ? 'the flame button' : 'the left button').replace(/← →|← or →/g, touch ? 'the arrows' : 'the left stick').replace(/\bSpace\b/g, touch ? 'the jump button' : 'the bottom button');
 }
 
-const KEYS: Record<string, 'left' | 'right' | 'jump' | 'dash'> = {
+const KEYS: Record<string, 'left' | 'right' | 'jump' | 'dash' | 'duck'> = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', KeyZ: 'jump',
   ShiftLeft: 'dash', ShiftRight: 'dash', KeyX: 'dash', KeyJ: 'dash', KeyK: 'dash',
+  ArrowDown: 'duck', KeyS: 'duck',
 };
 
 /** On the board every direction is a road, so Up and W walk there too. */
@@ -211,12 +212,12 @@ export function createUI(h: UIHandlers & Bell): UI {
   setDevice(matchMedia('(pointer: coarse)').matches ? 'touch' : 'key');
 
   /* ---------- controls ---------- */
-  const C = { left: new Control(), right: new Control(), jump: new Control(), dash: new Control() };
+  const C = { left: new Control(), right: new Control(), jump: new Control(), dash: new Control(), duck: new Control() };
   let stick = 0;
-  const out = { x: 0, jump: false, dash: false };
-  const fingers = new Map<number, 'left' | 'right'>();
+  const out = { x: 0, jump: false, dash: false, duck: false };
+  const fingers = new Map<number, 'left' | 'right' | 'duck'>(), /** where each finger was put down */ from = new Map<number, number>();
   const letGo = () => {
-    C.left.clear(); C.right.clear(); C.jump.clear(); C.dash.clear(); stick = 0; fingers.clear();
+    C.left.clear(); C.right.clear(); C.jump.clear(); C.dash.clear(); C.duck.clear(); stick = 0; fingers.clear(); from.clear();
     all('.lp-touch .down').forEach(e => e.classList.remove('down'));
     padWait = true;
   };
@@ -269,12 +270,12 @@ export function createUI(h: UIHandlers & Bell): UI {
   /* ---------- map ---------- */
   const keeps = canStore();
   const go = (dir: Dir) => { if (mode === 'map' && !h.skipShow()) h.boardMove(dir); };
-  const words = createBoardWords({ move: go, enter: () => goIn(), cross: by => { if (mode === 'map' && !h.skipShow()) h.cross(by); }, watch: () => { if (mode === 'map' && !h.skipShow()) h.watchEnding(); }, whole: flip => h.wholeBoard(flip), ring: () => ringBell(), hang: () => hangUp(), choose: what => { if (mode === 'map' && !h.skipShow()) h.choose(what); } }, { mote: MOTE, relic: RELIC }, keeps); $('.lp-map').append(words.el);
+  const words = createBoardWords({ move: go, enter: () => goIn(), cross: by => { if (mode === 'map' && !h.skipShow()) h.cross(by); }, watch: () => { if (mode === 'map' && !h.skipShow()) h.watchEnding(); }, whole: flip => h.wholeBoard(flip), ring: () => ringBell(), hang: () => { if (mode === 'map' && !h.skipShow()) h.hang(); }, choose: what => { if (mode === 'map' && !h.skipShow()) h.choose(what); } }, { mote: MOTE, relic: RELIC }, keeps); $('.lp-map').append(words.el);
   // After a press on the board's own buttons, Enter means "go in" again.
   words.el.addEventListener('click', e => { if (e.detail) focusStage(); });
   /** The button that dashes in a level rings on a board, where he has a bell. */
   const ringBell = () => { if (mode === 'map' && !h.skipShow()) h.ring(); };
-  const hangUp = () => { if (mode === 'map' && !h.skipShow()) h.hang(); };
+  const hangUp = () => { if (mode === 'map' && !h.skipShow()) words.hang(); };
   const goIn = () => { if (mode === 'map' && !h.skipShow() && words.open) h.mapEnter(); };
   const setSwitch = (b: HTMLElement, on: boolean) => { b.setAttribute('aria-checked', String(on)); b.querySelector('em')!.textContent = on ? 'On' : 'Off'; };
   const soundSwitch = $('.lp-switch[data-act=mute]'), gentleSwitch = $('[data-act=gentle]'), carryBtn = $('[data-act=carry]');
@@ -380,16 +381,17 @@ export function createUI(h: UIHandlers & Bell): UI {
   const steer = (e: PointerEvent) => {
     const a = sides.left.getBoundingClientRect(), b = sides.right.getBoundingClientRect();
     const mid = (a.right + b.left) / 2, was = fingers.get(e.pointerId), d = e.clientX - mid;
-    const now = was && Math.abs(d) < 5 ? was : d < 0 ? 'left' : 'right';
+    // A thumb pulled down makes him small, until it comes up again.
+    const deep = e.clientY - (from.get(e.pointerId) ?? e.clientY), now = deep > (was === 'duck' ? 18 : 32) ? 'duck' : was && was !== 'duck' && Math.abs(d) < 5 ? was : d < 0 ? 'left' : 'right';
     if (now === was) return;
     if (was) C[was].release('p' + e.pointerId);
     fingers.set(e.pointerId, now); C[now].press('p' + e.pointerId); lightSides();
   };
   const lightSides = () => { const v = [...fingers.values()]; sides.left.classList.toggle('down', v.includes('left')); sides.right.classList.toggle('down', v.includes('right')); };
   const grab = (el: HTMLElement, e: PointerEvent) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* the finger has already gone */ } };
-  run.addEventListener('pointerdown', e => { if (mode !== 'play') return; grab(run, e); steer(e); });
+  run.addEventListener('pointerdown', e => { if (mode !== 'play') return; grab(run, e); from.set(e.pointerId, e.clientY); steer(e); });
   run.addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) steer(e); });
-  const lift = (e: PointerEvent) => { const w = fingers.get(e.pointerId); if (w) { C[w].release('p' + e.pointerId); fingers.delete(e.pointerId); lightSides(); } };
+  const lift = (e: PointerEvent) => { const w = fingers.get(e.pointerId); if (w) { C[w].release('p' + e.pointerId); fingers.delete(e.pointerId); from.delete(e.pointerId); lightSides(); } };
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) run.addEventListener(t, lift);
   const dashBtn = $('.lp-btn.dash');
   for (const [el, k] of [[$('.lp-btn.jump'), 'jump'], [dashBtn, 'dash']] as const) {
@@ -405,11 +407,11 @@ export function createUI(h: UIHandlers & Bell): UI {
   function pollPad() {
     let g: Gamepad | null = null;
     const list = pads(); for (let i = 0; i < list.length; i++) { const p = list[i]; if (p && p.connected && (p.mapping === 'standard' || !g)) { g = p; if (p.mapping === 'standard') break; } }
-    if (!g) { if (!padGone) { padGone = true; stick = 0; padWas.length = 0; for (const k of ['left', 'right', 'jump', 'dash'] as const) for (const i of [0, 1, 2, 5, 7, 14, 15]) C[k].release('g' + i); } return; }
+    if (!g) { if (!padGone) { padGone = true; stick = 0; padWas.length = 0; for (const k of ['left', 'right', 'jump', 'dash', 'duck'] as const) for (const i of [0, 1, 2, 5, 7, 12, 14, 15]) C[k].release('g' + i); } return; }
     padGone = false;
     const ax = g.axes[0] ?? 0, ay = g.axes[1] ?? 0, mag = Math.abs(ax);
     const up = padDown(g, 12) || ay < -0.6, dn = padDown(g, 13) || ay > 0.6, lt = padDown(g, 14) || ax < -0.6, rt = padDown(g, 15) || ax > 0.6;
-    const now = [padDown(g, 0), padDown(g, 1), padDown(g, 2), up || lt, dn || rt, padDown(g, 5), padDown(g, 4), padDown(g, 7), padDown(g, 3) || padDown(g, 8), padDown(g, 9), false, false, false, false, padDown(g, 14), padDown(g, 15)];
+    const now = [padDown(g, 0), padDown(g, 1), padDown(g, 2), up || lt, dn || rt, padDown(g, 5), padDown(g, 4), padDown(g, 7), padDown(g, 3) || padDown(g, 8), padDown(g, 9), false, false, padDown(g, 13) || (ay > 0.6 && mag < 0.4), false, padDown(g, 14), padDown(g, 15)];
     let any = mag > 0.3; for (let i = 0; i < now.length; i++) if (now[i]) any = true;
     if (any) setDevice('pad');
     if (mag < 0.25 && !now[14] && !now[15] && Math.abs(ay) < 0.25) stickWait = false; if (mode !== 'map') { stickDir = ''; padDir = padDown(g, 12) ? 'up' : padDown(g, 13) ? 'down' : padDown(g, 14) ? 'left' : padDown(g, 15) ? 'right' : ''; }
@@ -420,7 +422,7 @@ export function createUI(h: UIHandlers & Bell): UI {
       stick = mag < 0.25 || stickWait ? 0 : Math.sign(ax) * Math.min(1, (mag - 0.25) / 0.6);
       const feed = (k: keyof typeof C, i: number, ok: boolean) => { if (now[i] && ok) C[k].press('g' + i); else if (!now[i]) C[k].release('g' + i); };
       feed('left', 14, !stickWait); feed('right', 15, !stickWait); feed('jump', 0, !padWait);
-      feed('dash', 1, !padWait); feed('dash', 2, !padWait); feed('dash', 5, !padWait); feed('dash', 7, !padWait);
+      feed('dash', 1, !padWait); feed('dash', 2, !padWait); feed('dash', 5, !padWait); feed('dash', 7, !padWait); feed('duck', 12, !stickWait);
       if (hit(9)) pause();
     } else if (mode === 'title') {
       if (hit(3) || hit(4)) { if (eraseBtn.hidden || document.activeElement === eraseBtn) playBtn.focus(); else eraseBtn.focus(); }
@@ -543,11 +545,11 @@ export function createUI(h: UIHandlers & Bell): UI {
   return {
     input() {
       pollPad();
-      if (mode === 'scene') { out.x = 0; out.jump = skipping; out.dash = false; return out; }
-      if (mode !== 'play') { out.x = 0; out.jump = out.dash = false; return out; }
+      if (mode === 'scene') { out.x = 0; out.jump = skipping; out.dash = out.duck = false; return out; }
+      if (mode !== 'play') { out.x = 0; out.jump = out.dash = out.duck = false; return out; }
       const now = performance.now(), l = C.left.read(now), r = C.right.read(now);
       out.x = l && r ? (C.left.at > C.right.at ? -1 : 1) : l ? -1 : r ? 1 : stick;
-      out.jump = C.jump.read(now); out.dash = C.dash.read(now);
+      out.jump = C.jump.read(now); out.dash = C.dash.read(now); out.duck = C.duck.read(now);
       return out;
     },
     update(s) {

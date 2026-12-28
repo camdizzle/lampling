@@ -8,14 +8,21 @@ import { createNoonfolk, createReflection } from './actors-noon';
 import { createTallfolk } from './actors-tall';
 import { level, isNight, isNoon, isTall } from './level';
 
+/** How far back that is. */
+const BEHIND = -3.1;
 export function createActors(): Actors {
   const group = new THREE.Group(), hero = createHero(), folk = isNoon() ? createNoonfolk() : isNight() ? createNightfolk() : isTall() ? createTallfolk() : createCreatures(), all: Omit<Actors, 'group'>[] = [hero, folk]; group.name = 'actors'; group.add(hero.group, folk.group);
   // Mirror levels show the hero twice.
   if (level.gates) { const twin = createReflection(); group.add(twin.group); all.push(twin); }
+  let low = 0, deep = 0;
   return {
     group,
-    update(s, f) { for (const a of all) a.update(s, f); },
+    update(s, f) {
+      for (const a of all) a.update(s, f);
+      // He makes himself small; and behind the scenery he walks further back than anybody (sim-secret.ts).
+      low += ((s.duck ? 1 : 0) - low) * Math.min(1, f.dt * 16); deep += ((s.secret?.back ? 1 : 0) - deep) * Math.min(1, f.dt * 9); const k = 1 - 0.38 * low; hero.group.scale.set(1 + 0.16 * low, k, 1 + 0.16 * low); hero.group.position.set(-0.16 * low * f.hx, f.hy * (1 - k), BEHIND * deep);
+    },
     onEvent(e) { for (const a of all) a.onEvent(e); },
-    reset() { for (const a of all) a.reset(); },
+    reset() { low = deep = 0; for (const a of all) a.reset(); },
   };
 }
