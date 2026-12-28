@@ -1,0 +1,10 @@
+/** The signs on the lanterns of World 1's places without a number: a cogwheel, three candles, a hare, a moth and a drum. */
+import type { Emblem } from '../../board/road';
+
+export const EMBLEMS: Record<string, Emblem> = {
+  N(g) { g.beginPath(); for (let k = 0; k < 9; k++) { const a = (k / 9) * 6.283, w = 0.17; for (const [d, r] of [[-w * 1.5, 56], [-w, 84], [w, 84], [w * 1.5, 56]]) g.lineTo(Math.cos(a + d) * r, Math.sin(a + d) * r); } g.closePath(); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, 27, 0, 7); g.fill(); },
+  K(g) { for (const [x, h] of [[-54, 66], [0, 98], [54, 66]]) { g.fillRect(x - 19, 78 - h, 38, h); g.beginPath(); g.moveTo(x, 78 - h - 62); g.quadraticCurveTo(x + 27, 78 - h - 22, x, 78 - h - 8); g.quadraticCurveTo(x - 27, 78 - h - 22, x, 78 - h - 62); g.fill(); } },
+  A(g) { g.beginPath(); g.ellipse(-12, 44, 62, 40, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(46, 0, 32, 28, 0, 0, 7); g.fill(); for (const [x, a] of [[34, -0.32], [58, 0.12]]) { g.save(); g.translate(x, -20); g.rotate(a); g.beginPath(); g.ellipse(0, -34, 12, 42, 0, 0, 7); g.fill(); g.restore(); } },
+  B(g) { for (const e of [-1, 1]) { g.beginPath(); g.moveTo(e * 10, 6); g.bezierCurveTo(e * 30, -70, e * 84, -88, e * 98, -62); g.bezierCurveTo(e * 104, -20, e * 70, 16, e * 10, 14); g.fill(); g.beginPath(); g.moveTo(e * 10, 18); g.bezierCurveTo(e * 62, 16, e * 78, 44, e * 62, 78); g.bezierCurveTo(e * 38, 84, e * 14, 60, e * 10, 18); g.fill(); g.lineWidth = 9; g.beginPath(); g.moveTo(0, -30); g.quadraticCurveTo(e * 6, -72, e * 30, -90); g.stroke(); g.fillStyle = '#000'; g.beginPath(); g.arc(e * 66, -44, 13, 0, 7); g.fill(); g.fillStyle = '#fff'; } g.beginPath(); g.ellipse(0, 14, 13, 54, 0, 0, 7); g.fill(); },
+  C(g) { g.beginPath(); g.ellipse(0, -26, 76, 32, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(-76, -6); g.lineTo(-58, 70); g.quadraticCurveTo(0, 96, 58, 70); g.lineTo(76, -6); g.quadraticCurveTo(0, 40, -76, -6); g.fill(); g.lineWidth = 15; g.beginPath(); g.moveTo(-34, -96); g.lineTo(6, -32); g.moveTo(74, -92); g.lineTo(26, -34); g.stroke(); },
+};

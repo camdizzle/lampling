@@ -1,0 +1,16 @@
+// Pictures of Mr. Wend: node preview/wend.shoot.cjs <port> <out> <WxH> <shot> ...   A shot is "name@x,y:mode,legs,d,got[,t][,lit][;cam=x,y,z,tx,ty,tz][;size=390x844, for this and all that follow]", legs as doors ("3>1": in at 3 above, then out of 1). BOXES=1: before anything was drawn.
+const { chromium } = require('playwright');
+(async () => { const [port, out, size, ...shots] = process.argv.slice(2), [W, H] = size.split('x').map(Number), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: W, height: H }, hasTouch: W < 1000 });
+  p.on('console', m => ['error', 'warning'].includes(m.type()) && !/ReadPix|parallel|GPU stall|ERR_|fonts/.test(m.text()) && console.log(m.type(), m.text().slice(0, 2500))); p.on('pageerror', e => console.log('PAGEERROR', e.stack));
+  await p.goto(`http://localhost:${port}/preview/wend.html?drafts${process.env.BOXES ? '&boxes' : ''}${process.env.MIDDLE ? '&middle' : ''}#manual-doors`); await p.waitForFunction(() => window.game, null, { timeout: 180000 }); await p.addStyleTag({ content: 'body > *:not(#view){display:none!important}' }); await p.evaluate(() => game.start());
+  if (process.env.PEEK) console.log('triangles of him', await p.evaluate(a => peek(...a), process.env.PEEK.split(',').map(Number)));
+  for (const shot of shots) { const [name, all] = shot.split('@'), [rest, size1] = all.split(';size='), [at, more] = rest.split(';cam=');
+    if (size1) { const [a, c] = size1.split('x').map(Number); await p.setViewportSize({ width: a, height: c }); await p.waitForTimeout(300); }
+    const [xy, st] = at.split(':'), [x, y] = xy.split(',').map(Number), [mode, legs, d, got, t, lit] = (st ?? 'sleep').split(',');
+    const r = await p.evaluate(({ x, y, mode, legs, d, got, t, lit, cam }) => { const s = game.s, R = game.stage, w = s.noon.wend, X = 214; Object.assign(s, { x: X + x, y, vx: 0, vy: 0, grounded: true, face: 1, hearts: 3 });
+      const g = Math.min(2, +(got || 0)), long = [25, 27, 28][g], v = [5.5, 6, 6.6][g], set = () => Object.assign(w, { mode, t: +(t || 1), got: +(got || 0), legs: legs ? legs.split('>').map(k => ({ y: +k >> 1, dir: +k & 1 ? -1 : 1, gap: v * 1.7 })) : [], d: +(d || 0), v: ['go', 'part', 'home'].includes(mode) ? v : 0, long, next: -1, lit: lit ? +lit : -1, on: -1, miss: 0, hurt: 0 });
+      R.renderer.info.autoReset = false; set(); R.render = () => {}; R.snap(s.x, s.y); for (let i = 0; i < 150; i++) { set(); game.advance(1 / 60 + 1e-9, { x: 0, jump: false, dash: false }); set(); game.draw(1 / 60); } delete R.render; set(); R.renderer.info.reset();
+      if (cam) { const c = cam.split(',').map(Number), real = R.composer.render.bind(R.composer); R.composer.render = (...a) => { R.camera.position.set(X + c[0], c[1], c[2]); R.camera.lookAt(X + c[3], c[4], c[5]); R.camera.updateMatrixWorld(); real(...a); }; game.draw(1 / 60); delete R.composer.render; } else game.draw(1 / 60);
+      R.renderer.getContext().finish(); return { ...R.renderer.info.render, z: +R.camera.position.z.toFixed(1), lead: +(R.camera.position.x - s.x).toFixed(1) }; }, { x, y, mode, legs, d, got, t, lit, cam: more });
+    await p.screenshot({ path: `${out}/${name}.png`, timeout: 90000 }); console.log(name, JSON.stringify(r)); }
+  await b.close(); })();

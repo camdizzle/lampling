@@ -1,0 +1,112 @@
+/** Pooled glowing particles for every event in the game. */
+import * as THREE from 'three';
+import type { GameEvent, State } from './sim';
+import type { Frame } from './contracts';
+import { isNoon } from './level';
+import { nightAt } from './night';
+
+const N = 900;
+export class Fx {
+  points: THREE.Points;
+  private p = new Float32Array(N * 3); private c = new Float32Array(N * 3); private a = new Float32Array(N * 2);
+  private v = new Float32Array(N * 3); private life = new Float32Array(N); private max = new Float32Array(N).fill(1); private g = new Float32Array(N); private size = new Float32Array(N); private drag = new Float32Array(N);
+  private petals = new Petals();
+  private next = 0; private col = new THREE.Color(); private trail = 0; private mat: THREE.ShaderMaterial;
+  constructor() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(this.p, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('color', new THREE.BufferAttribute(this.c, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('aa', new THREE.BufferAttribute(this.a, 2).setUsage(THREE.DynamicDrawUsage));
+    this.mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uH: { value: 700 } },
+      vertexShader: `attribute vec2 aa; attribute vec3 color; varying vec3 vC; varying float vA; uniform float uH;
+        void main(){ vC=color; vA=aa.x; vec4 m=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; gl_PointSize=aa.y*uH/max(1.,-m.z); }`,
+      fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; float k=smoothstep(1.,0.,d); k=k*k*.7+smoothstep(.38,.2,d)*.9; gl_FragColor=vec4(vC*k*vA,1.); }`,
+    });
+    this.points = new THREE.Points(g, this.mat); this.points.frustumCulled = false; this.points.renderOrder = 5; this.points.add(this.petals.points);
+  }
+  /** Pixel height of the view divided by twice tan(fov/2). */
+  resize(k: number) { this.mat.uniforms.uH.value = this.petals.size.value = k; }
+  add(x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number, size: number, color: number, g = 0, bright = 1.6, drag = 1.5) {
+    const i = this.next; this.next = (i + 1) % N;
+    this.p.set([x, y, z], i * 3); this.v.set([vx, vy, vz], i * 3); this.life[i] = this.max[i] = life; this.size[i] = size; this.g[i] = g; this.drag[i] = drag;
+    this.col.set(color).multiplyScalar(bright); this.c.set([this.col.r, this.col.g, this.col.b], i * 3);
+  }
+  burst(x: number, y: number, n: number, speed: number, colors: number[], o: { life?: number; size?: number; g?: number; up?: number; spread?: number; bright?: number } = {}) {
+    for (let k = 0; k < n; k++) {
+      const a = Math.random() * 6.283, e = Math.random() * 2 - 1, r = Math.sqrt(1 - e * e), s = speed * (0.35 + Math.random() * 0.65), sp = o.spread ?? 0.2;
+      this.add(x + (Math.random() - 0.5) * sp, y + (Math.random() - 0.5) * sp, (Math.random() - 0.5) * sp, Math.cos(a) * r * s, Math.sin(a) * r * s + (o.up ?? 0), e * s * 0.7,
+        (o.life ?? 0.8) * (0.6 + Math.random() * 0.7), (o.size ?? 0.16) * (0.6 + Math.random() * 0.8), colors[k % colors.length], o.g ?? 0, o.bright);
+    }
+  }
+  onEvent(e: GameEvent) {
+    const { x, y } = e, noon = isNoon(), warm = noon ? [0x8df0ff, 0x8f7bff, 0xfff3d8] : [0xffd27a, 0xff9a5c, 0xfff0cf], cold = [0x7a86c8, 0xa9a4d8], dust = [0x9a8fb0, 0x77709a];
+    if (e.type === 'mote') this.burst(x, y, 8, 3, warm, { life: 0.45, size: 0.13 });
+    if (e.type === 'bloom') { this.burst(x, y + 1.6, 46, 6, warm, { life: 1.3, size: 0.17, up: 2, g: -1 }); for (let i = 0; i < 26; i++) { const a = (i / 26) * 6.283; this.add(x, y + 0.2, 0, Math.cos(a) * 9, 0.4, Math.sin(a) * 5, 0.8, 0.2, noon ? 0x7fc8ff : 0xffc25a, 0, 1.4, 2.5); } }
+    if (e.type === 'wake') this.burst(x, y + 1.6, 26, 4.5, warm, { life: 0.9, size: 0.15, up: 1.5, g: -1 });
+    if (e.type === 'relic') this.burst(x, y, 60, 7, [0x59f0d8, 0xc8fff2], { life: 1.2, size: 0.19 });
+    if (e.type === 'power') this.burst(x, y + 1.3, 80, 8, warm, { life: 1.4, size: 0.2 });
+    if (e.type === 'post') this.burst(x, y + 2, 22, 3, warm, { life: 0.9, up: 1 });
+    if (e.type === 'stomp' && noon) this.burst(x, y + 0.5, 12, 1.6, warm, { life: 1.1, size: 0.13, up: 1 }); else if (e.type === 'stomp') this.burst(x, y + 0.4, 24, 6, [...cold, 0xfff0cf], { life: 0.55, size: 0.17, g: -8 });
+    // The third in a row, in world 2: as much sparkle as five motes, and a shower of petals. Nothing is counted.
+    if (e.type === 'stomp' && noon && e.n === 3) { this.burst(x, y + 0.7, 40, 5, warm, { life: 0.9, size: 0.15, up: 2.5, g: -3, spread: 0.6 }); this.petals.burst(x, y + 0.7); }
+    if (e.type === 'stir') for (let i = 0; i < 6; i++) this.add(x + (i - 2.5) * 0.12, y + 0.06, 0.2, (i - 2.5) * 0.7, 0.5 + Math.random() * 0.6, 0.4, 0.45, 0.2, dust[i & 1], 0, 0.28, 3);
+    if (e.type === 'burst') this.burst(x, y, 60, 9, [0xe8587a, 0xff9a5c, 0x9a5cc8], { life: 0.9, size: 0.2, spread: 3, g: -9 });
+    if (e.type === 'hurt') this.burst(x, y + 0.6, 26, 6, [0xe8587a, 0xffc25a], { life: 0.6, size: 0.17 });
+    if (e.type === 'land' || e.type === 'jump') for (let i = 0; i < 7; i++) this.add(x, y + 0.08, 0.2, (Math.random() - 0.5) * 5, Math.random() * 1.1, (Math.random() - 0.3) * 1.5, 0.4, 0.24, dust[i & 1], 0, 0.28, 4);
+    if (e.type === 'drum') this.burst(x, y + 0.6, 26, 7, [0xe8587a, 0xffc25a, 0xfff0cf], { life: 0.7, up: 5 });
+    if (e.type === 'spring') this.burst(x, y + 1.2, 26, 7, [0xff8a6a, 0xffc25a, 0xfff0cf], { life: 0.7, up: 5 }); else if (e.type === 'topple') this.burst(x, y + 0.5, 24, 6, [0xffc25a, 0xe08a3c, 0xfff0cf], { life: 0.55, size: 0.17, g: -8 });
+    if (e.type === 'crumble') this.burst(x, y - 0.2, 10, 1.6, dust, { life: 0.6, g: -9, bright: 0.5, spread: 1.4 });
+    if (e.type === 'respawn') this.burst(x, y + 0.6, 34, 3.4, warm, { life: 0.8 });
+    if (e.type === 'tide') { for (let i = 0; i < 30; i++) { const a = (i / 30) * 6.283; this.add(x, y + 1.9, 0, Math.cos(a) * 5, Math.sin(a) * 3.4, Math.sin(a) * 1.5, 1, 0.17, [0xffb0a8, 0xfff0dc, 0xa8ecd0][i % 3], 0, 1.1, 2.2); } }
+    if (e.type === 'draw') for (let i = 0; i < 9; i++) this.add(x + (Math.random() - 0.5) * 1.2, y + Math.random() * 0.8, 0.3, (Math.random() - 0.5) * 0.8, 1.2 + Math.random(), 0.2, 0.7, 0.14, 0xfff0dc, 0, 0.8, 1.5);
+    if (e.type === 'win') this.burst(x, y + 2.6, 220, 14, noon ? warm : [...warm, 0xe8587a, 0x59f0d8], { life: 2.6, size: 0.24, up: 3, g: -2.5 });
+  }
+  update(s: State, f: Frame) {
+    this.trail += f.dt;
+    if (this.trail > 0.03 && s.hasDash) { this.trail = 0; const d = s.dashT > 0; if (d || Math.random() < 0.35) for (let i = 0; i < (d ? 5 : 1); i++) this.add(f.hx + (Math.random() - 0.5) * 0.4, f.hy + 0.3 + Math.random() * 0.7, -0.1, d ? -s.dashDir * 2 : 0, 0.7, 0, d ? 0.5 : 0.7, d ? 0.26 : 0.09, i & 1 ? 0xffc25a : 0xff7f5c); }
+    for (let i = 0; i < N; i++) {
+      if (this.life[i] <= 0) { this.a[i * 2] = this.a[i * 2 + 1] = 0; continue; }
+      this.life[i] -= f.dt; const k = Math.max(0, this.life[i] / this.max[i]), dr = Math.exp(-this.drag[i] * f.dt), j = i * 3;
+      this.v[j] *= dr; this.v[j + 1] = this.v[j + 1] * dr + this.g[i] * f.dt; this.v[j + 2] *= dr;
+      this.p[j] += this.v[j] * f.dt; this.p[j + 1] += this.v[j + 1] * f.dt; this.p[j + 2] += this.v[j + 2] * f.dt;
+      this.a[i * 2] = Math.min(1, k * 2); this.a[i * 2 + 1] = this.size[i] * (0.4 + 0.6 * k) * 1.6;
+    }
+    this.petals.update(f.dt, f.time);
+    for (const n of ['position', 'color', 'aa']) this.points.geometry.attributes[n].needsUpdate = true;
+  }
+  clear() { this.life.fill(0); this.petals.clear(); }
+}
+const PETALS = 34, TINTS = [0x3a52d0, 0x8a4fd6, 0xd8489c, 0x27a5c4];
+/** Petals that tumble down. Painted, not glowing, because light alone cannot be seen on blank paper; drawn only while some are falling. */
+class Petals {
+  points: THREE.Points; size = { value: 700 }; private lit = { value: 1 };
+  private p = new Float32Array(PETALS * 3); private a = new Float32Array(PETALS * 3); private v = new Float32Array(PETALS * 3); private left = 0;
+  constructor() {
+    const g = new THREE.BufferGeometry(), c = new Float32Array(PETALS * 3), col = new THREE.Color(); for (let i = 0; i < PETALS; i++) col.set(TINTS[i % 4]).toArray(c, i * 3);
+    g.setAttribute('position', new THREE.BufferAttribute(this.p, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aa', new THREE.BufferAttribute(this.a, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    this.points = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uH: this.size, uLit: this.lit },
+      vertexShader: `attribute vec3 aa; attribute vec3 color; varying vec3 vC, vA; uniform float uH;
+        void main(){ vC=color; vA=aa; vec4 m=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; gl_PointSize=.42*uH/max(1.,-m.z); }`,
+      // x: how solid, y: which way it points, z: how far it is turned edge-on.
+      fragmentShader: `varying vec3 vC, vA; uniform float uLit; void main(){ vec2 q=(gl_PointCoord-.5)*2.; float s=sin(vA.y), c=cos(vA.y); q=vec2(c*q.x-s*q.y, s*q.x+c*q.y); float t=q.y*.5+.5, w=.62*sqrt(max(0.,t*(1.-t)))*(.55+.9*t)*(.25+.75*abs(vA.z));
+        float d=w-abs(q.x), e=fwidth(q.x)*1.2; float k=smoothstep(0.,e,d)*vA.x; if(k<.01) discard; gl_FragColor=vec4(vC*uLit*(.8+.7*t+.35*step(abs(q.x),e*.7)*vA.z), k); }` }));
+    this.points.frustumCulled = false; this.points.renderOrder = 6; this.points.visible = false;
+  }
+  burst(x: number, y: number) {
+    this.left = 2.6; this.points.visible = true; this.lit.value = 1 + 1.3 * nightAt(x, y);
+    for (let i = 0; i < PETALS; i++) { const a = (i / PETALS) * 6.283 + Math.random() * 0.3, r = 2.2 + Math.random() * 4; this.p.set([x, y, 0.2], i * 3); this.v.set([Math.cos(a) * r, Math.abs(Math.sin(a)) * r + 2.4, Math.sin(a * 3) * 1.6], i * 3); }
+  }
+  update(dt: number, time: number) {
+    if (this.left <= 0) return; this.left -= dt; if (this.left <= 0) { this.points.visible = false; return; }
+    const drag = Math.exp(-2.6 * dt);
+    for (let i = 0; i < PETALS; i++) {
+      const j = i * 3, sway = Math.sin(time * 3.1 + i * 1.9), stay = this.left - (i % 5) * 0.22;
+      this.v[j] *= drag; this.v[j + 1] = Math.max(-1.5, this.v[j + 1] * drag - 5.5 * dt); this.v[j + 2] *= drag;
+      this.p[j] += (this.v[j] + sway * 0.8) * dt; this.p[j + 1] += this.v[j + 1] * dt; this.p[j + 2] += this.v[j + 2] * dt;
+      this.a[j] = Math.min(1, Math.max(0, stay * 2.5)); this.a[j + 1] = i * 2.4 + sway * 0.9 + time * (i & 1 ? 1.3 : -1.1); this.a[j + 2] = Math.cos(time * 4.2 + i * 1.3);
+    }
+    this.points.geometry.attributes.position.needsUpdate = this.points.geometry.attributes.aa.needsUpdate = true;
+  }
+  clear() { this.left = 0; this.points.visible = false; }
+}

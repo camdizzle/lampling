@@ -1,0 +1,114 @@
+/* The board's own words. Colours, fonts and paper come from ui.css. */
+.bd { position: absolute; inset: 0; }
+.lp:not([data-board]) .bd, .lp[data-board] .lp-map > :not(.bd) { display: none; }
+.bd header p { -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; stroke-linejoin: round; }
+.bd header { position: absolute; left: calc(var(--edge) + 6px); top: var(--top); max-width: 300px; }
+.bd header .world { font: 400 31px/1.05 var(--hand); color: var(--cream); }
+.bd header .ropes { font-size: 18px; color: var(--gold); }
+/* Back to the world before: the same signpost, turned round. */
+.lp .bd .back { position: relative; left: auto; top: auto; display: block; margin: 6px 0 4px -4px; min-height: 34px; padding: 3px 14px 5px 26px; font: 400 16px/1 var(--hand); color: var(--ink); background: linear-gradient(#fffdf2, #fff0c4); clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%); } .lp .bd .back[hidden], .lp .bd .beyond[hidden] { display: none; }
+.lp .bd .back:hover { filter: brightness(1.15); } .lp .bd .back:active { translate: 0 1px; } .lp .bd .back:focus-visible { outline-offset: -4px; outline-color: #0f8f7c; box-shadow: none; }
+/* That nothing can be kept is said in the clouds below the board, away from every road. */
+.bd header .keep { position: fixed; left: calc(var(--edge) + 6px); bottom: 7px; white-space: nowrap; font-size: 15px; line-height: 1.2; } .bd header .keep:empty { display: none; }
+/* The signpost to the next world. It is always there; it lights up when that way is open. */
+.lp .bd .beyond { position: relative; margin: 6px 0 4px -4px; min-height: 40px; padding: 4px 30px 6px 14px; font: 400 18px/1 var(--hand); color: var(--ink); background: linear-gradient(#fffdf2, #fff0c4); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%); }
+.lp .bd .beyond[aria-disabled=true] { color: #c6cdea; background: #2a3363d9; } .lp .bd .beyond:hover { filter: brightness(1.08); } .lp .bd .beyond:active { translate: 0 1px; }
+.lp .bd .beyond.fresh span { animation: bd-call 1.6s ease-in-out infinite alternate; } @keyframes bd-call { to { color: #d2502c; } }
+.lp .bd .beyond:focus-visible { outline-offset: -4px; outline-color: #0f8f7c; box-shadow: none; }
+.lp .bd .whole { position: absolute; right: var(--edge-r); top: calc(var(--top) + 52px); min-height: 40px; padding: 0 14px 2px; border-radius: 14px; background: #17203fc4; font-size: 16px; }
+/* Sound and pause go to the free corner below, so that neither lies under the card. */
+.lp[data-mode=map][data-board] .lp-tools { position: fixed; right: calc(var(--edge-r) - 2px); bottom: var(--foot); margin: 0; }
+
+/* The words hang in the open sky at the upper right: below, they would lie on stop 6. */
+.bd-card { position: absolute; right: var(--edge-r); top: calc(var(--top) + 10px); width: 392px; min-height: 90px; padding: 5px 20px 7px 28px; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 14px; pointer-events: auto; color: var(--ink);
+  border: 2.5px solid var(--ink); border-radius: 32px / 50%; background: repeating-linear-gradient(#0000 0 22px, #a8502c2e 22px 23.5px), radial-gradient(90% 120% at 45% 45%, #fff8e2, #ffe9b8 62%, #ffd47e); }
+.bd-card .rod { position: absolute; left: 26px; right: 26px; height: 9px; border-radius: 4px; background: var(--brass); border: 2px solid var(--ink); }
+.bd-card .rod { top: -8px; } .bd-card .rod.low { top: auto; bottom: -8px; }
+.lp .bd-card h2 { font: 400 25px/1.1 var(--hand); text-align: left; }
+.bd-card .line, .bd-card .note { font-size: 16px; line-height: 1.16; text-wrap: pretty; } .bd-card .note { color: #8a4326; } .bd-card p:empty { display: none; }
+.bd-card:not(.fork) .about { display: contents; } .bd-card:not(.fork) h2 { grid-column: 1 / -1; } .bd-card:not(.fork) .line { grid-area: 2 / 1; } .bd-card:not(.fork) .note { grid-area: 3 / 1; } .bd-card:not(.fork) :is(.go, .ways) { grid-area: 2 / 2 / span 2; }
+/* At the Keep there may be two things to do: sail, and go on behind it. */
+.bd-card.two:not(.fork) .ways { grid-area: 4 / 1 / auto / -1; justify-self: stretch; margin-top: 5px; } .bd-card.two .ways button { width: 100%; }
+/* When it is all over, his words run the whole width, and the closing scene waits beside the flames. */
+@media (min-height: 461px) { .bd-card.last:not(.fork) .line { grid-column: 1 / -1; } .bd-card.last:not(.fork) .ways { grid-area: 3 / 2; } .lp .bd-card.last:not(.fork) .ways button { min-height: 40px; padding: 4px 12px 6px; } }
+/* And where the ending can be seen again as well, those two lie side by side. */
+.bd-card.trio:not(.fork) .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-inline: -10px; } .lp .bd-card.trio .ways button { font-size: 15.5px; padding: 5px 6px 7px; }
+/* On the stair back there may be two as well: down again, and a look at the places he knows. At the last stop: on, and the ending once more. */
+.bd-card.pair:not(.fork, .shut) .ways { grid-area: 4 / 1 / auto / -1; justify-self: stretch; display: grid; grid-template-columns: auto auto; gap: 6px; margin: 5px -8px 0 -10px; } .bd-card.pair:not(.fork) .line { grid-column: 1 / -1; } .lp .bd-card.pair:not(.fork, .shut) .ways button { min-height: 36px; padding: 3px 6px 5px; font-size: 15.5px; }
+.lp-map .bd-card .about { text-align: left; justify-items: start; }
+.bd-card .roads { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bd-card .note { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; } .bd-card .note:empty { display: none; } .bd-card .note span { display: inline-flex; align-items: center; gap: 2px; } .bd-card .note b { font-weight: 400; } .bd-card .note svg { width: 20px; height: 20px; } .bd-card .note .relic { width: 14px; height: 19px; } .bd-card .relic.out .outer { stroke: var(--ink); }
+.bd-card.wide:not(.fork) .line, .bd-card.wide:not(.fork) .note { grid-column: 1 / -1; }
+.lp .bd-card .go { padding: 9px 20px 12px; border-radius: 18px / 50%; background: var(--ink); color: var(--cream); font: 400 22px/1 var(--hand); border-block: 4px solid var(--brass); white-space: nowrap; }
+.lp .bd-card .go:hover, .lp .bd-card .ways button:hover { filter: brightness(1.25); }
+.bd-card .ways:empty { display: none; }
+.bd-card.fork { grid-template-columns: 1fr; }  .lp-map .bd-card.fork:not(.shut) .about { grid-area: 1 / 1; margin-left: -4px; } .lp-map .bd-card.fork .ways { grid-area: 2 / 1; } .lp .bd-card.fork:not(.shut) h2 { font-size: 18px; margin-bottom: 4px; }
+/* On a phone the ways need the room: the line stays, in small letters, and the heading is only read out. */
+@media (max-height: 460px), (max-aspect-ratio: 62/100) { .bd-card.fork:not(.shut) .line { font-size: 13px; line-height: 1.12; margin-bottom: 4px; } .lp .bd-card.fork:not(.shut) h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.bd-card.fork .ways { display: grid; grid-template-columns: auto auto; gap: 5px 7px; margin-inline: -10px; } .bd-card.fork .ways button:only-child { grid-column: 1 / -1; }
+.lp .bd-card .ways button { min-height: 30px; padding: 2px 4px 4px; border-radius: 11px; background: var(--ink); color: var(--cream); font-size: 14px; line-height: 1.05; white-space: nowrap; }
+.lp .bd-card.long .ways button { font-size: 13px; }
+.lp .bd-card .ways button.lit { background: #ffc25a; color: var(--ink); }
+.bd-card:not(.fork) .ways button { min-height: 44px; padding: 6px 12px 8px; font-size: 17px; }
+/* What has just happened here is said on every window, also where the usual line has no room. */
+.bd-card.said .line { color: #8a4326; }
+.bd-card.shut .go, .bd-card.shut .ways { display: none; } .bd-card.shut { grid-template-columns: 1fr; } .lp .bd-card.shut h2 { text-align: left; font-size: 25px; }
+/* While a light is still to spread, the words about that place wait for it. */
+.bd-card { transition: opacity .35s, visibility .35s; } .bd.quiet .bd-card { opacity: 0; visibility: hidden; transition: none; }
+.bd-card.come { animation: bd-come .22s ease-out; } @keyframes bd-come { from { translate: 0 -5px; } }
+.bd-card.no { animation: bd-no .4s; } @keyframes bd-no { 25% { translate: -7px 0; } 50% { translate: 6px 0; } 75% { translate: -3px 0; } }
+
+/* The bell for the sea (`WebData.tide`): a brass plate that hangs beside the card, or over it where there is no room beside. Until he has rung it once it draws a slow breath. */
+.lp .bd-card .bell { position: absolute; right: calc(100% + 16px); top: 14px; display: grid; justify-items: center; gap: 1px; width: 124px; padding: 5px 8px 9px; border: 2.5px solid var(--ink); border-radius: 20px 20px 26px 26px; background: radial-gradient(120% 90% at 40% 20%, #fff3c8, #ffd576 55%, #eda63c); color: var(--ink); font: 400 15.5px/1.02 var(--hand); } .bd-card .bell span { text-wrap: balance; }
+.lp .bd-card .bell::before { content: ''; position: absolute; left: 20px; right: 20px; top: -12px; height: 12px; border: solid var(--ink); border-width: 0 2.5px; } .lp .bd-card .bell[hidden] { display: none; }
+.lp .bd-card .bell:hover { filter: brightness(1.07); } .lp .bd-card .bell:active { translate: 0 1px; }
+.bd-card .bell svg { width: 42px; height: 42px; overflow: visible; } .bd-card .bell :is(path, circle) { stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; fill: none; } .bd-card .bell .brass { fill: #d9762c; } .bd-card .bell .tongue { fill: #ffe9ad; } .lp .bd-card .bell .shine { stroke: #ffd9a0; } .bd-card .bell .cup { transform-origin: 14px 6px; }
+.lp .bd-card .bell.mute { background: linear-gradient(#e9e0d0, #c9bda9); } .bd-card .bell.mute .brass { fill: #a58d78; }
+.bd-card .bell.call { animation: bd-breath 2.4s ease-in-out infinite; } .bd-card .bell.call .cup { animation: bd-swing 2.4s ease-in-out infinite; }
+@keyframes bd-breath { 50% { scale: 1.06; box-shadow: 0 0 0 5px #ffd57666, 0 0 26px #ffb84acc; } } @keyframes bd-swing { 0%, 40%, 100% { rotate: 0deg; } 50% { rotate: 13deg; } 60% { rotate: -11deg; } 72% { rotate: 7deg; } 84% { rotate: -4deg; } }
+.lp .bd-card.wordy h2 { font-size: 18.5px; }
+
+/* What he has from a bonus house, and whether he has it with him. */
+.lp .bd-card .choice { min-height: 34px; padding: 4px 12px 6px; border-radius: 12px; background: #ffc25a; color: var(--ink); font-size: 15px; line-height: 1.05; border: 1.5px solid var(--ink); } .lp .bd-card .choice:hover { filter: brightness(1.06); }
+@media (max-height: 460px), (max-aspect-ratio: 62/100) { .lp .bd-card .choice { min-height: 40px; } }
+
+/* Beside a bell the card is broad, and so it stays low enough for its strip. */
+@media (min-height: 461px) and (min-aspect-ratio: 62/100) { .bd.tides .bd-card { width: 476px; } .bd.tides .bd-card.two:not(.fork) .go { grid-area: 1 / 2 / span 2; } .bd.tides .bd-card.two:not(.fork) h2 { grid-column: 1; } .bd.tides .bd-card.two:not(.fork) .ways { grid-area: 3 / 2; margin: 3px 0 0; } .lp .bd.tides .bd-card.two .ways button { min-height: 34px; padding: 3px 10px 5px; font-size: 15px; } }
+/* On a big screen the words grow with the board. */
+@media (min-height: 860px) and (min-width: 1400px) { .bd header, .bd-card, .lp[data-board] .bd .whole { zoom: 1.2; } }
+@media (min-height: 1000px) and (min-width: 1700px) { .bd header, .bd-card, .lp[data-board] .bd .whole { zoom: 1.4; } }
+@media (min-height: 1300px) and (min-width: 2300px) { .bd header, .bd-card, .lp[data-board] .bd .whole { zoom: 1.85; } }
+@media (min-height: 461px) and (max-height: 660px) and (min-aspect-ratio: 62/100) { .bd-card { zoom: 0.78; } }
+/* A phone on its side: the board stands to the left and the words get the strip beside it. */
+@media (max-height: 460px) {
+  .bd header .world { font-size: 20px; } .bd header .ropes { font-size: 13px; } .bd header .keep { left: auto; right: calc(var(--edge-r) + 2px); top: calc(var(--top) + 94px); bottom: auto; width: 176px; white-space: normal; text-align: right; font-size: 12px; } .lp .bd .beyond { font-size: 14px; min-height: 34px; padding: 3px 24px 5px 11px; margin: 0; position: fixed; right: calc(var(--edge-r) + 2px); top: calc(var(--top) + 54px); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%); }
+  .lp[data-mode=map][data-board] .lp-tools { top: var(--top); bottom: auto; }
+  .lp .bd .back { position: fixed; left: auto; right: calc(var(--edge-r) + 112px); top: calc(var(--top) + 54px); margin: 0; font-size: 14px; } .lp .bd .beyond:not([hidden])[aria-disabled=false] ~ .back { right: calc(var(--edge-r) + 142px); }
+  .bd-card { top: auto; bottom: calc(var(--foot) + 2px); } .bd-card:not(.fork) :is(.go, .ways) { grid-area: 4 / 1; } .bd-card.two:not(.fork) .ways { grid-area: 5 / 1; margin-top: 0; }
+  .bd-card, .bd-card.shut { width: 188px; min-height: 0; padding: 8px 12px 10px; border-radius: 22px; grid-template-columns: 1fr; row-gap: 6px; text-align: center; } .bd-card .rod { height: 7px; left: 16px; right: 16px; }
+  .lp .bd-card h2, .lp .bd-card.shut h2 { font-size: 19px; text-align: center; } .lp-map .bd-card .about { text-align: center; } .bd-card .line, .bd-card .note { font-size: 13.5px; } .bd-card .note { justify-content: center; gap: 0 7px; } .bd-card .note svg { width: 16px; height: 16px; } .bd-card .note .relic { width: 11px; height: 15px; } .bd-card:not(.shut, .said, .fork) .line { display: none; } .lp .bd-card .go { font-size: 18px; padding: 6px 13px 9px; border-width: 3px; justify-self: center; }
+  .lp .bd-card.pair:not(.fork, .shut) .ways { grid-template-columns: 1fr; gap: 5px; margin: 0; } .bd-card.trio:not(.fork) .ways { grid-template-columns: 1fr; gap: 4px; margin: 0; } .lp .bd-card.trio .ways button { font-size: 13px; min-height: 34px; } .bd-card.trio .note { display: none; } .lp .bd-card.pair:not(.fork, .shut) .ways button { font-size: 13px; min-height: 40px; } .lp .bd-card.long .ways button { font-size: 12px; white-space: normal; }
+  .bd-card.fork .ways { grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0 -5px; } .lp .bd-card .ways button { font-size: 12.5px; min-height: 28px; padding: 2px 4px 4px; min-width: 0; white-space: normal; }
+}
+@media (max-aspect-ratio: 62/100) {
+  .bd header .keep { position: static; white-space: normal; }
+  .bd-card { left: var(--edge); top: auto; bottom: calc(var(--foot) + 2px); width: auto; min-height: 98px; padding: 8px 16px 9px 22px; column-gap: 8px; } .lp .bd-card h2 { font-size: 22px; } .bd-card .line, .bd-card .note { font-size: 15px; } .lp .bd-card .go { font-size: 19px; padding: 9px 13px 12px; }
+  .bd-card.fork .ways { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-inline: -8px -4px; } .bd-card.trio:not(.fork) .ways { margin-inline: -8px -2px; } .lp .bd-card.trio .ways button { font-size: 14px; } .lp .bd-card .ways button { min-height: 42px; font-size: 14px; white-space: normal; } .lp .bd-card.pair:not(.fork, .shut) .ways { grid-template-columns: 5fr 6fr; margin-inline: -8px -4px; } .lp .bd-card.pair:not(.fork, .shut) .ways button { min-height: 42px; font-size: 14px; }
+  .lp[data-mode=map][data-board] .lp-tools { top: var(--top); bottom: auto; }
+}
+/* Where the card is as wide as its corner, the bell lies on top of it, in one line. */
+@media (max-height: 460px), (max-aspect-ratio: 62/100) {
+  .lp .bd-card .bell { right: 6px; top: auto; bottom: calc(100% + 13px); width: auto; grid-template-columns: auto auto; align-items: center; gap: 6px; min-height: 42px; padding: 2px 14px 4px 10px; border-radius: 16px; font-size: 17px; } .bd-card .bell svg { width: 27px; height: 27px; } .lp .bd-card .bell::before { top: auto; bottom: -13px; height: 11px; }
+  .lp .bd-card.wordy h2, .lp .bd-card.shut.wordy h2 { font-size: 17px; }
+}
+/* On an upright phone a crossing says its line too: at this board it is what tells him how the sea decides. */
+@media (max-aspect-ratio: 62/100) { .lp .bd.tides .bd-card.fork:not(.shut) .about { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .lp .bd.tides .bd-card.fork:not(.shut) h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } .bd.tides .bd-card.fork .ways { margin-top: 5px; } }
+@media (max-height: 460px) { .lp .bd-card .bell { left: 0; right: 0; min-height: 40px; justify-content: center; padding: 1px 6px 3px; font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .bd-card:is(.no, .come), .lp .bd .beyond.fresh span, .bd-card .bell.call, .bd-card .bell.call .cup { animation: none; } }
+/* Only on the preview page: buttons that set the board to a chosen state. */
+.bd-states { position: absolute; right: var(--edge-r); bottom: var(--foot); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 70%; pointer-events: auto; } .lp[data-clean] .bd-states { display: none; }
+.lp .bd-states button { padding: 4px 9px 5px; border-radius: 9px; background: #17203fb0; font-size: 14px; }
+@media (max-aspect-ratio: 62/100) { .bd-states { bottom: 128px; } } @media (max-height: 460px) { .bd-states { left: var(--edge); right: auto; } }
+/* World 3 on a phone held sideways: the card has a column of its own there, so it always says its line, and how many still sleep stands beside the name, clear of the market's awning. */
+@media (max-height: 460px) { .bd.tides .bd-card:not(.trio, .shut):is(:not(.two), .fork, .said) .line { display: block; } .bd.tides header { display: flex; align-items: baseline; gap: 10px; max-width: none; white-space: nowrap; } }
+/* The lowest windows: the signpost moves up beside the two buttons, clear of the bell. */ @media (max-height: 380px) { .lp .bd.tides .back { top: calc(var(--top) + 43px); } }

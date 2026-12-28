@@ -1,0 +1,67 @@
+/** Small life of The Staring Field: finches that sit on the faces and leave in a hurry when one turns, fat bees, falling petals, and pollen that hangs in the sun and glows round his lantern. */
+import * as THREE from 'three';
+import type { Frame } from '../contracts';
+import { NIGHT_GLSL, U, rng } from '../art';
+import { level } from '../level';
+import type { GameEvent, State } from '../sim';
+import { TAIL, base } from './noon-kit';
+import { C, PAPER, TAU, fieldAt, pathAt } from './stare-kit';
+
+/** Little solids in plain colours, with one number that says how far out on a wing a corner is. */
+class Clay {
+  p: number[] = []; n: number[] = []; c: number[] = []; w: number[] = [];
+  ball(x: number, y: number, z: number, rx: number, ry: number, rz: number, col: (v: THREE.Vector3) => THREE.Color, u = 8, v = 6) { const g = new THREE.SphereGeometry(1, u, v).toNonIndexed(), a = g.attributes.position, q = new THREE.Vector3(); for (let i = 0; i < a.count; i++) { q.fromBufferAttribute(a, i); const k = col(q); this.p.push(x + q.x * rx, y + q.y * ry, z + q.z * rz); q.set(q.x / rx, q.y / ry, q.z / rz).normalize(); this.n.push(q.x, q.y, q.z); this.c.push(k.r, k.g, k.b); this.w.push(0); } return this; }
+  leaf(pts: [number, number, number][], n: [number, number, number], col: THREE.Color, wing: (p: [number, number, number]) => number) { for (let i = 1; i < pts.length - 1; i++) for (const q of [pts[0], pts[i], pts[i + 1]]) { this.p.push(...q); this.n.push(...n); this.c.push(col.r, col.g, col.b); this.w.push(wing(q)); } return this; }
+  geometry(n: number) { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('aWing', new THREE.Float32BufferAttribute(this.w, 1)); g.instanceCount = n; return g; }
+}
+const INK = C(0x2f3aa0), CREAM = C(0xfff4da), GOLD = C(0xffc45e), BLUE = C(0x7d8fe0);
+const finch = () => { const b = new Clay(), wing = (p: number[]) => p[2]; b.ball(0, 0, 0, 0.17, 0.115, 0.105, v => (v.y < -0.1 ? CREAM : v.x < -0.4 ? INK : BLUE)).ball(0.15, 0.10, 0, 0.085, 0.08, 0.078, v => (v.x > 0.72 && Math.abs(v.z) < 0.5 ? GOLD : v.y < -0.25 ? CREAM : INK), 7, 5); b.leaf([[0.225, 0.115, 0.03], [0.225, 0.115, -0.03], [0.30, 0.095, 0]], [0.3, 1, 0], GOLD, () => 0).leaf([[-0.12, 0.03, 0.035], [-0.12, 0.03, -0.035], [-0.34, 0.02, -0.07], [-0.30, 0.02, 0], [-0.34, 0.02, 0.07]], [0, 1, 0], INK, () => 0); for (const s of [1, -1]) b.leaf([[0.09, 0.05, 0.07 * s], [-0.10, 0.05, 0.07 * s], [-0.15, 0.05, 0.30 * s], [-0.02, 0.05, 0.36 * s], [0.07, 0.05, 0.22 * s]], [0, 1, 0], s > 0 ? BLUE : INK, wing); return b; };
+const bee = () => { const b = new Clay(); b.ball(0, 0, 0, 0.13, 0.105, 0.10, v => (v.x > 0.55 ? INK : Math.sin(v.x * 7 + 0.6) > 0 ? GOLD : INK)); for (const s of [1, -1]) b.leaf([[0.03, 0.08, 0.03 * s], [-0.08, 0.13, 0.17 * s], [0.02, 0.15, 0.22 * s], [0.08, 0.12, 0.13 * s]], [0, 1, 0], CREAM, p => p[2] * 0.7); return b; };
+const FRAG = /* glsl */ `varying vec3 vC, vN, vW; uniform float uTime; uniform vec3 uHero; ${NIGHT_GLSL} void main(){ vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; float d = nightField(vW), n = night01(d), sun = 0.5 + 0.5 * dot(N, normalize(vec3(-0.40, 0.88, 0.46))); vec3 to = uHero + vec3(0.0, 0.5, 0.6) - vW; float lamp = (0.35 + 0.65 * max(0.0, dot(N, normalize(to)))) / (1.0 + dot(to, to) * 0.05);
+  vec3 day = vC * mix(vec3(0.34, 0.40, 0.86), vec3(1.25, 1.18, 1.0), smoothstep(0.25, 0.75, sun)), dark = vC * vec3(0.16, 0.10, 0.34) + vC * vec3(1.5, 0.72, 0.28) * lamp; gl_FragColor = vec4(mix(day, dark, n) + rimGlow(d) * 0.3, 1.0); ${TAIL} }`;
+
+interface Bird { seat: THREE.Vector3; face: number; away: number; dx: number; dz: number; seed: number; yaw: number }
+const BIRDS = 26, PETALS = 60;
+export class Life {
+  group = new THREE.Group(); private birds: Bird[] = []; private at: THREE.InstancedBufferAttribute; private how: THREE.InstancedBufferAttribute;
+  private petals: THREE.InstancedMesh; private px = new Float32Array(PETALS * 3); private pv = new Float32Array(PETALS * 3); private left = new Float32Array(PETALS); private next = 0; private live = 0; private pollen: THREE.Mesh;
+  constructor() {
+    const r = rng(41), add = (x: number, y: number, z: number, face = -1) => { if (this.birds.length < BIRDS) this.birds.push({ seat: new THREE.Vector3(x, y, z), face, away: -1, dx: 1, dz: 0, seed: r(), yaw: r() < 0.5 ? 0.4 : Math.PI - 0.4 }); };
+    level.solids.forEach((o, i) => { if (o.kind === 'gazer') for (let k = 0; k < 2; k++) add(o.x + o.w * (0.24 + 0.5 * k) + 0.3 * r(), o.y + o.h + 0.13, 0.1 + 0.5 * r(), i); });
+    for (const x of [5.6, 24.2, 79, 95.6, 161.8, 187, 193]) { const n = 1 + Math.round(r()); for (let k = 0; k < n; k++) add(x + k * 0.55 + 0.2 * r(), pathAt(x) + 0.12, -1.3 - 0.35 * r()); }
+    const u = { ...base(), uHero: U.uHero }, shader = (vert: string) => new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, fragmentShader: FRAG, vertexShader: /* glsl */ `attribute vec3 aCol; attribute float aWing; attribute vec4 aAt, aHow; uniform float uTime; varying vec3 vC, vN, vW; void main(){ vC = aCol; vec3 p = position, n = normal; vec3 w; ${vert} vW = w; vN = n; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }` });
+    // Birds. aAt: place and heading; aHow: beat of the wings, how far spread, size, tilt.
+    const g = finch().geometry(this.birds.length); this.at = new THREE.InstancedBufferAttribute(new Float32Array(BIRDS * 4), 4); this.how = new THREE.InstancedBufferAttribute(new Float32Array(BIRDS * 4), 4); this.at.setUsage(THREE.DynamicDrawUsage); this.how.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aAt', this.at); g.setAttribute('aHow', this.how);
+    const birds = new THREE.Mesh(g, shader(/* glsl */ `float s = sign(aWing), o = abs(aWing), a = aHow.x * aHow.y; if (o > 0.0) { float l = (o - 0.07) * mix(0.35, 1.0, aHow.y); p.z = s * (0.07 + l * cos(a)); p.y += l * sin(a) - 0.05 * (1.0 - aHow.y); n = vec3(0.0, cos(a), -s * sin(a)); }
+      float ct = cos(aHow.w), st = sin(aHow.w); p.xy = mat2(ct, st, -st, ct) * p.xy; n.xy = mat2(ct, st, -st, ct) * n.xy; float c = cos(aAt.w), k = sin(aAt.w); p.xz = vec2(c * p.x + k * p.z, -k * p.x + c * p.z); n.xz = vec2(c * n.x + k * n.z, -k * n.x + c * n.z); w = aAt.xyz + p * aHow.z;`)); birds.frustumCulled = false; this.group.add(birds);
+    // Bees go round the seeds by themselves.
+    const end = level.solids.reduce((m, o) => Math.max(m, o.x + o.w), 0), n = 30, a = new Float32Array(n * 4), b = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const x = -4 + (end - 4) * ((i + r()) / n), z = -3.2 - 3 * r(), low = pathAt(x); a.set([x, (low > -10 ? low : fieldAt(x, z) + 3) + 1.4 + 1.6 * r(), z, r() * TAU], i * 4); b.set([0.5 + 0.8 * r(), 0.15 + 0.35 * r(), 0.8 + 0.4 * r(), 0.7 + 0.6 * r()], i * 4); }
+    const q = bee().geometry(n); q.setAttribute('aAt', new THREE.InstancedBufferAttribute(a, 4)); q.setAttribute('aHow', new THREE.InstancedBufferAttribute(b, 4)); const bees = new THREE.Mesh(q, shader(/* glsl */ `float t = uTime * aHow.w + aAt.w, f = abs(aWing) > 0.0 ? 0.12 * sin(uTime * 70.0 + aAt.w * 9.0) : 0.0; p.y += f; vec3 c = aAt.xyz + vec3(sin(t) * aHow.x + 0.3 * sin(t * 2.7), aHow.y * sin(t * 1.9) + 0.05 * sin(t * 9.0), 0.5 * cos(t)); float s = cos(t) >= 0.0 ? 1.0 : -1.0; p.x *= s; n.x *= s; w = c + p * aHow.z;`)); bees.frustumCulled = false; this.group.add(bees);
+    // Pollen: a box of motes that goes along with the picture.
+    const N = 220, m = new THREE.InstancedBufferGeometry(), lot = new Float32Array(N * 4); m.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); m.setIndex([0, 1, 2, 0, 2, 3]); for (let i = 0; i < N; i++) lot.set([r(), r(), r(), r()], i * 4); m.setAttribute('aLot', new THREE.InstancedBufferAttribute(lot, 4)); m.instanceCount = N;
+    this.pollen = new THREE.Mesh(m, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, vertexShader: /* glsl */ `attribute vec4 aLot; uniform float uTime; uniform vec3 uHero; varying vec2 vQ; varying vec3 vW; varying float vA; void main(){ vQ = position.xy; vec3 box = vec3(30.0, 17.0, 10.0), v = vec3(aLot.x * 30.0 + uTime * (0.12 + 0.2 * aLot.w), aLot.y * 17.0 + uTime * (0.05 + 0.10 * aLot.z) + 0.3 * sin(uTime * 0.6 + aLot.w * 40.0), aLot.z * 10.0), o = vec3(cameraPosition.x - 15.0, cameraPosition.y - 9.0, -7.0); vec3 w = o + mod(v - o, box); w.z = -7.0 + aLot.z * 10.0;
+      vec3 e = (w - o) / box; vA = smoothstep(0.0, 0.1, e.x) * smoothstep(1.0, 0.9, e.x) * smoothstep(0.0, 0.1, e.y) * smoothstep(1.0, 0.9, e.y) * (0.55 + 0.45 * sin(uTime * (0.8 + aLot.x) + aLot.y * 30.0)); vW = w; vec4 m = viewMatrix * vec4(w, 1.0); m.xy += position.xy * (0.022 + 0.030 * aLot.w * aLot.w); gl_Position = projectionMatrix * m; }`,
+      fragmentShader: /* glsl */ `varying vec2 vQ; varying vec3 vW; varying float vA; uniform vec3 uHero; uniform float uTime; ${NIGHT_GLSL} void main(){ float r = length(vQ), n = night01(nightField(vW)); vec3 to = uHero + vec3(0.0, 0.5, 0.0) - vW; float near = 1.0 / (1.0 + dot(to, to) * 0.035), a = vA * mix(smoothstep(1.0, 0.7, r) * 0.55, exp(-r * r * 4.0) * (0.10 + 1.1 * near), n); if (a < 0.01) discard; gl_FragColor = vec4(mix(vec3(0.95, 0.74, 0.36), vec3(1.6, 0.92, 0.42), n), a); ${TAIL} }` })); this.pollen.frustumCulled = false; this.pollen.renderOrder = 4; this.group.add(this.pollen);
+    // Petals that come off.
+    const leaf = new THREE.PlaneGeometry(0.15, 0.34, 1, 3), lp = leaf.attributes.position; for (let i = 0; i < lp.count; i++) { const v = lp.getY(i) / 0.34 + 0.5; lp.setX(i, lp.getX(i) * (0.25 + Math.sin(Math.PI * Math.min(0.98, 0.2 + 0.78 * v)))); lp.setZ(i, 0.10 * v * v); } leaf.computeVertexNormals();
+    const tint = PAPER.petal; this.petals = new THREE.InstancedMesh(leaf, new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, fragmentShader: FRAG, vertexShader: `varying vec3 vC, vN, vW; void main(){ vC = vec3(${tint.r.toFixed(3)}, ${tint.g.toFixed(3)}, ${tint.b.toFixed(3)}); vec4 w = instanceMatrix * vec4(position, 1.0); vW = w.xyz; vN = mat3(instanceMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * w; }` }), PETALS); this.petals.frustumCulled = false; this.petals.visible = false; this.group.add(this.petals); this.reset();
+  }
+  /** Up and away, to the side he is not on. */
+  private off(b: Bird, hx: number) { if (b.away >= 0) return; b.away = 0; b.dx = (b.seat.x < hx ? -1 : 1) * (2.2 + 2 * b.seed); b.dz = -0.8 - 1.8 * ((b.seed * 7) % 1); }
+  private shed(x: number, y: number, n: number, wide: number) { for (let k = 0; k < n; k++) { const i = this.next, j = i * 3; this.next = (i + 1) % PETALS; this.px[j] = x + (Math.random() - 0.5) * wide; this.px[j + 1] = y + 0.1; this.px[j + 2] = (Math.random() - 0.3) * 1.6; this.pv[j] = (Math.random() - 0.5) * 2.6; this.pv[j + 1] = 1.4 + Math.random() * 2; this.pv[j + 2] = (Math.random() - 0.2) * 1.2; this.left[i] = 3 + Math.random() * 1.6; } this.live = 5; }
+  onEvent(e: GameEvent) {
+    if (e.type === 'gaze') { this.shed(e.x, e.y, 7, 3.6); for (const b of this.birds) if (b.face === e.i) this.off(b, e.x + (b.seed - 0.5) * 6); }
+    if (e.type === 'tip') this.shed(e.x, e.y, e.n ? 8 : 2, 3.4); if (e.type === 'bloom') for (const b of this.birds) if (Math.abs(b.seat.x - e.x) < 14) this.off(b, e.x);
+  }
+  update(_s: State, f: Frame) {
+    const dt = Math.min(f.dt, 0.05), t = f.time;
+    this.birds.forEach((b, i) => {
+      const near = Math.abs(b.seat.x - f.hx) < 2.6 && Math.abs(b.seat.y - f.hy) < 2.6; if (near) this.off(b, f.hx); if (b.away >= 0) { b.away += dt; if (b.face < 0 && b.away > 14 && Math.abs(b.seat.x - f.hx) > 22) b.away = -1; }
+      if (b.away < 0) { const h = Math.max(0, Math.sin(t * 1.3 + b.seed * 50) - 0.86) * 7, turn = Math.sin(t * 0.37 + b.seed * 30) > 0 ? b.yaw : Math.PI - b.yaw; this.at.setXYZW(i, b.seat.x, b.seat.y + (b.face < 0 ? 0 : 0.05), b.seat.z, turn); this.how.setXYZW(i, 0.1, 0.12, 1.05, b.face < 0 ? -0.55 * h : 0.25 * Math.sin(t * 0.9 + b.seed * 9)); }
+      else { const a = b.away, k = Math.min(1, a * 3), up = 4.4 * a + 1.1 * Math.sin(a * 5 + b.seed * 6) * k * 0.3 - 0.25 * a * a; this.at.setXYZW(i, b.seat.x + b.dx * a * (0.6 + 0.3 * a), b.seat.y + up, b.seat.z + b.dz * a, b.dx > 0 ? 0.3 : Math.PI - 0.3); this.how.setXYZW(i, 1.15 * Math.sin(t * 34 + b.seed * 9), k, a > 5 ? 0 : 1.05, 0.5); }
+    }); this.at.needsUpdate = this.how.needsUpdate = true;
+    if (this.live > 0) { this.live -= dt; this.petals.visible = this.live > 0; for (let i = 0; i < PETALS; i++) { const j = i * 3, l = (this.left[i] = Math.max(0, this.left[i] - dt)); if (l > 0) { this.pv[j + 1] += (-0.95 - this.pv[j + 1]) * 2.4 * dt; this.pv[j] += (0.5 * Math.sin(t * 2.2 + i) - this.pv[j]) * 1.6 * dt; for (let a = 0; a < 3; a++) this.px[j + a] += this.pv[j + a] * dt; } M.compose(V.set(this.px[j], this.px[j + 1], this.px[j + 2]), Q.setFromEuler(E.set(1.2 * Math.sin(t * 2.6 + i), t * 0.9 + i, 1.1 * Math.cos(t * 1.9 + i * 2))), S.setScalar(Math.min(1, l * 1.5))); this.petals.setMatrixAt(i, M); } this.petals.instanceMatrix.needsUpdate = true; }
+  }
+  reset() { for (const b of this.birds) b.away = -1; this.left.fill(0); this.live = 0; this.petals.visible = false; }
+}
+const M = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3();

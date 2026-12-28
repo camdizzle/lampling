@@ -1,0 +1,11 @@
+// Pictures of Nana Fathom: node preview/nana.shoot.cjs <port> <out> <WxH> <shot> ...   A shot is "name|script in the page, may await|camera x,y,z,tx,ty,tz or empty|WxH or empty". The script runs with `game` at hand; the picture is taken right after. QUERY: what to put behind the question mark (?boxes, ?low).
+const { chromium } = require('playwright');
+(async () => { const [port, out, size, ...shots] = process.argv.slice(2), [W, H] = size.split('x').map(Number), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: W, height: H }, hasTouch: W < 1000 });
+  p.on('console', m => ['error', 'warning'].includes(m.type()) && !/ReadPix|parallel|GPU stall|ERR_|fonts/.test(m.text()) && console.log(m.type(), m.text().slice(0, 2500))); p.on('pageerror', e => console.log('PAGEERROR', e.stack));
+  await p.goto(`http://localhost:${port}/preview/nana.html?drafts${process.env.QUERY ? '&' + process.env.QUERY : ''}#manual-fathom`); await p.waitForFunction(() => window.game, null, { timeout: 180000 }); if (!process.env.HUD) await p.addStyleTag({ content: 'body > *:not(#view){display:none!important}' }); await p.evaluate(() => game.start());
+  for (const shot of shots) { const [name, run, cam, wh] = shot.split('|'); if (wh) { const [a, c] = wh.split('x').map(Number); await p.setViewportSize({ width: a, height: c }); await p.waitForTimeout(300); }
+    const r = await p.evaluate(async ({ run, cam }) => { const R = game.stage; R.renderer.info.autoReset = false; const said = await (new Function('return (async () => {' + run + '})()'))(); R.renderer.info.reset();
+      if (cam) { const c = cam.split(',').map(Number), real = R.composer.render.bind(R.composer); R.composer.render = (...a) => { R.camera.position.set(c[0], c[1], c[2]); R.camera.lookAt(c[3], c[4], c[5]); R.camera.updateMatrixWorld(); real(...a); }; game.draw(1 / 60); delete R.composer.render; } else game.draw(1 / 60);
+      R.renderer.getContext().finish(); return { said, calls: R.renderer.info.render.calls, tri: R.renderer.info.render.triangles, z: +R.camera.position.z.toFixed(1) }; }, { run, cam });
+    if (name !== '-') await p.screenshot({ path: `${out}/${name}.png`, timeout: 90000 }); console.log(name, JSON.stringify(r)); }
+  await b.close(); })();

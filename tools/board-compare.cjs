@@ -1,0 +1,14 @@
+// Plays the same long walk on two dev servers (an older state of the code and this one) and compares everything the board does: every state number, the camera, him, the sounds, the replies and the words.
+// node tools/board-compare.cjs <board> <port of the older one> <port of this one>
+const { chromium } = require('playwright'), crypto = require('crypto');
+(async () => { const [board, ...ports] = process.argv.slice(2), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), out = [];
+  for (const port of ports) { const p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on('pageerror', e => console.log(port, e.message)); const logs = [];
+    for (const [w, h] of [[640, 360], [390, 844]]) for (const state of ['new', board === 'two' ? 'fork' : 'halfway', 'last', 'done']) { await p.setViewportSize({ width: w, height: h }); await p.goto(`http://localhost:${port}/preview/board.html?still&board=${board}&state=${state}`); await p.waitForFunction(() => window.bd, null, { timeout: 90000 });
+      logs.push(...await p.evaluate(() => { const { board, stage, web, ground } = bd, log = [], S = ground.B.uS.value, was = board.onArrive; let seed = 11; const R = n => (seed = (seed * 16807) % 2147483647) % n; board.onSound = (k, n) => log.push(`${k} ${n}`); board.onArrive = id => { log.push('at ' + id); was(id); };
+        const hero = board.group.children.find(o => o.isGroup && !o.name && Math.abs(o.scale.x - 0.9) < 1e-6);
+        for (let i = 0; i < 260; i++) { const a = R(12); let r = ''; if (a < 7) r = JSON.stringify(board.move(['up', 'right', 'down', 'left'][R(4)])); else if (a < 9) r = JSON.stringify(board.walkTo(web.nodes[R(web.nodes.length)].id)); else if (a === 9) { bd.enter(); r = 'enter'; } else if (a === 10) { if (R(3) === 0) board.skip(); r = 'skip'; } else r = JSON.stringify(board.pick(R(200) / 100 - 1, R(200) / 100 - 1, stage.camera, 48));
+          log.push(r, document.querySelector('.bd-card').innerText.replace(/\s+/g, ' '), document.querySelector('.bd header').innerText.replace(/\s+/g, ' ')); for (let k = 0, n = 3 + R(40); k < n; k++) { bd.tick(1 / 30, false); const q = stage.camera.position; log.push([...S].map(v => v.toFixed(4)).join() + '|' + [q.x, q.y, q.z, hero.position.x, hero.position.y, hero.position.z, hero.rotation.y, board.day].map(v => v.toFixed(4)).join()); } }
+        return log; })); }
+    out.push(logs); await p.close(); }
+  const [a, c] = out; let bad = 0; for (let i = 0; i < Math.max(a.length, c.length) && bad < 4; i++) if (a[i] !== c[i]) { bad++; console.log(i, '\n  ', String(a[i]).slice(0, 700), '\n  ', String(c[i]).slice(0, 700)); }
+  console.log(board, 'lines', a.length, c.length, bad ? 'DIFFERENT' : 'the same', 'lamps', a.filter(s => /^flood/.test(s)).length, 'walks', a.filter(s => /^at /.test(s)).length); await b.close(); })();

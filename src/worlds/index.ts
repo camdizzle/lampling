@@ -1,0 +1,78 @@
+/** Which drawing code belongs to which level. */
+import type { World } from '../contracts';
+import { createScenery as orchard } from '../scenery';
+import { createScenery as downs } from './downs';
+import { createExtras as downsX } from './downs-extras';
+import { createScenery as sorting } from './sorting';
+import { createExtras as sortingX } from './sorting-extras';
+import { createScenery as fall } from './fall';
+import { createExtras as fallX } from './fall-extras';
+import { createScenery as glasshouse } from './glasshouse';
+import { createScenery as harbor } from './harbor';
+import { createScenery as nest } from './nest';
+import { createScenery as hauler } from './hauler';
+import { createExtras as haulerX } from './hauler-extras';
+import { createScenery as reef } from './reef';
+import { createScenery as flats } from './flats';
+import { createScenery as hours } from './hours';
+import { createExtras as hoursX } from './hours-extras';
+import { createExtras as flatsX } from './flats-extras';
+import { createExtras as glasshouseX } from './glasshouse-extras';
+import { createExtras as harborX } from './harbor-extras';
+import { createExtras as nestX } from './nest-extras';
+import { createExtras as reefX } from './reef-extras';
+import { createScenery as legs } from './legs';
+import { createExtras as legsX } from './legs-extras';
+import { createScenery as shadow, createExtras as shadowX } from './house-shadow';
+import { createScenery as moths, createExtras as mothsX } from './house-moths';
+import { createScenery as drums, createExtras as drumsX } from './house-drums';
+import { createScenery as stare } from './stare';
+import { createExtras as stareX } from './stare-extras';
+import { createScenery as sheep } from './sheep';
+import { createExtras as sheepX } from './sheep-extras';
+import { createScenery as folds } from './folds';
+import { createExtras as foldsX } from './folds-extras';
+import { createScenery as stones } from './stones';
+import { createExtras as stonesX } from './stones-extras';
+import { createScenery as toes } from './toes';
+import { createExtras as toesX } from './toes-extras';
+import { createScenery as drowsy, createExtras as drowsyX } from './house-drowsy';
+import { createScenery as dreams, createExtras as dreamsX } from './house-dreams';
+import { createScenery as spare, createExtras as spareX } from './house-spare';
+import { createScenery as town } from './town';
+import { createExtras as townX } from './town-extras';
+import { createScenery as beds } from './beds';
+import { createExtras as bedsX } from './beds-extras';
+import { createScenery as ferry } from './ferry';
+import { createExtras as ferryX } from './ferry-extras';
+import { createScenery as doors } from './doors';
+import { createExtras as doorsX } from './doors-extras';
+import { createScenery as upstairs } from './upstairs';
+import { createExtras as upstairsX } from './upstairs-extras';
+import { createScenery as pears } from './pears';
+import { createExtras as pearsX } from './pears-extras';
+import { createScenery as letters } from './letters';
+import { createExtras as lettersX } from './letters-extras';
+import { createScenery as market } from './market';
+import { createExtras as marketX } from './market-extras';
+import { createScenery as gorge } from './gorge';
+import { createExtras as gorgeX } from './gorge-extras';
+import { createScenery as cloaks } from './cloaks';
+import { createExtras as cloaksX } from './cloaks-extras';
+import { createScenery as stairs } from './stairs';
+import { createExtras as stairsX } from './stairs-extras';
+import { createScenery as fathom } from './fathom';
+import { createExtras as fathomX } from './fathom-extras';
+import { createScenery as sail, createExtras as sailX } from './house-sail';
+import { createScenery as cup, createExtras as cupX } from './house-cup';
+export const worlds: Record<string, World> = {
+  orchard: { scenery: orchard }, downs: { scenery: downs, extras: downsX }, sorting: { scenery: sorting, extras: sortingX }, fall: { scenery: fall, extras: fallX }, glasshouse: { scenery: glasshouse, extras: glasshouseX }, harbor: { scenery: harbor, extras: harborX }, nest: { scenery: nest, extras: nestX }, hauler: { scenery: hauler, extras: haulerX },
+  reef: { scenery: reef, extras: reefX }, hours: { scenery: hours, extras: hoursX }, flats: { scenery: flats, extras: flatsX }, legs: { scenery: legs, extras: legsX },
+  stare: { scenery: stare, extras: stareX }, sheep: { scenery: sheep, extras: sheepX }, folds: { scenery: folds, extras: foldsX }, stones: { scenery: stones, extras: stonesX }, toes: { scenery: toes, extras: toesX },
+  // The bonus houses (levels/houses.ts), which are not in the list of levels.
+  shadow: { scenery: shadow, extras: shadowX }, moths: { scenery: moths, extras: mothsX }, drums: { scenery: drums, extras: drumsX },
+  drowsy: { scenery: drowsy, extras: drowsyX }, dreams: { scenery: dreams, extras: dreamsX }, spare: { scenery: spare, extras: spareX },
+  // World 3, and its two houses.
+  town: { scenery: town, extras: townX }, beds: { scenery: beds, extras: bedsX }, ferry: { scenery: ferry, extras: ferryX }, doors: { scenery: doors, extras: doorsX }, upstairs: { scenery: upstairs, extras: upstairsX }, pears: { scenery: pears, extras: pearsX }, letters: { scenery: letters, extras: lettersX }, market: { scenery: market, extras: marketX }, gorge: { scenery: gorge, extras: gorgeX }, cloaks: { scenery: cloaks, extras: cloaksX }, stairs: { scenery: stairs, extras: stairsX }, fathom: { scenery: fathom, extras: fathomX },
+  sail: { scenery: sail, extras: sailX }, cup: { scenery: cup, extras: cupX },
+};

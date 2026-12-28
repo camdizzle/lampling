@@ -1,0 +1,66 @@
+/** The web of World 3's board: docs/world3/plan.md 4.2, where every stop and square is drawn. Pure data. Which roads ask for the sea, high or low, stands in `gates`. */
+import { createWeb } from '../../board/web';
+
+const SHUT = 'The road goes on when somebody is up here.', ASHORE = 'The bed is lying in the grass.';
+
+export const THREE = createWeb({
+  id: 'three', cols: 19, rows: 12,
+  nodes: [
+    { id: 'start', kind: 'start', x: 1, y: 10, name: 'The Way Down', line: 'It is night, and nobody is holding it.' },
+    { id: '1', kind: 'level', x: 4, y: 10, level: 'town', name: 'The Town That Slept Through', line: 'The sea tried the town. Too many corners.' },
+    { id: '2', kind: 'level', x: 7, y: 11, level: 'beds', name: 'The Fleet of Beds', line: 'It tried the beds. Too small. Nobody has woken up yet.' },
+    { id: '3', kind: 'level', x: 13, y: 10, level: 'ferry', name: 'The Late Ferry', line: 'It tried the hills. Too lumpy, and one of them was a ferry.' },
+    { id: 'D', kind: 'fortress', x: 17, y: 6, level: 'doors', name: 'The House with Too Many Front Doors', line: 'It tried every door. Somebody is still going round to check them.' },
+    { id: 'X', kind: 'square', x: 17, y: 4, name: 'Where to?', line: 'At low sea there are stones. At high sea there are beds.' },
+    { id: '4', kind: 'level', x: 14, y: 4, level: 'upstairs', name: 'The Sea Upstairs', line: 'It tried upstairs. Too high. It has not found the way down.' },
+    { id: '5', kind: 'level', x: 15, y: 0, level: 'pears', name: 'The Ringing Orchard', line: 'It tried the orchard. Prickly, but it rings so nicely.' },
+    { id: '6', kind: 'level', x: 11, y: 1, level: 'letters', name: 'Dear Night', line: 'Everybody wrote to the night. Nobody was awake to post it.' },
+    { id: 'Y', kind: 'square', x: 7, y: 1, name: 'Where to?', line: 'One road is full. One road is empty.' },
+    { id: '7', kind: 'level', x: 2, y: 1, level: 'market', name: 'The Rattling Market', line: 'It tried the market. Too noisy, and everything rattles.' },
+    { id: 'W', kind: 'square', x: 2, y: 4, name: 'Where to?', line: 'It smells of soap here, and of wet wool.' },
+    { id: '8', kind: 'level', x: 7, y: 3, level: 'gorge', leaves: 'deep', name: 'The Deep End', line: 'It tried the gorge. Too narrow, and a long way down.' },
+    { id: 'Z', kind: 'square', x: 7, y: 6, name: 'Where to?', line: 'You can hear it on the stairs.' },
+    { id: 'M', kind: 'fortress', x: 0, y: 4, level: 'cloaks', name: 'The Cloakroom at the Bottom', line: 'It tried the very bottom. Too dark.' },
+    { id: '9', kind: 'level', x: 12, y: 6, level: 'stairs', name: 'The Sea on the Stairs', line: 'It tried the stairs. It fell asleep on every step.' },
+    { id: 'K', kind: 'castle', x: 9, y: 4, level: 'fathom', leaves: 'followed', name: 'Nana Fathom', line: 'Somebody very large used to sit here.' },
+    { id: 'T', kind: 'house', x: 7, y: 8, house: 'sail', name: 'The Sail Loft', line: 'Wipe your feet. No, do not.' },
+    { id: 'P', kind: 'house', x: 2, y: 8, house: 'cup', hidden: true, name: 'The Cup', line: 'Somebody will be missing this.' },
+  ],
+  roads: [
+    { a: 'start', b: '1', via: [[2,10],[3,10]] },
+    { a: '1', b: '2', via: [[4,11],[5,11],[6,11]] },
+    { a: '2', b: '3', via: [[8,11],[9,11],[10,11],[11,11],[12,11],[13,11]] },
+    { a: '3', b: 'D', via: [[14,10],[15,10],[16,10],[17,10],[17,9],[17,8],[17,7]] },
+    { a: 'D', b: 'X', via: [[17,5]] },
+    { a: 'X', b: '4', via: [[16,4],[15,4]], gate: 'stones', bare: true },
+    { a: 'X', b: '5', via: [[17,3],[17,2],[17,1],[17,0],[16,0]], gate: 'beds', bare: true },
+    { a: '4', b: '6', via: [[14,3],[14,2],[13,2],[12,2],[11,2]] },
+    { a: '5', b: '6', via: [[14,0],[13,0],[12,0],[11,0]] },
+    { a: '6', b: 'Y', via: [[10,1],[9,1],[8,1]] },
+    { a: 'Y', b: '7', via: [[6,1],[5,1],[4,1],[3,1]] },
+    { a: 'Y', b: '8', via: [[7,2]], bare: true },  // always open: at low sea a path down, at high sea her lifeboats
+    { a: '7', b: 'W', via: [[2,2],[2,3]] },
+    { a: 'W', b: 'M', via: [[1,4]] },
+    { a: 'W', b: 'Z', via: [[2,5],[2,6],[3,6],[4,6],[5,6],[6,6]] },
+    { a: '8', b: 'Z', via: [[7,4],[7,5]] },
+    { a: 'Z', b: '9', via: [[8,6],[9,6],[10,6],[11,6]] },
+    { a: '9', b: 'K', via: [[12,5],[12,4],[11,4],[10,4]], gate: 'trail', bare: true },
+    { a: 'M', b: 'start', via: [[0,5],[0,6],[0,7],[0,8],[0,9],[0,10]], gate: 'coats', bare: true },
+    { a: '2', b: 'T', via: [[7,10],[7,9]], gate: 'sea', bare: true, takes: 1.8 },
+    { a: 'T', b: 'D', via: [[8,8],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[15,8],[15,7],[15,6],[16,6]], gate: 'arm', bare: true, takes: 6 },
+    { a: 'T', b: 'Z', via: [[7,7]], gate: 'home', bare: true, takes: 1.4 },
+    { a: 'T', b: 'P', via: [[6,8],[5,8],[4,8],[3,8]], gate: 'sea', bare: true, quiet: true, takes: 2.8 },
+  ],
+  played: ['1','2','3','D','4','5','6','7','8','M','9','K'],
+  gates: {
+    stones: { needs: [], sea: 0, head: 'Not now', why: () => 'The stones are under the sea.' }, beds: { needs: [], sea: 1, head: 'Not now', why: () => 'The beds are lying in the grass.' },
+    sea: { needs: ['2'], sea: 1, head: 'The empty bed', why: p => (p.done.has('2') ? 'It is waiting for the sea to come up.' : 'It is a bed. It would need a sea.') }, arm: { needs: ['D'], sea: 1, head: 'The empty bed', why: () => ASHORE },
+    home: { needs: ['9'], sea: 1, head: 'The empty bed', why: p => (p.done.has('9') ? ASHORE : 'You can hear water down there. Not yet.') },
+    trail: { needs: ['9'], why: (_, from) => (from === '9' ? SHUT : 'Somebody very large used to sit here.') }, coats: { needs: ['M'], head: 'Not this way yet', why: () => SHUT },
+  },
+  shut: SHUT, marks: ['rung', 'deep', 'followed'],
+  // It has just come (1), it stays so that the bed can float (2), the ferry lies in the grass (3), the bell is his (D); then by turns. For the end it is there: she walks in along the lane.
+  tide: { lit: { '1': 1, '2': 1, '3': 0, D: 1, K: 1 }, bell: 'D', ring: 'Ring for the sea', out: ['T', 'P'], head: 'The bell', why: 'Not while you are out on it.' },
+  passed: { '4': ['5','6'], '5': ['4','6'], '7': ['8','9'], '8': ['7','9'], M: ['9','K'] },
+  back: { stop: 'start', dir: 'up' }, onward: { stop: 'K', dir: 'left' },
+});

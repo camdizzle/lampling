@@ -1,0 +1,18 @@
+/** The board of each world, by its number from 0. This list is the switch: a world whose entry is missing or null is not in the game yet. Pure rules only, for the save asks here; what is drawn is in scenes.ts and what is said in index.ts. */
+import type { Web } from '../board/web';
+import { nightPlaces } from '../level';
+import { ONE } from './one/web';
+import { THREE } from './three/web';
+import { TWO } from './two/web';
+
+export const WEBS: (Web | null)[] = [ONE, TWO, THREE];
+/** World 3, twelve places, is in the list of levels only once its board is in this one. */
+nightPlaces(!!WEBS[2]);
+export const webOf = (w: number): Web | null => WEBS[w] ?? null;
+
+/** Boards that are still being made, by the number of their world. The preview page and the tests see them, the game does not, unless a development build is opened with `?drafts`. */
+export const DRAFTS: Record<number, Web> = {};
+/** Boards that only the preview page may see, because old saves would not come out right on them yet. */
+const SKETCHES: Record<number, Web> = {};
+export function seeDrafts(sketches = false) { for (const [w, web] of Object.entries(sketches ? { ...SKETCHES, ...DRAFTS } : DRAFTS)) WEBS[+w] ??= web; nightPlaces(!!WEBS[2]); }
+if (import.meta.env?.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('drafts')) seeDrafts();

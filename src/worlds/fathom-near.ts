@@ -1,0 +1,79 @@
+/** Nana Fathom: what stands still while the harbour goes by. Her silver road, the old piers with the posts and the flowers, the crane, the harbour wall, and what lies on the bed of the sea. What moves is in fathom-extras.ts and fathom-quays.ts. */
+import * as THREE from 'three';
+import { U, noise, rng } from '../art';
+import { F } from '../levels/fathom';
+import { SEA } from '../sea';
+import { BRICK, COBBLE, EARTH, FLAME, GRASS, METAL, PLANK, PLASTER, ROCK, SWAY, TILES, Kit, Stretches } from './town-kit';
+import { CREAM, DARK, PEARL, lantern, roof } from './town-kit-houses';
+import { GLASS, barrel, cat, crate, lampPost, type Glow } from './town-kit-things';
+import { BAND, TIMBER, bollard, boards, coil, gallows, net, rungs } from './fathom-quays';
+import { C } from './fathom-look';
+
+const [P0, P1, P2] = F.piers, W = F.wall, CAB = F.cabin, STONE = 0x9a80a8, MOSS = 0x5a9a78;
+const shade = (h: number, k: number) => new THREE.Color(h).multiplyScalar(k).getHex();
+/** Light round lamps, for `glows`. */
+export const GLOWS: Glow[] = [];
+
+/** Who sleeps on the piers, each in his own bed: it was easier to carry them out with it than to wake them. */
+export const PEOPLE = [{ who: 31, x: 19.8, y: 0, z: -3.3, face: -1 as const }, { who: 12, x: P1[0] + 4.6, y: 0, z: -2.5, face: 1 as const }, { who: 44, x: P2[0] + 10.6, y: 0, z: -3.4, face: 1 as const }];
+
+/** A pier: rough stone from the bed of the sea up, wider below, with a pale edge and cobbles. It stays where it is. */
+function pier(k: Kit, x0: number, x1: number, r: () => number, front = 1.15) {
+  const w = x1 - x0, m = (x0 + x1) / 2, back = -5.4; k.quad([[x0, 0, front - 0.25], [x1, 0, front - 0.25], [x1, 0, back], [x0, 0, back]], 0xe8b8a8, COBBLE, 0, 1, [x0, 0]);
+  for (let x = x0; x < x1 - 0.1;) { const q = Math.min(x1 - x, 0.9 + r() * 0.8); k.box(shade(0xffe6c4, 0.92 + r() * 0.12), q - 0.05, 0.34, 0.62, x + q / 2, -0.33, front - 0.12 + r() * 0.05, PLASTER, 0, 0.97); x += q; }
+  // Courses of stone: small ones above, boulders below, a green line where the sea has stood for so long.
+  let y = -0.34; for (let j = 0; y > F.bed; j++) { const h = 0.52 + j * 0.13 + r() * 0.1, out = 0.03 * j; for (let x = x0 - out; x < x1 + out - 0.05;) { const q = Math.min(x1 + out - x, (0.7 + r() * 0.9) * (1 + j * 0.12)); k.box(shade(j === 1 || j === 2 ? new THREE.Color(STONE).lerp(new THREE.Color(MOSS), 0.35 + r() * 0.3).getHex() : STONE, 0.78 + r() * 0.36), q - 0.05, h - 0.05, 0.5, x + q / 2, y - h, front - 0.3 + r() * 0.1 + out, ROCK, 0, 0.94, 'frblt'); x += q; } y -= h; }
+  k.box(shade(STONE, 0.62), w, -F.bed - 0.3, front - 0.4 - back, m, F.bed, (front - 0.4 + back) / 2, ROCK, 0, 1, 'frbl');
+}
+/** Iron rails, so that one sees where the land would go on: at the back only. */
+const chain = (k: Kit, x0: number, x1: number, z: number) => { const n = Math.max(1, Math.round((x1 - x0) / 2.2)); for (let i = 0; i <= n; i++) { const x = x0 + (i / n) * (x1 - x0); k.turn(0x3a5a78, [[0.14, 0], [0.09, 0.1], [0.08, 0.7], [0.13, 0.76], [0.001, 0.9]], x, 0, z, 8, METAL); if (i < n) k.rope(DARK, [[x, 0.68, z], [x + (x1 - x0) / n / 2, 0.42, z], [x + (x1 - x0) / n, 0.68, z]], 0.03, 8, 4); } };
+/** The crane: a gate of timber over the pier, the cabin with its big windows, and high above it the arm the hook runs on. */
+export const ARM = 20.4;
+function crane(k: Kit, r: () => number) {
+  const a = CAB[0] + 0.3, b = CAB[1] - 0.3, M = C.roofs[1], R = C.roofs[0], zf = -1.35, zb = -4.1, stripes = (x: number, y0: number, y1: number, z: number, lean = 0) => { const n = Math.round((y1 - y0) / 0.9); for (let i = 0; i < n; i++) { const p = (q: number) => [x + lean * (q / n), y0 + ((y1 - y0) * q) / n, z]; k.beam(i % 2 ? CREAM : M, p(i), p(i + 1), 0.17, 0.17, 8, 0, 0.05); } };
+  for (const z of [zf, zb]) { stripes(a - 0.5, 0, 7.7, z, 0.5); stripes(b + 0.5, 0, 7.7, z, -0.5); k.timber(R, [a - 0.3, 3.4, z], [b + 0.3, 3.4, z], 0.22, 0.2); k.timber(TIMBER, [a - 0.4, 0.3, z], [b + 0.2, 3.4, z], 0.12, 0.1); k.timber(TIMBER, [b + 0.4, 0.3, z], [a - 0.2, 3.4, z], 0.12, 0.1); k.timber(TIMBER, [a, 3.5, z], [b, 7.6, z], 0.12, 0.1); k.timber(TIMBER, [b, 3.5, z], [a, 7.6, z], 0.12, 0.1); } for (const x of [a - 0.5, b + 0.5]) k.box(STONE, 0.8, 0.4, 3.6, x, 0, (zf + zb) / 2, ROCK, 0, 0.9);
+  // The cabin. Its lamp is on: she took him along so quickly that nobody turned it off.
+  boards(k, CAB[0], CAB[1], 8, zf + 0.1, 0.75, r, 0xffdcae); k.box(TIMBER, CAB[1] - CAB[0], 0.26, 3.4, (CAB[0] + CAB[1]) / 2, 7.66, -2.6, PLANK); k.box(R, b - a, 2.5, 2.7, (a + b) / 2, 7.95, -2.75, PLANK, 0, 1, 'frl'); k.box(CREAM, b - a + 0.1, 0.14, 0.1, (a + b) / 2, 8.75, zf - 0.02); for (const x of [a + 0.95, a + 2.15, a + 3.35]) k.win(x, 8.95, zf - 0.05, 0.92, 1.1, C.lamp, 1.55, 30 + Math.round(x)); roof(k, (a + b) / 2, 10.45, zf, b - a, 2.7, 1.1, C.roofs[2], R, { up: 0.18, over: 0.5 });
+  for (const x of [CAB[0] + 0.12, CAB[1] - 0.12]) { k.beam(CREAM, [x, 8, 0.5], [x, 8.7, 0.5], 0.04); k.beam(CREAM, [x, 8.7, 0.55], [x, 8.7, zf], 0.04); } k.moving(SWAY, a - 0.05, 10, zf + 0.4, 0.4); lantern(k, a - 0.05, 9.2, zf + 0.4, 0.9, FLAME, 1.9); k.still();
+  // The mast over it, the arm, its stays, and the stone that holds the balance.
+  const m = (a + b) / 2, z = -2.7, top = ARM + 3.4; for (const s of [-0.55, 0.55]) k.beam(M, [m + s, 11, z], [m + s * 0.8, top, z], 0.13, 0.1, 7); for (let y = 11.6; y < top - 1.2; y += 1.5) { k.timber(CREAM, [m - 0.5, y, z], [m + 0.5, y + 1.5, z], 0.09, 0.08); k.timber(R, [m - 0.55, y, z], [m + 0.55, y, z], 0.1, 0.1); }
+  const x0 = m - 6, x1 = W + 9.4; for (const [dy, col] of [[0, M], [0.9, M]] as const) k.beam(col, [x0, ARM + dy, z + 1.3], [x1, ARM + dy, z + 1.3 - 0.01], 0.13, 0.1, 6); const n = 16; for (let i = 0; i < n; i++) { const p = x0 + (i / n) * (x1 - x0), q = x0 + ((i + 1) / n) * (x1 - x0); k.timber(i % 2 ? CREAM : R, [p, ARM + (i % 2 ? 0.9 : 0), z + 1.3], [q, ARM + (i % 2 ? 0 : 0.9), z + 1.3], 0.09, 0.08); }
+  for (const x of [x0 + 0.4, m + 6, x1 - 1.6]) k.beam(DARK, [m, top - 0.1, z], [x, ARM + 0.9, z + 1.3], 0.035, 0.035, 4); k.box(STONE, 2.1, 1.7, 1.4, x0 + 1, ARM - 1.9, z + 1.3, BRICK); k.ball(C.lamp, 0.26, m, top + 0.25, z, FLAME, 2.2, 1, 9); k.ball(0xff6a3a, 0.2, x1, ARM + 1.15, z + 1.3, FLAME, 2.2, 1, 8); GLOWS.push({ x: m, y: top + 0.25, z, s: 2.2, c: 0xffa040, a: 0.45 }, { x: x1, y: ARM + 1.15, z: z + 1.3, s: 1.8, c: 0xff6a30, a: 0.4 }, { x: a - 0.05, y: 9.4, z: zf + 0.6, s: 1.8, c: 0xff9a3a, a: 0.4 });
+}
+export function buildNear(st: Stretches, under: Stretches) {
+  const r = rng(977); GLOWS.length = 0; const lamp = (x: number, z: number, h = 2.9, to = 1) => { lampPost(st.at(x), x, 0, z, h, to); GLOWS.push({ x: x + to * 0.55, y: h - 0.25, z: z + 0.2, s: 1.9, c: 0xff9a3a, a: 0.42 }); };
+  // The first pier: a bench, a cat, the last lamp of the old harbour, and a mooring ring whose rope has been torn.
+  { const k = st.at(P0[0]); pier(k, P0[0], P0[1], r); chain(k, P0[0] + 0.6, P0[1] - 0.4, -4.6); lamp(15.4, -2.6, 3.1); barrel(k, 16.1, 0, -3.2, 1.1, 0x2a9a90); barrel(k, 17.1, 0, -3.6, 0.95, 0xe07a3c); crate(k, 14, 0, -3.6, 1, 0.2); for (const s of [-0.7, 0.7]) k.box(0x3a5a78, 0.12, 0.5, 0.5, 21.9 + s * 0, 0, -2.6 + s * 0.4, METAL); bollard(k, 22.4, 0, 0.55, 1.05); bollard(k, 22.4, 0, -2.2, 1.05); coil(k, 21.9, 0, -3.5, 1); cat(k, 16.1, 1.02, -3.2, 0x5a3a5a, 0.8); rungs(k, P0[1] - 0.6, F.sea - 0.8, 0, 1.24); }
+  // The second: the fish market's scales, nets, two lamps.
+  { const k = st.at(P1[0]), x = P1[0]; pier(k, x, P1[1], r); chain(k, x + 0.5, P1[1] - 0.5, -4.6); lamp(x + 1.6, -2.8, 3, 1); net(k, x + 4.2, x + 7.4, 0, -3.6, 1.8, 0x2aa8a0); lamp(x + 8.6, -2.8, 3, -1); crate(k, x + 9.6, 0, -3.4, 1, -0.2); crate(k, x + 10.5, 0, -3.6, 0.9, 0.3); crate(k, x + 10, 0.7, -3.5, 0.8, 0.1); bollard(k, P1[1] - 0.45, 0, -2.4, 1.05); rungs(k, x + 0.5, F.sea - 0.8, 0, 1.24); }
+  // The third, with the crane, and the wall.
+  { const k = st.at(P2[0]), x = P2[0]; pier(k, x, P2[1], r); lamp(x + 1.4, -2.8, 3, 1); barrel(k, x + 2.8, 0, -3.4, 1, 0xe07a3c); rungs(k, x + 0.5, F.sea - 0.8, 0, 1.24); crane(st.at(W), r); const kw = st.at(W); for (let y = F.bed, j = 0; y < 4.3; j++) { const h = Math.min(4.4 - y, 0.62); for (let z = 1.1 - (j % 2) * 0.5; z > -9; z -= 1.15) kw.box(shade(STONE, 0.74 + r() * 0.36), 1.2, h - 0.04, 1.1, W + 0.6, y, z - 0.55, ROCK, 0, 0.98, 'frlt'); y += h; } kw.box(0xffe6c4, 1.5, 0.26, 10.6, W + 0.6, 4.2, -3.9, PLASTER); kw.turn(CREAM, [[0.5, 0], [0.42, 0.5], [0.38, 1.6]], W + 0.6, 4.4, -2.4, 12); kw.turn(C.roofs[0], [[0.45, 0.5], [0.42, 0.95]], W + 0.6, 4.42, -2.4, 12); lantern(kw, W + 0.6, 6, -2.4, 1.2, FLAME, 2); GLOWS.push({ x: W + 0.6, y: 6.3, z: -2.2, s: 2.2, c: 0xff9a3a, a: 0.42 });
+    // Paint on the wall, at the height he cannot reach: an arrow of a hook.
+    for (const [y, z] of [[2.6, 1.13]] as const) { kw.rope(C.roofs[1], [[W + 0.6, y + 1.1, z], [W + 0.6, y + 0.2, z], [W + 0.35, y - 0.1, z], [W + 0.2, y + 0.2, z]], 0.07, 12, 6, 0, 0.1); } }
+  // On her tail: what it all hangs on. Somebody tied it well.
+  bollard(st.at(F.foot + 3.7), F.foot + 3.7, 2.05, -8.8, 2.8);
+  // The bed of the sea: sand in waves, grass that leans with the stream, and what fell off when she left.
+  for (let x = -26; x < F.shell + 96; x += 2) { const k = under.at(x), y = (q: number, z: number) => F.bed + (z > 0.6 ? 0 : (noise(q * 0.3 + 5, z * 0.4) - 0.5) * 0.5 - Math.min(1, -z / 9) * 0.2); k.quad([[x, F.bed, 1.4], [x + 2, F.bed, 1.4], [x + 2, y(x + 2, -1.2), -1.2], [x, y(x, -1.2), -1.2]], 0xe0a890, EARTH); for (let z = -1.2; z > -14; z -= 3.2) k.quad([[x, y(x, z), z], [x + 2, y(x + 2, z), z], [x + 2, y(x + 2, z - 3.2), z - 3.2], [x, y(x, z - 3.2), z - 3.2]], 0xd09a90, EARTH); k.quad([[x, F.bed - 15, 1.4], [x + 2, F.bed - 15, 1.4], [x + 2, F.bed, 1.4], [x, F.bed, 1.4]], 0x9a6a90, EARTH); }
+  const free = (x: number) => !F.piers.some(p => x > p[0] - 0.6 && x < p[1] + 0.6) && x < F.foot - 1; for (let i = 0; i < 190; i++) { const x = 0 + r() * F.foot, z = -0.9 - r() * 6; if (!free(x)) continue; const k = under.at(x), h = 0.5 + r() * 1.3; k.moving(SWAY, x, F.bed, z, r() * 0.9); for (const s of [-0.12, 0, 0.13]) k.quad([[x + s - 0.05, F.bed - 0.1, z], [x + s + 0.05, F.bed - 0.1, z], [x + s * 2.4 + 0.02, F.bed + h * (1 - Math.abs(s)), z], [x + s * 2.4 - 0.02, F.bed + h * (1 - Math.abs(s)), z]], [0x2a9a78, 0x3ab088, 0xd0709a][i % 3], GRASS); k.still(); }
+  for (let i = 0; i < 46; i++) { const x = r() * F.foot, z = -0.8 - r() * 4; if (!free(x)) continue; under.at(x).ball(shade(i % 4 ? STONE : 0xf0a080, 0.8 + r() * 0.4), 0.25 + r() * 0.4, x, F.bed + 0.05, z, ROCK, 0, 0.6, 8); }
+  const lost = (x: number, f: (k: Kit) => void) => { const k = under.at(x); k.push(x, F.bed, -1.9); f(k); k.pop(); }, anchor = (k: Kit) => { k.push(0, 0.2, 0).tilt(0, 0.5); k.beam(0x3a5a78, [0, 0, 0], [0, 2.4, 0], 0.13, 0.1, 7, METAL); k.beam(0x3a5a78, [-0.6, 1.95, 0], [0.6, 1.95, 0], 0.08, 0.08, 6, METAL); k.rope(0x3a5a78, [[-0.95, 0.75, 0], [-0.6, 0.12, 0], [0, -0.1, 0], [0.6, 0.12, 0], [0.95, 0.75, 0]], 0.13, 12, 7, METAL); k.rope(0x3a5a78, Array.from({ length: 9 }, (_, i) => [Math.sin(i * 0.785) * 0.24, 2.6 + Math.cos(i * 0.785) * 0.24, 0]), 0.06, 14, 5, METAL); k.pop(); };
+  lost(31, anchor); lost(43, k => { for (let i = 0; i < 4; i++) { k.push(i * 0.7 - 1, 0.1, (i % 2) * 0.5).tilt(0, 0.9 + i * 0.5); k.turn([0xe08050, 0xd86a50, 0xf0a060][i % 3], [[0.001, 0], [0.12, 0.04], [0.32, 0.6], [0.24, 0.95], [0.1, 1.1], [0.15, 1.25]], 0, 0, 0, 10); k.pop(); } }); lost(61, k => { lantern(k, 0, 0.3, 0.2, 1.3, FLAME, 1.6); k.turn(0x3a5a78, [[0.2, 0], [0.08, 0.3]], 0, 0, 0.2, 8, METAL); }); lost(P1[1] + 6, anchor); lost(F.rows[1][1].x + 3, k => { k.box(0x9a5434, 1.4, 0.75, 0.9, 0, 0, 0, PLANK); k.box(0xe0a040, 1.44, 0.1, 0.94, 0, 0.45, 0, METAL); for (let i = 0; i < 5; i++) k.ball(GLASS[i], 0.2, -0.5 + i * 0.26, 0.85, 0.1, 0, 0.8, 1, 8); }); lost(F.rows[1][2].x + 5, k => { k.push(0, 0.5, 0).tilt(0, 0.6); k.turn(0xffb030, [[0.8, -0.6], [0.86, -0.5], [0.6, 0], [0.45, 0.6], [0.001, 0.9]], 0, 0, 0, 16, METAL, 0.12); k.pop(); }); for (const [i, q] of F.rows[2].entries()) lost(q.x + 2, i % 2 ? anchor : k => { lantern(k, 0, 0.3, 0.2, 1.3, FLAME, 1.6); });
+}
+/** Her silver road: light runs along it towards the harbour, and where it ends it has dripped. One mesh of its own. */
+export function silverRoad() {
+  const rows = 60, seg = 14, p: number[] = [], uv: number[] = [], ix: number[] = [], prof = [[1.1, -0.62], [1.32, -0.42], [1.34, -0.2], [1.12, -0.03], [0.7, 0], [-0.4, 0], [-1.6, 0.02], [-2.6, 0.06], [-3.1, 0], [-3.3, -0.25], [-3.1, -0.55], [-1, -0.7], [0.4, -0.7], [0.9, -0.68], [1.1, -0.62]];
+  // From far out on the sea, up to where he stands, to its end.
+  const at = (t: number): [x: number, y: number, z: number, w: number] => { const x = -46 + t * (F.road + 46), k = THREE.MathUtils.smoothstep(x, -40, -12); return [x, -1.1 + 4.1 * k, -34 * (1 - k) * (1 - k), 0.7 + 0.3 * k]; };
+  for (let i = 0; i <= rows; i++) { const t = i / rows, [x, y, z, w] = at(t), drip = Math.max(0, (x - F.road + 1.1) / 1.1); prof.forEach(([a, b], j) => { p.push(x + (b < -0.3 ? 0 : 0), y + b - (j > 9 || j < 2 ? 0.18 * Math.sin(x * 1.9 + j) + drip * 0.5 : 0) - (drip > 0.9 && a > 0.9 ? 0.1 : 0), z + a * w); uv.push(x, j / seg); }); }
+  for (let i = 0; i < rows; i++) for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j, b = a + seg + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
+  // Threads that hang from it, and three that reach down into the sea and hold it.
+  const thread = (x: number, z: number, y0: number, y1: number, r0: number, r1: number) => { const base = p.length / 3, n = 7, m = 6; for (let i = 0; i <= n; i++) { const u = i / n, R = r0 * (1 - u) ** 2 + r1 + (y1 < -1 ? r0 * 0.7 * u ** 6 : i === n ? -r1 * 0.9 : 0.05 * Math.exp(-(((u - 0.88) / 0.08) ** 2))); for (let j = 0; j <= m; j++) { const a = (j / m) * 6.2832; p.push(x + Math.sin(a) * R, y0 + (y1 - y0) * u, z + Math.cos(a) * R); uv.push(x + u, 0.5 + 0.5 * Math.cos(a) * 0.4); } } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = base + i * (m + 1) + j, b = a + m + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } };
+  const r = rng(5); for (let i = 0; i < 26; i++) { const x = -13 + r() * (F.road + 12.6); thread(x, 1.1 - r() * 1.4, 2.5, 2.3 - r() * 1.1, 0.12 + r() * 0.1, 0.025); } for (const x of [-9, -1.5, 6.2]) { thread(x, -0.8, 2.6, -4.6, 0.9, 0.2); thread(x + 1.2, -2.2, 2.6, -4.6, 0.6, 0.13); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
+  const m = new THREE.MeshStandardMaterial({ color: 0xdde0f4, roughness: 0.55, metalness: 0.05, envMapIntensity: 0.5 }), mat = m as THREE.MeshStandardMaterial & { defines: Record<string, string> }; mat.defines = { ...(mat.defines ?? {}), USE_UV: '' }; m.customProgramCacheKey = () => 'silver road';
+  m.onBeforeCompile = sh => { sh.uniforms.uTime = U.uTime; sh.uniforms.uGrain = SEA.uGrain; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTime; uniform sampler2D uGrain;').replace('#include <color_fragment>', `#include <color_fragment>
+    float flow = texture2D(uGrain, vec2(vUv.x * 0.055 - uTime * 0.085, vUv.y * 0.5)).r, fine = texture2D(uGrain, vec2(vUv.x * 0.10 - uTime * 0.16, vUv.y * 1.2 + 0.3)).g, vein = pow(0.5 + 0.5 * sin(flow * 34.0 + vUv.y * 5.0), 5.0), run = smoothstep(0.62, 0.78, fine);
+    diffuseColor.rgb = mix(vec3(0.60, 0.62, 0.92), vec3(1.0, 0.90, 0.86), smoothstep(0.35, 0.65, flow));`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(0.55, 0.66, 1.0) * vein * 0.26 + vec3(1.0, 0.86, 0.70) * run * 0.30;'); };
+  const mesh = new THREE.Mesh(g, m); mesh.castShadow = false; mesh.receiveShadow = true; return mesh;
+}
+void [gallows, TILES, PEARL, BAND, CREAM];

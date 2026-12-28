@@ -1,0 +1,51 @@
+/** World 1's board: where every stop and square lies, and what shuts which road. */
+import { createWeb } from '../../board/web';
+
+export const ONE = createWeb({
+  id: 'one', prefix: '', cols: 15, rows: 9,
+  nodes: [
+    { id: 'start', kind: 'start', x: 0, y: 8, name: 'The Old Hook', line: 'Somebody hung a lantern here, long ago. It got down and walked.' },
+    { id: '1', kind: 'level', x: 3, y: 8, level: 'orchard', name: 'The Dusk Orchard', line: 'The orchard went dark. Wake it, one lamp-flower at a time.' },
+    { id: 'X', kind: 'square', x: 5, y: 6, name: 'Two dark roads. Which first?', line: '' },
+    { id: '2', kind: 'level', x: 3, y: 6, level: 'downs', name: 'The Snoring Downs', line: 'Something under the hills is fast asleep. Tread softly, jump loudly.' },
+    { id: 'A', kind: 'house', house: 'shadow', x: 1, y: 4, sign: [0.66, 0.2], name: 'The Shadow House', line: 'You are the lamp. What will your shadow be?' },
+    { id: '3', kind: 'level', x: 4, y: 4, level: 'sorting', name: 'The Old Sorting House', line: 'Everything anyone ever wanted to say is still in here.' },
+    { id: 'Y', kind: 'square', x: 4, y: 2, name: 'Where to?', line: '' },
+    { id: '4', kind: 'level', x: 3, y: 0, level: 'fall', name: 'The Falling Wood', line: 'The tree is letting go. Don\u2019t stand on ceremony. Don\u2019t stand at all.' },
+    { id: 'B', kind: 'house', house: 'moths', x: 1, y: 0, left: true, name: 'The Moth Nursery', line: 'Mother went up to the clockwork to get warm.' },
+    { id: 'N', kind: 'fortress', x: 6, y: 2, level: 'nest', name: 'The Clockwork Nest', line: 'Something up here is keeping time.' },
+    { id: 'Z', kind: 'square', x: 9, y: 6, name: 'Where to?', line: '' },
+    { id: 'C', kind: 'house', house: 'drums', x: 9, y: 8, name: 'The Drum House', line: 'It has been drumming all this time.' },
+    { id: '5', kind: 'level', x: 10, y: 4, level: 'glasshouse', name: 'The Drowned Glasshouse', line: 'Take a breath, then keep walking.' },
+    { id: '6', kind: 'level', x: 12, y: 7, level: 'harbor', name: 'Kite Harbor', line: 'Let the wind do the climbing.' },
+    { id: 'W', kind: 'square', x: 12, y: 3, name: 'Where to?', line: '' },
+    { id: 'K', kind: 'castle', x: 9, y: 1, level: 'hauler', name: 'Tallow Keep', line: 'The eighth Great Lamp got up and walked away.' },
+  ],
+  roads: [
+    { a: 'start', b: '1', via: [[1, 8], [2, 8]] },
+    { a: '1', b: 'X', via: [[4, 8], [5, 8], [5, 7]] },
+    { a: 'X', b: '2', via: [[4, 6]] },
+    { a: '2', b: 'A', via: [[2, 6], [1, 6], [1, 5]] },
+    { a: 'A', b: 'Y', via: [[1, 3], [1, 2], [2, 2], [3, 2]] },
+    { a: 'X', b: '3', via: [[5, 5], [5, 4]] },
+    { a: '3', b: 'Y', via: [[4, 3]] },
+    { a: 'Y', b: '4', via: [[4, 1], [4, 0]] },
+    { a: '4', b: 'B', via: [[2, 0]] },
+    { a: 'Y', b: 'N', via: [[5, 2]] },
+    { a: 'X', b: 'Z', via: [[6, 6], [7, 6], [8, 6]], gate: 'bridge', bare: true },
+    { a: 'Z', b: 'C', via: [[9, 7]] },
+    { a: 'Z', b: '5', via: [[9, 5], [9, 4]] },
+    { a: '5', b: 'W', via: [[11, 4], [12, 4]] },
+    { a: 'Z', b: '6', via: [[10, 6], [11, 6], [11, 7]] },
+    { a: '6', b: 'W', via: [[13, 7], [14, 7], [14, 6], [14, 5], [14, 4], [14, 3], [13, 3]] },
+    { a: 'W', b: 'K', via: [[12, 2], [12, 1], [11, 1], [10, 1]], gate: 'door' },
+  ],
+  played: ['1', '2', '3', '4', 'N', '5', '6', 'K'],
+  gates: {
+    bridge: { needs: ['N'], why: () => 'The bridge is turned away. Something up in the clockwork is holding the wheel.' },
+    door: { needs: ['5', '6', 'N'], why(p) { const five = p.done.has('5'), six = p.done.has('6'); return !five && !six ? 'Two lanterns hang by the door. Light 5 and 6.' : five && six ? 'Somebody is still curled round the great wheel.' : `One lantern still hangs dark. Light ${five ? 6 : 5}.`; } },
+  },
+  shut: 'The road goes on when this lamp is lit.', passed: { '2': ['3', 'N'], '3': ['2', 'N'], '4': ['N'] },
+  onward: { stop: 'K', dir: 'up' },
+});
+export const { cols: COLS, rows: ROWS, nodes: NODES, roads: ROADS, played: PLAYED, indexOf, node, lets, gateOpen, reached, roadOpen, cells, ways, choose, route, passed, stopOf, roadName, roadBy, reason } = ONE;

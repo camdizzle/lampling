@@ -1,0 +1,34 @@
+/** 8. Two walls of jade with nests of houses in them, a slit of night, and a sea like a plate that goes down and down. She is beside him, with all her windows lit, seen from the front. */
+import type { Still } from '../sheet';
+import { rng, noise } from '../../src/art';
+import { GRASS, GLASS, PLANK, ROCK, glows, type Kit } from './kit';
+import { farHouse, stand } from './houses';
+import { C, LIGHT, SEA } from '../../src/worlds/gorge-look';
+
+/** The ferry from the front: a tall narrow face, deck over deck, her bow towards us and one funnel. The waterline is at 0. */
+function herBow(k: Kit) {
+  const H = [[2.9, 3.1, -8], [2.6, 0.2, -8]]; void H; for (const s of [-1, 1]) { const P = (y: number, w: number, f: number) => [[0, y, f], [s * w, y, f - 5], [s * w, y, -26]]; const rows: [number, number, number, number][] = [[-2.6, 0.7, -0.6, 0x8a1a3a], [0, 2.2, 0.4, C.hull], [2.5, 3.6, 1.6, C.hull], [3, 3.75, 1.75, 0xfff4e0], [3.4, 3.8, 1.8, 0xfff4e0]]; for (let i = 0; i + 1 < rows.length; i++) { const A = P(rows[i][0], rows[i][1], rows[i][2]), B = P(rows[i + 1][0], rows[i + 1][1], rows[i + 1][2]); for (let j = 0; j < 2; j++) { const q = [A[j], A[j + 1], B[j + 1], B[j]]; k.quad(s > 0 ? q : q.reverse(), rows[i][3], PLANK, i > 1 ? 0.1 : 0); } } for (let i = 0; i < 2; i++) k.turn(C.window, [[0.24, 0], [0.2, 0.06]], s * (2 + i * 0.7), 1.7, -3 - i * 1.6, 8, 0, 2); }
+  let y = 3.4; for (const [w, h, z, n] of [[6.6, 2.3, -5, 6], [5.6, 2.2, -5.8, 5], [4.4, 2.1, -6.6, 4]] as const) { k.box(0xfff4e0, w, h, 18, 0, y, z - 9, PLANK); k.box(C.funnel, w + 1, 0.22, 19, 0, y + h, z - 8.8); for (let i = 0; i < n; i++) { const x = -w / 2 + (i + 0.5) * (w / n); k.quad([[x - 0.33, y + 0.5, z + 0.03], [x + 0.33, y + 0.5, z + 0.03], [x + 0.33, y + h - 0.45, z + 0.03], [x - 0.33, y + h - 0.45, z + 0.03]], C.window, GLASS, 1.4); } for (let i = 0; i <= n * 2; i++) k.box(0xfff4e0, 0.07, 0.75, 0.07, -w / 2 - 0.4 + (i / (n * 2)) * (w + 0.8), y, z + 0.8); k.box(0xfff4e0, w + 0.8, 0.08, 0.08, 0, y + 0.75, z + 0.8); y += h + 0.2; }
+  k.box(0xfff4e0, 3, 1.5, 2, 0, y, -7.4); k.box(C.window, 2.6, 0.75, 0.1, 0, y + 0.5, -6.38, GLASS, 1.6); k.box(C.funnel, 3.6, 0.2, 2.8, 0, y + 1.5, -7.2); k.turn(j => (j === 2 ? 0xfff4e0 : j > 3 ? 0x141c30 : C.funnel), [[1.3, 0], [1.25, 1.5], [1.2, 2.8], [1.16, 3.8], [1.14, 4.8], [1.28, 5.3], [0.9, 5.3]], 0, y - 0.4, -12, 16); k.beam(0xfff4e0, [0, y + 1.5, -7], [0, y + 5.4, -7], 0.08); k.ball(C.window, 0.3, 0, y + 5.6, -7, 0, 3); k.rope(0xf0e0c0, [[0, 3, 1.7], [-1.6, 1.4, 2.4], [-3.4, 0.4, 3]], 0.06, 8, 4);
+}
+export const still: Still = { sea: SEA, light: LIGHT, level: { start: { x: -4.2, y: 0.55 }, solids: [stand(-6, -2.6, 0.55, 1)], tide: { start: 0 }, frames: [{ x0: -90, x1: 90, y0: -4.6, y1: 9.8 }] },
+  build(k, group) {
+    const r = rng(17), g: Parameters<typeof glows>[0] = [];
+    /** A wall of the gorge: blocks one on the other, coming nearer below. */
+    const wall = (s: number, x0: number, z0: number, z1: number, y1: number, c: readonly number[]) => { for (let z = z0; z > z1; z -= 4) for (let y = -30; y < y1; y += 2.2 + r() * 1.6) { const h = 3.4 + r(), out = 2.6 * noise(y * 0.16, z * 0.12 + s * 4) + (y < 0 ? 0.8 : 0) - (y > 14 ? (y - 14) * 0.12 : 0), w = 26, x = s * (x0 + w / 2 - out) + 1.4; k.box(c[Math.floor(r() * 3)], w, h, 4.6, x, y, z - 2, ROCK, 0, 0.985); if (r() < 0.4) k.box(C.rock[2], w + 0.3, 0.26, 4.9, x, y + h - 0.1, z - 2, GRASS); } };
+    wall(-1, 12.6, 1.9, -24, 34, C.rock); wall(1, 9.6, 1.9, -24, 34, C.rock); const F = [0x048a74, 0x0a9c84, 0x18b098]; wall(-1, 8.4, -26, -60, 44, F); wall(1, 7, -26, -60, 40, F);
+    // nests of houses on ledges, above the sea and under it
+    const nest = (s: number, x: number, y: number, z: number, n: number) => { k.box(0x8a5a4a, n * 1.6 + 0.8, 0.24, 3.2, x, y, z, PLANK); for (let i = 0; i < n * 2; i++) k.beam(0x6a3a34, [x - n * 0.8 + i * 0.8, y, z + 1.2], [x - n * 0.8 + i * 0.8 + s * 1.1, y - 2, z - 1], 0.07); for (let i = 0; i < n; i++) { const q = x + (i - (n - 1) / 2) * 1.65, h = 1.7 + ((i * 7 + n) % 3) * 0.95; farHouse(k, q, y + 0.2, z - 0.2 - (i & 1) * 0.5, 1.55, h, 1.7, C.walls[(i + n) % 3], C.roofs[(i + n + (y > 0 ? 1 : 0)) % 3], C.window, r, 0.85, 1.8); g.push({ x: q, y: y + 1.3, z: z + 1.4, s: 1.3, c: C.window, a: 0.28 }); } };
+    nest(-1, -9.8, 3.4, -1.2, 3); nest(-1, -9, -4.6, -0.6, 3); nest(-1, -9.6, 8, -4, 3); nest(1, 10.2, 2.2, -0.6, 3); nest(1, 8.8, 6.3, -2.6, 3); nest(1, 9.6, -3.5, -0.4, 3); nest(-1, -6, 9.5, -6, 3); nest(1, 8.2, 11.5, -8, 3); nest(-1, -6.4, 4.4, -16, 3); nest(1, 8, 7, -20, 3); nest(-1, -6, 13, -22, 4); nest(1, 7.4, 1.5, -15, 2); nest(1, 5.4, 12, -40, 4); nest(-1, -5, 7, -40, 3);
+    // a rope bridge across, high up, with lamps on it
+    k.rope(0xe8c080, [[-9, 10.4, -9], [1.5, 8.6, -9], [12, 10.6, -9]], 0.07, 16, 4); k.rope(0xe8c080, [[-9, 11.5, -9], [1.5, 9.9, -9], [12, 11.7, -9]], 0.05, 16, 4); for (let i = 0; i < 15; i++) { const t = (i + 0.5) / 15, x = -9 + t * 21, y = 10.4 - 7.4 * t * (1 - t); k.box(0xb87a4a, 0.8, 0.1, 1.1, x, y - 0.05, -9, PLANK); if (i % 3 === 1) { k.ball(C.window, 0.18, x, y + 1.3, -8.5, 0, 2.6, 1, 6); g.push({ x, y: y + 1.3, z: -8.4, s: 1, c: C.window, a: 0.5 }); } }
+    // a waterfall out of the left wall
+    k.skin((u, v) => [-7.4 + (u - 0.5) * (1.3 + v * 0.7) + 0.12 * Math.sin(v * 20 + u * 5), 14 - v * 14.2, -4.6 + Math.sin(u * 3.1) * 0.35 + v * 0.8], 6, 12, (u, v) => ((Math.floor(u * 6) + Math.floor(v * 3)) & 1 ? C.fall : 0xb0f0e8), 0, 0.42); for (let i = 0; i < 6; i++) g.push({ x: -7.4 + (r() - 0.5) * 2, y: 0.4 + r() * 0.6, z: -3, s: 1.7, c: 0xe0fff8, a: 0.26 }); for (let i = 0; i < 5; i++) g.push({ x: -7.4, y: 2 + i * 2.6, z: -3.4, s: 2, c: 0x90ffe8, a: 0.12 });
+    // she
+    k.push(2.6, 0, -9.5, -0.08, 0.86); herBow(k); k.pop(); for (let i = 0; i < 3; i++) g.push({ x: 3, y: 4.8 + i * 2.4, z: -11, s: 4.6 - i * 0.6, c: 0xffa040, a: 0.2 }); g.push({ x: 3.1, y: 17, z: -14, s: 1.6, c: C.window, a: 0.5 });
+    // his small boat with its flower on a brass gauge
+    k.quad([[-2, 0.42, 0.85], [2, 0.42, 0.85], [2, 0.42, -0.85], [-2, 0.42, -0.85]].map(q => [q[0] - 4.3, q[1], q[2]]), 0xd89a6a, PLANK); k.push(-4.3, 0, 0); for (const e of [1, -1]) { const q = [[-1.6, -0.5, 0.4 * e], [1.6, -0.5, 0.4 * e], [2.3, 0.62, 0.95 * e], [-2.3, 0.62, 0.95 * e]]; k.quad(e > 0 ? q : q.reverse(), C.funnel, PLANK); k.box(0xfff4e0, 4.4, 0.14, 0.12, 0, 0.56, 0.93 * e); } k.pop();
+    // the depth: a street at the bottom, moss that glows
+    for (let i = 0; i < 26; i++) { const s = i & 1 ? 1 : -1, y = -1 - r() * 6; k.ball(C.moss, 0.16 + r() * 0.16, 1.4 + s * (6.6 + r()), y, 1.6, 0, 1, 0.7, 7); g.push({ x: 1.4 + s * 6.8, y, z: 1.8, s: 0.9, c: C.moss, a: 0.22 }); } k.box(0x3a2a6a, 30, 1, 60, 1, -15, -30, ROCK); for (let i = 0; i < 12; i++) farHouse(k, -4 + (i % 6) * 2.4, -14, -12 - Math.floor(i / 6) * 9, 2, 3, 2, C.walls[i % 3], C.roofs[i % 3], C.window, r, 0.9, 3);
+    group.add(glows(g));
+  } };
