@@ -19,7 +19,7 @@ const sound = (d: SaveData, what = '') => {
   const p = progressOf(d, W), s: Stand = { done: new Set([...p.done].filter(k => THREE.played.includes(k))), sea: p.sea, at: spotOf(d, W) }, me = nameOf(s); expect(THREE.reached(p).has(s.at), `${what}: ${me}`).toBe(true); if (all.has(me)) { expect(stuck.has(me), `${what}: ${me}`).toBe(false); return d; }
   const on = everyState(THREE, s); for (const goal of [(t: Stand) => t.done.size === 12, (t: Stand) => t.at === 'start']) expect(cannotReach(on, goal).size, `${what}: ${me}`).toBe(0); return d;
 };
-const ORDERS = ['1 2 3 D 4 6 7 9 K', '1 2 3 D 4 6 8 9 K', '1 2 3 D 5 6 7 9 K', '1 2 3 D 5 6 8 9 K', '1 2 3 D 5 4 6 7 M 8 9 K'].map(s => s.split(' ')), LIES = [1, 1, 0, 1, 0, 1, 0, 1, 1];
+const ORDERS = ['1 2 3 D 4 5 6 7 8 9 K', '1 2 3 D 4 5 6 7 8 M 9 K', '1 2 3 D 4 5 6 7 8 9 M K'].map(s => s.split(' ')), LIES = [1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1];
 
 describe('World 3 opens', () => {
   it('not for somebody new, and not before the Legs are done', () => { expect(worldOpen(box(null), W)).toBe(false); expect(worldOpen(box({ v: 3, place: 'legs', records: recs(OLD.filter(k => k !== 'legs')) }), W)).toBe(false); });
@@ -34,7 +34,7 @@ describe('World 3 opens', () => {
 describe('the sea in the save', () => {
   it.each(ORDERS.map(o => [o.join(' '), o] as const))('goes with the lamps: %s', (_, order) => {
     let d = box(save([])); d.at = WORLDS[W][0]; order.forEach((stop, i) => {
-      expect(isOpen(d, indexOfLevel(level(stop))), stop).toBe(true); setSpot(d, W, stop); finish(d, stop); /* he goes away while it is turning: only what is stored counts */ d = loadSave(); sound(d, stop); if (order.length === 9) expect(sea(d), stop).toBe(LIES[i]);
+      expect(isOpen(d, indexOfLevel(level(stop))), stop).toBe(true); setSpot(d, W, stop); finish(d, stop); /* he goes away while it is turning: only what is stored counts */ d = loadSave(); sound(d, stop); if (order.length === 11) expect(sea(d), stop).toBe(LIES[i]);
       const now = sea(d); finish(d, stop); expect(sea(loadSave()), `${stop} once more`).toBe(now);
       // An older page in another tab keeps the board without its sea, and forgets nothing else.
       const was = { ...kept }, o = JSON.parse(kept[KEY]); delete o.boards.three.sea; kept = { ...kept, [KEY]: JSON.stringify(o), [SPARE]: JSON.stringify(o.boards) }; sound(loadSave(), `${stop}, from an older page`); expect(spotOf(loadSave(), W)).toBe(stop); kept = was;

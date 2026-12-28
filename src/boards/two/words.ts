@@ -26,7 +26,7 @@ export const TALE: Tale = {
 
 const others = (p: { done: Set<string> }) => ['1', '2', 'N', '3', 'H', '4', '5', 'R'].filter(k => !p.done.has(k)).length;
 export const TEXT: BoardText = {
-  squares: { X: 'The fork', Y: 'Where the roads meet' }, crossing: { X: 'One road looks into the water. One road looks behind you. Either will do.' },
+  squares: { X: 'The fork', Y: 'Where the roads meet' }, crossing: { X: 'One road looks into the water. One road looks behind you. The water comes first.' },
   after: {
     1: 'They have all turned round. They like the small light better.', 2: 'Counted, every one of them. Almost.', N: 'She lets go of the nights. One of them would like to be a road.', 3: 'They remember now. Look up.', H: 'Night goes round, and the land lies flat under it.',
     4: 'The lights down there were only waiting for him.', 5: 'The shadows have gone out to stretch.', R: 'Somewhere above, somebody lets down a rope.', K: 'He has shut both eyes. She has tucked him in.', A: 'Everything in here is asleep. Even the house.', B: 'One of them has found somebody to follow.', C: 'One drawing in the sky is yours.',

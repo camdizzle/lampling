@@ -11,7 +11,7 @@ import { keepMarks, progressOf } from '../src/save';
 import { endWords, greeting } from '../src/world-words';
 
 const { nodes, roads, node, cells, ways, reached, route, choose, reason, gateOpen, played, islandsOf, over } = TWO;
-const at = (...done: string[]): Progress => ({ done: new Set(done), walked: new Set() }), DIRS: Dir[] = ['up', 'right', 'down', 'left'], WAY = ['1', '2', 'N', '3', 'H', '4', 'R', 'K'];
+const at = (...done: string[]): Progress => ({ done: new Set(done), walked: new Set() }), DIRS: Dir[] = ['up', 'right', 'down', 'left'], /* everything but 5, as some have it from before the levels opened in their order */ WAY = ['1', '2', 'N', '3', 'H', '4', 'R', 'K'];
 const long = (p: Progress, a: string, b: string) => route(p, a, b)!.reduce((n, w) => n + roads[w.road].via.length + 1, 0), door = (g: string) => roads.find(r => r.gate === g)!;
 
 describe('the web of World 2 (docs/world2-board.md 4.2 to 4.4)', () => {
@@ -36,15 +36,18 @@ describe('the web of World 2 (docs/world2-board.md 4.2 to 4.4)', () => {
   it('is joined in its own way: the house on the pillar lies between the fortress and the start, one behind the choice, one off the very first place', () => {
     const next = (id: string) => ways(id).map(w => w.to).sort(); expect(next('A')).toEqual(['N', 'start']); expect(next('B')).toEqual(['Y']); expect(next('C')).toEqual(['1']);
   });
-  it('is finished by the shortest way in eight places, by the water or by the garden', () => {
-    for (const fork of ['4', '5']) { const p = at(); for (const id of WAY.map(k => (k === '4' ? fork : k))) { expect(reached(p).has(id), `${id} by ${fork}`).toBe(true); p.done.add(id); } expect(p.done.size).toBe(8); const other = fork === '4' ? '5' : '4'; expect(TWO.passed(p, other)).toBe(true); expect(reached(p).has(other)).toBe(true); }
+  it('opens one place at a time, in the order they are counted: the water, then the garden, then the reef', () => {
+    played.forEach((_, i) => { const r = reached(at(...played.slice(0, i))); expect(played.filter(k => r.has(k))).toEqual(played.slice(0, i + 1)); }); expect(reason(at(...played.slice(0, 5)), roads[ways('X').find(w => w.to === '5')!.road], 'X')).toBe('This road opens when it is night at 4.');
+  });
+  it('keeps the end open for whoever went round 4 or 5 before that rule', () => {
+    for (const other of ['4', '5']) { const p = at(...played.filter(k => k !== other)); expect(reached(p).has('K')).toBe(true); expect(TWO.passed(p, other)).toBe(true); expect(reached(p).has(other)).toBe(true); }
   });
   it('never blocks, in every order there is, with the corner open or shut', () => {
     const seen = new Set<string>(), todo: [string[], boolean][] = [[[], false]]; let least = 99; while (todo.length) {
       const [d, corner] = todo.pop()!, key = `${d.slice().sort()} ${corner}`; if (seen.has(key)) continue; seen.add(key); const p = { ...at(...d), gates: new Set(corner ? ['corner'] : []) }, r = reached(p), next = played.filter(k => r.has(k) && !d.includes(k)); if (d.length < 9) expect(next.length, key).toBeGreaterThan(0); else if (corner) expect(r.size).toBe(nodes.length);
       if (d.includes('K')) least = Math.min(least, d.length); for (const k of next) todo.push([[...d, k], corner]); if (d.includes('3')) todo.push([d, true]);
     }
-    expect([seen.size, [...seen].filter(k => k.endsWith('false')).length, least]).toEqual([26, 15, 8]);
+    expect([seen.size, [...seen].filter(k => k.endsWith('false')).length, least]).toEqual([16, 10, 9]);
   });
   it('is as long as the plan says: the carpet home is half the old road, and the fork costs two squares', () => {
     const p = at(...played); expect(long(p, 'N', 'start')).toBe(7); expect([0, 1, 2].reduce((n, k) => n + roads[k].via.length + 1, 0)).toBe(15); expect(long(p, 'X', '4') + long(p, '4', 'Y')).toBe(9); expect(long(p, 'X', '5') + long(p, '5', 'Y')).toBe(11); expect(route(p, 'H', '1')!.map(w => w.to)).toEqual(['3', 'N', 'A', 'start', '1']);

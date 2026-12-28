@@ -42,24 +42,26 @@ describe('the web of World 3 (docs/world3/plan.md 4.2 to 4.4)', () => {
 
 describe('the sea on the board', () => {
   const all = everyState(THREE), none = (goal: Parameters<typeof cannotReach>[1]) => cannotReach(all, goal).size, sets = new Set([...all.values()].map(v => [...v.s.done].sort().join()));
-  it('locks nobody in: all 2,080 states of lamps, sea and place', () => {
-    expect(all.size).toBe(2080); expect(sets.size).toBe(65); expect(none(s => s.done.has('K'))).toBe(0); expect(none(s => s.done.size === 12)).toBe(0); for (const n of nodes) expect(none(s => s.at === n.id), `${n.id} out of reach for good`).toBe(0);
+  it('locks nobody in: all 336 states of lamps, sea and place', () => {
+    expect(all.size).toBe(336); expect(sets.size).toBe(15); expect(none(s => s.done.has('K'))).toBe(0); expect(none(s => s.done.size === 12)).toBe(0); for (const n of nodes) expect(none(s => s.at === n.id), `${n.id} out of reach for good`).toBe(0);
   });
-  it('asks for nine places, and lets the bed float after two', () => {
-    const ends = [...all.values()].map(v => v.s).filter(s => s.done.has('K')), least = Math.min(...ends.map(s => s.done.size)); expect(least).toBe(9); expect([...new Set(ends.filter(s => s.done.size === 9).map(s => [...s.done].sort().join(' ')))].sort()).toEqual(['1 2 3 4 6 7 9 D K', '1 2 3 4 6 8 9 D K', '1 2 3 5 6 7 9 D K', '1 2 3 5 6 8 9 D K']);
+  it('asks for every place but the Cloakroom, one at a time, and lets the bed float after two', () => {
+    const ends = [...all.values()].map(v => v.s).filter(s => s.done.has('K')), least = Math.min(...ends.map(s => s.done.size)); expect(least).toBe(11); expect([...new Set(ends.filter(s => s.done.size === 11).map(s => [...s.done].sort().join(' ')))]).toEqual(['1 2 3 4 5 6 7 8 9 D K']);
+    for (const [i, id] of played.entries()) if (i && id !== 'M' && id !== 'K') { const r = reached(at(0, ...played.slice(0, i))); expect(played.filter(k => k !== 'M' && r.has(k)), id).toEqual(played.slice(0, i + 1).filter(k => k !== 'M')); }
+    for (const lit of ['1 2 3 D 4 6', '1 2 3 D 5 6 8', '1 2 3 D 5 6 7 9']) { const l = lit.split(' '), r = reached(at(0, ...l)); for (const id of ['4', '5', '6', ...l]) expect(r.has(id), `${id} with ${lit}`).toBe(true); } // from before that rule
     const bed = [...all.values()].map(v => v.s).filter(s => s.at === 'T'); expect(Math.min(...bed.map(s => s.done.size))).toBe(2); expect(bed.every(s => s.sea === 1)).toBe(true);
   });
-  it('is turned by each lamp: high, high, low, high, then by turns, and at the end it is there', () => {
-    let sea: 0 | 1 = 0; const lay = (...ids: string[]) => ids.map(k => (sea = THREE.seaAfter(k, sea))); expect(lay('1', '2', '3', 'D', '5', '6', '8', '9', 'K')).toEqual([1, 1, 0, 1, 0, 1, 0, 1, 1]); expect(THREE.seaAfter('9', 1)).toBe(0);
+  it('is turned by each lamp: high, high, low, high, low until he is over the beds, then by turns, and at the end it is there', () => {
+    let sea: 0 | 1 = 0; const lay = (...ids: string[]) => ids.map(k => (sea = THREE.seaAfter(k, sea))); expect(lay('1', '2', '3', 'D', '4', '5', '6', '7', '8', '9', 'K')).toEqual([1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1]); expect(THREE.seaAfter('9', 1)).toBe(0);
   });
   it('is left alone by the two houses: a gift there turns nothing', () => { for (const k of ['T', 'P']) for (const sea of [0, 1] as const) expect(THREE.seaAfter(k, sea), `${k} ${sea}`).toBe(sea); });
   it('decides between the stones and the beds, and nothing else on land', () => {
-    const p = (sea: 0 | 1) => at(sea, '1', '2', '3', 'D'); expect([0, 1].map(s => [roadOpen(p(s as 0 | 1), road('X', '4')), roadOpen(p(s as 0 | 1), road('X', '5'))])).toEqual([[true, false], [false, true]]); expect(reached(p(0)).has('5')).toBe(true); expect(reached(p(1)).has('4')).toBe(true);
-    for (const r of roads) if (!r.gate || THREE.gates[r.gate].sea === undefined) expect(roadOpen(at(0, ...played), r), `${r.a}-${r.b}`).toBe(roadOpen(at(1, ...played), r)); expect([0, 1].map(s => roadOpen(at(s as 0 | 1, '1', '2', '3', 'D', '5', '6'), road('Y', '8')))).toEqual([true, true]);
+    const p = (sea: 0 | 1) => at(sea, '1', '2', '3', 'D', '4'); expect([0, 1].map(s => [roadOpen(p(s as 0 | 1), road('X', '4')), roadOpen(p(s as 0 | 1), road('X', '5'))])).toEqual([[true, false], [false, true]]); expect(reached(p(0)).has('5')).toBe(true); expect(reached(p(1)).has('4')).toBe(true);
+    for (const r of roads) if (!r.gate || THREE.gates[r.gate].sea === undefined) expect(roadOpen(at(0, ...played), r), `${r.a}-${r.b}`).toBe(roadOpen(at(1, ...played), r)); expect([0, 1].map(s => roadOpen(at(s as 0 | 1, '1', '2', '3', 'D', '4', '5', '6', '7'), road('Y', '8')))).toEqual([true, true]);
   });
   it('is called with the bell: only once he has it, and not out on the water', () => { expect(THREE.bell(at(1, '1', '2', '3'), '3')).toBe('none'); const p = at(1, '1', '2', '3', 'D'); expect(nodes.map(n => THREE.bell(p, n.id)).filter(k => k === 'out').length).toBe(2); expect([THREE.bell(p, 'T'), THREE.bell(p, 'P'), THREE.bell(p, 'X'), THREE.bell(p, 'start')]).toEqual(['out', 'out', 'here', 'here']); });
   it('is worked out where nothing is kept, and never lies low under somebody who is out on it', () => {
-    const lay = (n: number, spot = 'start', kept?: unknown) => THREE.seaOf(new Set(played.slice(0, n)), spot, kept); expect([0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => lay(n))).toEqual([0, 1, 1, 0, 1, 0, 1, 0, 1]); expect([lay(4, 'X', 0), lay(3, 'X', 1), lay(3, 'T', 0), lay(0, 'P')]).toEqual([0, 1, 1, 1]); for (const bad of [2, '1', null, NaN, {}, -1]) expect(lay(3, 'start', bad)).toBe(0);
+    const lay = (n: number, spot = 'start', kept?: unknown) => THREE.seaOf(new Set(played.slice(0, n)), spot, kept); expect([0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => lay(n))).toEqual([0, 1, 1, 0, 1, 0, 0, 1, 0]); expect([lay(4, 'X', 0), lay(3, 'X', 1), lay(3, 'T', 0), lay(0, 'P')]).toEqual([0, 1, 1, 1]); for (const bad of [2, '1', null, NaN, {}, -1]) expect(lay(3, 'start', bad)).toBe(0);
   });
   it('carries him on four roads, one of them long', () => { expect(roads.filter(r => r.takes).map(r => `${r.a}-${r.b}`)).toEqual(['2-T', 'T-D', 'T-Z', 'T-P']); expect(road('T', 'D').takes).toBe(6); });
 });
@@ -73,7 +75,7 @@ describe('the hill that is not a hill', () => {
 describe('what the board says (docs/world3/plan.md 4.9)', () => {
   const why = (p: Progress, from: string, to: string) => reason(p, roads[ways(from).find(w => w.to === to)!.road], from), D4 = ['1', '2', '3', 'D'];
   it('says why a way is shut, and what the sea has to do with it', () => {
-    expect(why(at(1, ...D4), 'X', '4')).toBe('The stones are under the sea.'); expect(why(at(0, ...D4), 'X', '5')).toBe('The beds are lying in the grass.'); expect(why(at(1, '1'), '2', 'T')).toBe('It is a bed. It would need a sea.'); expect(why(at(0, '1', '2', '3'), '2', 'T')).toBe('It is waiting for the sea to come up.');
+    expect(why(at(1, ...D4), 'X', '4')).toBe('The stones are under the sea.'); expect(why(at(0, ...D4), 'X', '5')).toBe('This road opens when somebody is up at 4.'); expect(why(at(0, ...D4, '4'), 'X', '5')).toBe('The beds are lying in the grass.'); expect(why(at(1, '1'), '2', 'T')).toBe('It is a bed. It would need a sea.'); expect(why(at(0, '1', '2', '3'), '2', 'T')).toBe('It is waiting for the sea to come up.');
     expect(why(at(0, ...D4), 'D', 'T')).toBe('The bed is lying in the grass.'); expect(why(at(1, ...D4), 'Z', 'T')).toBe('You can hear water down there. Not yet.'); expect(why(at(0, ...played), 'Z', 'T')).toBe('The bed is lying in the grass.'); expect(why(at(0), '1', '2')).toBe(THREE.shut); expect(THREE.shut).toBe('The road goes on when somebody is up here.');
     expect(why(at(0, '1'), '9', 'K')).toBe(THREE.shut); expect(why(at(0), 'start', 'M')).toBe(THREE.shut); expect(THREE.gates.trail.why(at(0), 'start')).toBe('Somebody very large used to sit here.'); expect(THREE.tide).toMatchObject({ ring: 'Ring for the sea', why: 'Not while you are out on it.' });
   });
@@ -94,6 +96,6 @@ describe('what the board says (docs/world3/plan.md 4.9)', () => {
 it('every moment of the preview is one that playing leads to', () => {
   const all = everyState(THREE); for (const [name, m] of Object.entries(MOMENTS)) {
     const p = { ...progressOf(saveOf(2, m), 2), lenient: false }, r = reached(p); expect([...p.done].sort(), name).toEqual([...m.done].sort()); expect(p.sea, name).toBe(m.sea); expect([...p.walked].map(THREE.roadName).sort(), name).toEqual([...m.walked].sort()); expect(over(p), name).toBe(m.done.includes('K')); for (const k of m.done) expect(r.has(k), `${name}: ${k}`).toBe(true);
-    expect(all.has(nameOf({ done: new Set(m.done.filter(k => played.includes(k))), sea: m.sea, at: m.at })), name).toBe(true);
+    if (name !== 'left') expect(all.has(nameOf({ done: new Set(m.done.filter(k => played.includes(k))), sea: m.sea, at: m.at })), name).toBe(true);
   }
 });

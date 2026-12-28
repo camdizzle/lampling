@@ -76,18 +76,22 @@ describe('no line is wrong at any stage', () => {
 });
 
 describe('the cards on the way through World 1', () => {
-  it('a new game, by the short road, with the two dark places lit at the end', () => {
+  it('a new game, one place after the other', () => {
     const d = from(null), say = (k: string) => { const c = card(d, k); return [c.head, c.line]; };
-    expect(say('orchard')).toEqual(['Dawn breaks', 'New ways are open: The Snoring Downs and The Old Sorting House.']);
-    expect(say('sorting')).toEqual(['Dawn breaks', 'New ways are open: The Falling Wood and The Clockwork Nest.']);
+    expect(say('orchard')).toEqual(['Dawn breaks', 'A new path is open: The Snoring Downs.']);
+    expect(say('downs')[1]).toBe('A new path is open: The Old Sorting House. Beyond the hills, a small house has its lamp on.'); expect(say('sorting')).toEqual(['Dawn breaks', 'A new path is open: The Falling Wood.']);
+    expect(say('fall')[1]).toBe('A new path is open: The Clockwork Nest. Behind the tree, somebody has left a door open.');
     expect(say('nest')[1]).toMatch(/lets go of the great wheel, and down below a bridge begins to turn\.$/); expect(say('nest')[1]).toBe('');
-    expect(say('harbor')[1]).toBe('One of the two lanterns at Tallow Keep is burning now.'); expect(say('glasshouse')[1]).toBe('Both lanterns burn at Tallow Keep. The Dusk Hauler is waiting.');
-    expect(isOpen(d, WORLDS[1][0])).toBe(false); expect(say('hauler')).toEqual(['The long dusk is over', 'The eighth lamp burns again, and the dusk is rolled up and tied with a bow.']); expect(isOpen(d, WORLDS[1][0])).toBe(true);
+    expect(say('glasshouse')[1]).toBe('One of the two lanterns at Tallow Keep is burning now.'); expect(say('harbor')[1]).toBe('Both lanterns burn at Tallow Keep. The Dusk Hauler is waiting.');
+    expect(isOpen(d, WORLDS[1][0])).toBe(false); expect(say('hauler')).toEqual(['Every lamp is lit', 'The eighth lamp burns again, and the dusk is rolled up and tied with a bow.']); expect(isOpen(d, WORLDS[1][0])).toBe(true);
+  });
+  it('somebody who walked past two dark places before the levels opened in their order lights them at the end', () => {
+    const d = now(['orchard', 'sorting', 'nest', 'glasshouse', 'harbor', 'hauler']), say = (k: string) => { const c = card(d, k); return [c.head, c.line]; };
     expect(greeting(d)).toBe('The ship is home. Two places you walked past are still dark.'); expect(say('downs')[1]).toBe('One place is still dark.'); expect(say('fall')[1]).toBe('That was the last dark place. Eight Great Lamps, all burning.'); expect(say('hauler')[0]).toBe('Every lamp is lit');
   });
   it('a road to a house is news too, once, and only when it opens now', () => {
-    const d = now(['orchard']); expect(card(d, 'downs').line).toBe('New ways are open: The Falling Wood and The Clockwork Nest. Beyond the hills, a small house has its lamp on.'); expect(card(d, 'fall').line).toBe('Behind the tree, somebody has left a door open.'); expect(card(d, 'fall').line).toBe('');
-    expect(card(now(['orchard', 'sorting']), 'downs').line).toBe(''); expect(card(now(['orchard', 'downs'], ['house:B']), 'fall').line).toBe('');
+    const d = now(['orchard']); expect(card(d, 'downs').line).toBe('A new path is open: The Old Sorting House. Beyond the hills, a small house has its lamp on.'); expect(card(d, 'sorting').line).toBe('A new path is open: The Falling Wood.'); expect(card(d, 'fall').line).toBe('A new path is open: The Clockwork Nest. Behind the tree, somebody has left a door open.'); expect(card(d, 'fall').line).toBe('');
+    expect(card(now(['orchard', 'sorting']), 'downs').line).toBe(''); expect(card(now(['orchard', 'downs', 'sorting'], ['house:B']), 'fall').line).toBe('A new path is open: The Clockwork Nest.');
   });
   it('an old save whose bridge has turned long ago: the Nest is not told as if it turned now', () => { const d = from({ at: 3, records: recs(FIRST.slice(0, 3)) }), c = card(d, 'nest'); expect(c.line).toBe('Mother Hush was never angry, only cold. Now the Keep is open, and the Dusk Hauler is waiting.'); });
   it('World 2 ends as it did', () => { const all = levels.slice(WORLDS[1][0]).map(l => l.id), d = now([...ONE, ...all.slice(0, -1)], ['reef']); expect(card(d, 'legs')).toEqual({ head: 'Good night', line: 'Old Vigil has closed both eyes. When morning comes, it will come by itself.' }); const o = now(all.filter(k => k !== 'hours'), ['reef', 'hours', 'flats']); expect(card(o, 'hours').line).toBe('That was the last bright place. Now the whole land is asleep.'); });

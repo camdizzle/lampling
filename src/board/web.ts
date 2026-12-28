@@ -8,7 +8,7 @@ export interface Node { /** short; a number is also what his lantern shows */ id
   /** The mark that he has gone in here before: the first time, the scene may play something (`BoardScene.leave`). */ leaves?: string;
   /** where its lantern hangs, east and south of the stop; without it straight in front */ sign?: [number, number]; /** the lantern swings out of his way to the left, because a road leaves to the right */ left?: boolean }
 export type Cell = readonly [number, number];
-export interface Road { a: string; b: string; /** the squares between, from a to b */ via: readonly Cell[]; /** the name of what shuts it */ gate?: string; /** the world draws it itself, such as a bridge: no band and no squares are laid */ bare?: boolean;
+export interface Road { a: string; b: string; /** the squares between, from a to b */ via: readonly Cell[]; /** the name of what shuts it */ gate?: string; /** Levels open in their order: this road is shut until this stop is lit, or any that is counted later (saves from when he could go round it). */ after?: string; /** the world draws it itself, such as a bridge: no band and no squares are laid */ bare?: boolean;
   /** No arrow points along it and no words name it until he has gone it once. A `hidden` stop behind it stays undrawn until then, and only a tap from the near end finds it. */ quiet?: true;
   /** He does not walk here, something carries him: so many seconds from end to end. From `VOYAGE` seconds on, a key brings him there at once. */ takes?: number }
 /** What carries him so long may be cut short (seconds). */
@@ -28,7 +28,7 @@ export interface WebData {
   /** also the name under which this board is kept in the save: never change it */ id: string; cols: number; rows: number;
   /** The first one is where he comes in, and is called 'start'. */ nodes: Node[]; roads: Road[];
   /** The stops that are played, in the order they are counted. Lighting the last one ends the world. */ played: string[];
-  gates: Record<string, Gate>; /** what he is told where only a dark lamp is in the way */ shut: string;
+  gates: Record<string, Gate>; /** what he is told where only a dark lamp is in the way */ shut: string; /** the same where that lamp hangs on another road (`Road.after`) */ order?(id: string): string;
   /** Stops that may be walked past: dark, although one of these is lit. While he is past them a small lamp waits there. */ passed: Record<string, string[]>;
   /** To the world after this one, once it is open, and back to the one before. */ onward?: Exit; back?: Exit;
   /** Places of this world that somebody had before it was a board stay open to him without a road: he sees them, chooses them and plays them from where he stands. The end of the world on its board waits until he has come to the last stop on foot. */ islands?: true;
@@ -53,7 +53,10 @@ export function createWeb(d: WebData) {
   const { nodes, roads } = d, at = new Map(nodes.map((n, i) => [n.id, i])), prefix = d.prefix ?? `${d.id}.`, last = d.played[d.played.length - 1];
   const indexOf = (id: string) => at.get(id) ?? -1, node = (id: string) => nodes[indexOf(id)];
   const lets = (p: Progress, id: string) => { const n = node(id); return !played(n) || p.done.has(id) || !!p.pass?.has(id) || (!!p.lenient && !built(n)); };
-  const gateOpen = (p: Progress, r: Road) => !r.gate || !!p.gates?.has(r.gate) || (!d.gates[r.gate].mark && d.gates[r.gate].needs.every(i => p.done.has(i)));
+  /** The level that has to be lit before this road, if it is still dark. */
+  const due = (p: Progress, r: Road) => (r.after && !d.played.slice(d.played.indexOf(r.after)).some(k => p.done.has(k)) ? r.after : '');
+  const gateOpen = (p: Progress, r: Road) => !due(p, r) && unlocked(p, r);
+  const unlocked = (p: Progress, r: Road) => !r.gate || !!p.gates?.has(r.gate) || (!d.gates[r.gate].mark && d.gates[r.gate].needs.every(i => p.done.has(i)));
   /** Every stop he could stand on. */
   function reached(p: Progress) {
     const seen = new Set(['start']), todo = ['start'];
@@ -104,7 +107,7 @@ export function createWeb(d: WebData) {
     interface Found { cost: number; stops: string[]; gates: string[] } const best = new Map<string, Found>([['start', { cost: 0, stops: [], gates: [] }]]), todo = ['start'];
     while (todo.length) {
       todo.sort((a, b) => best.get(a)!.cost - best.get(b)!.cost); const a = todo.shift()!, h = best.get(a)!; if (a === to) return h; const stop = lets(p, a) ? [] : [a];
-      for (const w of ways(a)) { const r = roads[w.road], gate = gateOpen(p, r) || h.gates.includes(r.gate!) ? [] : [r.gate!], cost = h.cost + 100 * (stop.length + gate.length) + r.via.length + 1; if (cost < (best.get(w.to)?.cost ?? 1e9)) { best.set(w.to, { cost, stops: [...h.stops, ...stop], gates: [...h.gates, ...gate] }); if (!todo.includes(w.to)) todo.push(w.to); } }
+      for (const w of ways(a)) { const r = roads[w.road], gate = unlocked(p, r) || h.gates.includes(r.gate!) ? [] : [r.gate!], cost = h.cost + 100 * (stop.length + gate.length + (due(p, r) ? 1 : 0)) + r.via.length + 1; if (cost < (best.get(w.to)?.cost ?? 1e9)) { best.set(w.to, { cost, stops: [...h.stops, ...stop], gates: [...h.gates, ...gate] }); if (!todo.includes(w.to)) todo.push(w.to); } }
     }
     return { cost: 0, stops: [], gates: [] };
   }
@@ -115,10 +118,10 @@ export function createWeb(d: WebData) {
   /** Roads are kept by the names of their two ends, so that a later map may number them anew. */
   const roadName = (i: number) => `${roads[i].a}-${roads[i].b}`, roadBy = (name: string) => roads.findIndex(r => `${r.a}-${r.b}` === name);
   /** Why he cannot go on that way. */
-  const reason = (p: Progress, r: Road, from?: string): string => (gateOpen(p, r) && dry(p, r) ? d.shut : d.gates[r.gate!].why(p, from));
+  const reason = (p: Progress, r: Road, from?: string): string => (due(p, r) ? d.order?.(due(p, r)) ?? d.shut : gateOpen(p, r) && dry(p, r) ? d.shut : d.gates[r.gate!].why(p, from));
   /** The places he may play although no road has reached them yet, in the order they are counted. */
   const islands = (p: Progress, seen?: Set<string>): string[] => { if (!p.known?.size) return []; const on = seen ?? reached(p); return d.played.filter(id => p.known!.has(id) && !on.has(id)); };
   /** The world's story has come to its end on the board. */
   const over = (p: Progress) => (d.islands ? !!p.marks?.has('over') : p.done.has(last));
-  return { ...d, prefix, last, /** the stops that may be walked past */ passable: Object.keys(d.passed), /** a stop's name as the save knows it */ kept: (id: string) => prefix + id, indexOf, node, lets, gateOpen, dry, reached, roadOpen, cells, ways, choose, route, hushed, secret, seaAfter, seaOf, bell, inTheWay, passed, islandsOf: islands, over, stopOf, roadName, roadBy, reason };
+  return { ...d, prefix, last, /** the stops that may be walked past */ passable: Object.keys(d.passed), /** a stop's name as the save knows it */ kept: (id: string) => prefix + id, indexOf, node, lets, due, gateOpen, dry, reached, roadOpen, cells, ways, choose, route, hushed, secret, seaAfter, seaOf, bell, inTheWay, passed, islandsOf: islands, over, stopOf, roadName, roadBy, reason };
 }
