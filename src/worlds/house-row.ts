@@ -14,7 +14,11 @@ import { CLOTH, GRAIN_X, GRAIN_Y, GRAIN_Z, Lamps, PLAIN, Stuff, clamp01, ease, p
 const LOOK: Partial<Look> = { key: [0x9a90e8, 0xb0a4ff], keyPower: [0.7, 0.8], back: [0x7a70e0, 0x9a8cf8], backPower: [0.5, 0.6], sky: [0x6a5ab8, 0x8078d0], ground: [0x5a3448, 0x6a4050], hemiPower: [0.5, 0.58], fog: [90, 260], bloom: 0.5, bloomAt: 0.95, corners: 0.66, exposure: 1.06 };
 export const createScenery = (): Scenery => ({ group: new THREE.Group(), horizon: new THREE.Color(0x14102e), look: LOOK, update() {}, setQuality() {} });
 const lamps = new Lamps(6), WALL = -4.4, R = 0.95, LOW = 6.15, WIN = { x: 11.5, y: 7.4, r: 2.15 };
+<<<<<<< HEAD
 const TONE = [0xffa24a, 0xffe9b0, 0x6fa8ff, 0xc8e860, 0xffc890].map(c => new THREE.Color(c));
+=======
+const TONE = [0xffa24a, 0xffe9b0, 0x6fa8ff, 0xc8e860].map(c => new THREE.Color(c));
+>>>>>>> origin/main
 const tone = (world: number) => TONE[world % TONE.length];
 /** How far the rope hangs through at x. */
 const sag = (x: number, x0: number, x1: number, y: number, d: number) => { const u = (x - x0) / (x1 - x0); return y - d * 4 * u * (1 - u); };

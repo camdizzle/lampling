@@ -34,7 +34,11 @@ import { ARENA_SIGNS } from './levels/folds-arena';
 import { forgetGifts, gifts, readGifts } from './gifts';
 import { HOUSES, choose } from './houses';
 import { houseRoom } from './levels/houses';
+<<<<<<< HEAD
 import { SEATED, WORLDS, indexOfLevel, level, isNight, isNoon, isTall, levelIndex, levels, useHouse, useLevel, worldOf, NIGHT_IDS, nightPlaces, TALL_IDS, tallPlaces, AIRY_IDS, airyPlaces, isAiry, type HouseKind, type LevelData } from './level';
+=======
+import { SEATED, WORLDS, indexOfLevel, level, isNight, isNoon, isTall, levelIndex, levels, useHouse, useLevel, worldOf, NIGHT_IDS, nightPlaces, TALL_IDS, tallPlaces, type HouseKind, type LevelData } from './level';
+>>>>>>> origin/main
 import { before as worldBefore, ended, eraseData, hasHook, hooks, keepHook, keepMarks, keepRelic, keepSea, levelAt, lineOpen, loadGentle, loadSave, progressOf, record, setSpot, spotOf, store, storeGentle, warp, worldOpen } from './save';
 import { DT, carry, create, step, type GameEvent, type Input, type VigilMode } from './sim';
 import { bout } from './sim-noon';
