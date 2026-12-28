@@ -91,10 +91,7 @@ export const worlds: Record<string, World> = {
   // World 5.
   ...Object.fromEntries(['green', 'chute', 'pins', 'mangle', 'winding', 'airers', 'suds', 'geese', 'linen', 'copper', 'burrs', 'skyline', 'flatiron'].map(id => [id, airy(id)])),
   sail: { scenery: sail, extras: sailX }, cup: { scenery: cup, extras: cupX }, post: { scenery: post, extras: postX }, drawers: { scenery: drawers, extras: drawersX },
-<<<<<<< HEAD
   lost: { scenery: lost, extras: lostX }, odd: { scenery: odd, extras: oddX },
-=======
->>>>>>> origin/main
   // The hidden rooms, which no board knows.
   row: { scenery: row, extras: rowX }, chest: { scenery: chest, extras: chestX },
 };

@@ -31,10 +31,7 @@ export const HOUSES: Record<HouseKind, House> = {
   ...HOUSES_TWO,
   ...HOUSES_THREE,
   ...HOUSES_FOUR,
-<<<<<<< HEAD
   ...HOUSES_FIVE,
-=======
->>>>>>> origin/main
   // The hidden rooms are no bonus houses: they count no visits. What hangs on the line depends on the world he comes from.
   row: { turn: d => rowFrom(worldOf(d.at)), give: () => ({ first: false, says: '' }) }, chest: { give: () => ({ first: false, says: '' }) },
 };

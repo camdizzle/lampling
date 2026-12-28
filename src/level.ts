@@ -110,11 +110,7 @@ export interface BossData { x0: number; x1: number; y: number; lamps: Pt[]; /** 
 export interface Gate { x: number; w: number }
 export interface Roll { stops: number[]; speed: number[]; r: number; y: number }
 /** The bonus houses there are. A new one is written in levels/houses.ts, sim-house.ts and houses.ts. */
-<<<<<<< HEAD
 export type HouseKind = 'shadow' | 'moths' | 'drums' | 'drowsy' | 'dreams' | 'spare' | 'sail' | 'cup' | 'post' | 'drawers' | 'lost' | 'odd' | /** no bonus houses, and on no board: the hidden room of the worlds, and the lamplighter's store */ 'row' | 'chest';
-=======
-export type HouseKind = 'shadow' | 'moths' | 'drums' | 'drowsy' | 'dreams' | 'spare' | 'sail' | 'cup' | 'post' | 'drawers' | /** no bonus houses, and on no board: the hidden room of the worlds, and the lamplighter's store */ 'row' | 'chest';
->>>>>>> origin/main
 /** A hidden door, and what stands before it: its foot is at (x, y). `turn`: which of the lamplighter's stores is behind it (levels/house-chest.ts). `duck`: only for whoever is behind the scenery, and he gets there by making himself small for `secs` seconds on the parcel from x0 to x1 whose top is at y; `back`: so many seconds he stays there. `gift`: only so many seconds after the house it is in has given its gift. `clears`: whoever goes through has finished the level. */
 export interface SecretData extends Pt { turn: number; duck?: { x0: number; x1: number; y: number; secs: number; back: number }; gift?: number; clears?: true }
 export interface LevelData {
