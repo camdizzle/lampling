@@ -71,7 +71,7 @@ const NEWS = { town: /Here it comes/, beds: /One of them was empty/, ferry: /She
       await lens(0); assert.strictEqual(await p.evaluate(() => game.map.showing), true, 'the night spreads'); const watched = ['stare', 'folds', 'legs'].includes(id); for (const n of watched ? [1, 2, 3, 4] : [1]) { await p.waitForTimeout(1500); await shot(`${id}-night-${n}`); }
       if (!watched) { await p.keyboard.press(L); await p.waitForTimeout(400); assert.deepStrictEqual([await p.evaluate(() => game.map.showing), await spot()], [false, STOP[id]], 'a key ends the scene and does nothing else'); }
       await still(); await p.waitForTimeout(600); const dark = two.length - two.indexOf(id) - 2;
-      assert.strictEqual(await line('.bd .ropes'), id === two.at(-1) ? 'Good night.' : id === 'legs' ? 'One place is still in daylight.' : `${dark} place${dark > 1 ? 's' : ''} still wide awake`); assert((await kept()).boards.two.spot === STOP[id]);
+      assert.strictEqual(await line('.bd .ropes'), id === 'legs' ? 'Good night.' : id === 'reef' ? 'Only he is awake now.' : `${dark} place${dark > 1 ? 's' : ''} still wide awake`); assert((await kept()).boards.two.spot === STOP[id]);
     }
     await shot(`${id}-map`); say('  map:', await words());
   }
