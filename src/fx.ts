@@ -60,6 +60,17 @@ export class Fx {
     if (e.type === 'respawn') this.burst(x, y + 0.6, 34, 3.4, warm, { life: 0.8 });
     if (e.type === 'tide') { for (let i = 0; i < 30; i++) { const a = (i / 30) * 6.283; this.add(x, y + 1.9, 0, Math.cos(a) * 5, Math.sin(a) * 3.4, Math.sin(a) * 1.5, 1, 0.17, [0xffb0a8, 0xfff0dc, 0xa8ecd0][i % 3], 0, 1.1, 2.2); } }
     if (e.type === 'draw') for (let i = 0; i < 9; i++) this.add(x + (Math.random() - 0.5) * 1.2, y + Math.random() * 0.8, 0.3, (Math.random() - 0.5) * 0.8, 1.2 + Math.random(), 0.2, 0.7, 0.14, 0xfff0dc, 0, 0.8, 1.5);
+    // World 4. What grows sheds dust, what is told its size again gives off a puff of green; seeds, wax, water and one very large sneeze.
+    if (e.type === 'shrink' || e.type === 'sprout') { const up = e.type === 'sprout'; for (let i = 0; i < 16; i++) this.add(x + (Math.random() - 0.5) * 2.4, y + (up ? -0.4 : 0.2), 0.5, (Math.random() - 0.5) * 2.5, up ? 2 + Math.random() * 2.5 : 0.6, 0.6, 0.7, 0.15, [0xc9f07a, 0xfff0a0, 0x8fe0a0][i % 3], up ? -3 : 0, 0.9, 1.8); }
+    if (e.type === 'pan') this.burst(x, y - 0.3, 8, 1.2, dust, { life: 0.6, g: -5, bright: 0.5, spread: 1.2 });
+    if (e.type === 'seed-off' || e.type === 'seed-gone') for (let i = 0; i < 14; i++) this.add(x + (Math.random() - 0.5) * 1.8, y + 0.2, 0.2, (Math.random() - 0.5) * 2.2, 0.5 + Math.random() * 1.2, 0.4, 1.3, 0.12, 0xffffff, 0.2, 0.7, 1.2);
+    if (e.type === 'dance-cell' || e.type === 'dance-step') this.burst(x, y + 0.3, e.type === 'dance-step' ? 26 : 10, e.type === 'dance-step' ? 4 : 2, [0xffc23a, 0xffe58a, 0xff9a2a], { life: 0.8, size: 0.15, up: 2.4, g: -4 });
+    if (e.type === 'dance-wrong') this.burst(x, y + 0.3, 16, 3, [0x7a4a1a, 0xe8587a], { life: 0.5, size: 0.16, g: -6 }); if (e.type === 'dance-round') this.burst(x, y + 1.5, 60, 7, [0xffc23a, 0xffe58a, 0xff9a2a], { life: 1.2, size: 0.18, up: 2, g: -2, spread: 2 });
+    if (e.type === 'strike' && !e.n) this.burst(x, y + 0.2, 34, 6, [0x8fdcf0, 0xe0fbff, 0x5fb0e8], { life: 0.7, size: 0.17, up: 3.4, g: -11 }); if (e.type === 'bud-wet') this.burst(x, y + 1.2, 30, 3, [0x8fdcf0, 0xe0fbff], { life: 1, size: 0.15, up: 1, g: -3 });
+    if (e.type === 'bud-open') { this.burst(x, y + 1.8, 60, 6, [0xffd27a, 0xff6a8a, 0xfff0cf], { life: 1.3, size: 0.18, up: 2, g: -1 }); this.petals.burst(x, y + 1.8); }
+    if (e.type === 'tickle') for (let i = 0; i < 30; i++) this.add(x + (Math.random() - 0.5) * 1.4, y + (Math.random() - 0.5) * 1.4, 0, 3 + Math.random() * 4, 1 + Math.random() * 2, (Math.random() - 0.5) * 2, 1.6, 0.13, 0xffffff, 0, 0.8, 0.6);
+    if (e.type === 'sneeze') for (let i = 0; i < 90; i++) this.add(x - Math.random() * 5, y + (Math.random() - 0.5) * 5, (Math.random() - 0.3) * 3, -16 - Math.random() * 14, (Math.random() - 0.5) * 5, 0, 0.9, 0.14, i % 3 ? 0xffffff : 0xcff0ff, 0, 0.7, 0.9);
+    if (e.type === 'dance-done' || e.type === 'weather-done' || e.type === 'tobias-wakes') { this.burst(x, y + 3, 120, 10, [...warm, 0x9ff08a], { life: 2, size: 0.2, up: 2, g: -1.5, spread: 4 }); this.petals.burst(x, y + 5); }
     if (e.type === 'win') this.burst(x, y + 2.6, 220, 14, noon ? warm : [...warm, 0xe8587a, 0x59f0d8], { life: 2.6, size: 0.24, up: 3, g: -2.5 });
   }
   update(s: State, f: Frame) {

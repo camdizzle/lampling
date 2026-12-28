@@ -7,6 +7,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import type { State } from './sim';
 import { level, isNight, isNoon } from './level';
+import { bout } from './sim-noon';
 import { wendView } from './sim-wend';
 import type { Look } from './contracts';
 
@@ -167,12 +168,12 @@ export class Stage {
     // In Mr. Wend's room it looks at the room, and at both ends of him when he meets himself.
     const room = wendView(s); this.lead = mix(this.lead, room === null ? Math.max(clamp((way * 2.1 + s.vx * 0.12) * more + borne * this.go * 0.6, tight ? 1.6 - half : -99, tight ? half - 1.6 : 99), Math.min(this.reach - half, half - 1.6)) : clamp(room - x, -0.55 * half, 0.55 * half), 1 - Math.exp(-1.8 * dt));
     // The boss fight is framed whole: further back, and mostly on the arena.
-    const b = s.boss ?? s.vigil ?? s.tallow ?? s.folderol, a = level.boss, l = this.look0; this.arena = mix(this.arena, b && a && b.mode !== 'sleep' && b.mode !== 'calm' ? 1 : 0, 1 - Math.exp(-1.8 * dt)); const ar = this.arena;
+    const b = s.boss ?? s.vigil ?? s.tallow ?? s.folderol, a = level.boss, l = this.look0; this.arena = mix(this.arena, (b && a && b.mode !== 'sleep' && b.mode !== 'calm') || (a && bout(s)?.on) ? 1 : 0, 1 - Math.exp(-1.8 * dt)); const ar = this.arena;
     let ty = mix(this.ground, y, y > this.ground + 3.5 || s.vy > 16 ? 0.9 : 0.25) + 2.1, back = dist * l.away * clamp((this.reach + 1.6) / (2 * half), 1, 1.32) + (s.won ? 7 * dawn : 0) - title * 5 + ar * 7.5; let tx = x + this.lead * (1 - title);
     if (a && ar > 0.001) {
       // Old Vigil's three flowers must all be seen, however narrow the screen.
       const need = s.vigil ? 9.3 / (T16 * this.camera.aspect) : 0, k = clamp((need / back - 0.77) / 0.23, 0, 1); back = Math.max(back, mix(back, need, ar));
-      ty = mix(ty, a.y + 4.3, ar); tx = mix(tx, mix(x, (a.x0 + a.x1) / 2, 0.6 + 0.3 * k), ar);
+      ty = mix(ty, a.y + 4.3 + (a.lift ?? 0), ar); tx = mix(tx, mix(x, (a.x0 + a.x1) / 2 + (a.aside ?? 0), 0.6 + 0.3 * k), ar);
     }
     if (sea && !level.view) [ty, back] = this.seaView(s, x, y, dt, seaAt, ty, back, dist * l.away);
     if (l.level) ty = mix(ty, 0.9 + y * 0.22 + Math.max(0, y - 6.5) * 0.7, l.level);

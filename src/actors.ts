@@ -5,10 +5,11 @@ import { createHero } from './actors-hero';
 import { createCreatures } from './actors-creatures';
 import { createNightfolk } from './actors-cupboard';
 import { createNoonfolk, createReflection } from './actors-noon';
-import { level, isNight, isNoon } from './level';
+import { createTallfolk } from './actors-tall';
+import { level, isNight, isNoon, isTall } from './level';
 
 export function createActors(): Actors {
-  const group = new THREE.Group(), hero = createHero(), folk = isNoon() ? createNoonfolk() : isNight() ? createNightfolk() : createCreatures(), all: Omit<Actors, 'group'>[] = [hero, folk]; group.name = 'actors'; group.add(hero.group, folk.group);
+  const group = new THREE.Group(), hero = createHero(), folk = isNoon() ? createNoonfolk() : isNight() ? createNightfolk() : isTall() ? createTallfolk() : createCreatures(), all: Omit<Actors, 'group'>[] = [hero, folk]; group.name = 'actors'; group.add(hero.group, folk.group);
   // Mirror levels show the hero twice.
   if (level.gates) { const twin = createReflection(); group.add(twin.group); all.push(twin); }
   return {

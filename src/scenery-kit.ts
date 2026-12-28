@@ -92,8 +92,8 @@ export interface Island {
   x0: number; x1: number; top: number; h: number; zF?: number; zB?: number; under?: number; joinL?: boolean; joinR?: boolean;
   step?: number; style?: 'rock' | 'bark'; seed?: number; round?: number; turf?: ColFn; drip?: number; fine?: number;
 }
-interface RP { x: number; z: number; nx: number; nz: number; s: number }
-function ring(o: Island, step: number, backStep: number): RP[] {
+export interface RP { x: number; z: number; nx: number; nz: number; s: number }
+export function ring(o: Island, step: number, backStep: number): RP[] {
   const zF = o.zF ?? 2, zB = o.zB ?? -3.5, w = o.x1 - o.x0, seed = o.seed ?? 0, out: RP[] = []; let s = 0;
   const R = Math.min(o.round ?? 1, w * 0.45, (zF - zB) * 0.45), rL = o.joinL ? Math.min(0.3, R) : R, rR = o.joinR ? Math.min(0.3, R) : R;
   const push = (x: number, z: number, nx: number, nz: number) => { const l = out[out.length - 1]; if (l) s += Math.hypot(x - l.x, z - l.z); out.push({ x, z, nx, nz, s }); };
@@ -115,7 +115,7 @@ export const turfColor: ColFn = (x, _y, z, out) => {
   out.copy(MOSS).lerp(MOSSL, clamp(n * 0.7 + m * 0.25 - 0.05, 0, 1)); out.lerp(WARM, 0.42 * Math.exp(-z * z * 1.6) * (0.5 + m * 0.6));
 };
 /** Smooth or faceted skin over a list of closed rings, ordered from the top centre down and under. */
-function skin(m: Mesher, rows: THREE.Vector3[][], flat: boolean, col: (c: THREE.Vector3, n: THREE.Vector3, out: THREE.Color, row: number, i: number) => void) {
+export function skin(m: Mesher, rows: THREE.Vector3[][], flat: boolean, col: (c: THREE.Vector3, n: THREE.Vector3, out: THREE.Color, row: number, i: number) => void) {
   const R = rows.length, N = rows[0].length, a = V(0, 0, 0), b = V(0, 0, 0), nn = V(0, 0, 0), cen = V(0, 0, 0), q = new THREE.Color();
   const face = (A: THREE.Vector3, B: THREE.Vector3, D: THREE.Vector3) => nn.crossVectors(a.subVectors(B, A), b.subVectors(D, A));
   if (flat) {

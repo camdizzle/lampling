@@ -1,4 +1,4 @@
-import { NIGHT_IDS, level, levels, nightPlaces, useLevel } from '../src/level';
+import { NIGHT_IDS, TALL_IDS, level, levels, nightPlaces, tallPlaces, useLevel } from '../src/level';
 import { route as orchard } from './routes/orchard';
 import { route as sorting } from './routes/sorting';
 import { route as fall } from './routes/fall';
@@ -28,6 +28,7 @@ import { route as gorge } from './routes/gorge';
 import { route as cloaks } from './routes/cloaks';
 import { route as stairs } from './routes/stairs';
 import { route as fathom } from './routes/fathom';
+import { TALL_ROUTES } from './routes/tall';
 import { isCupboard } from '../src/sim-cupboard';
 import { noonKey } from '../src/sim-noon';
 import { clone, create, step, type Input, type State } from '../src/sim';
@@ -65,7 +66,7 @@ export function solve(from: State, w: Way, beam = w.beam ?? 260, maxSteps = w.st
       if (!ok) continue;
       const child = { s, prev: node, act: a, v: 0 };
       if (done) { const inputs: Input[] = []; for (let c: Node | null = child; c?.act; c = c.prev) for (let i = 0; i < HOLD; i++) inputs.unshift(c.act); return { state: s, inputs }; }
-      const key = [Math.round(s.x * 3), Math.round(s.y * 3), Math.round(s.vx / 4), Math.round(s.vy / 4), +s.canDash, +s.prevJump, s.side, level.gates ? Math.round(s.peak) : 0, s.roll ? Math.round(s.roll.x * 2) : 0, level.world ? woken(s) : 0, s.vigil ? s.vigil.mode + (s.vigil.dusk * 4 | 0) + '.' + Math.round(s.vigil.gaze) : 0, s.boss?.mode || level.solids.some(o => (o.kind === 'ferry' || o.kind === 'gear' || o.kind === 'shutter' || o.kind === 'hill' || o.kind === 'drift') && Math.abs(o.x - s.x) < 14) || level.winds.some(o => o.period && Math.abs(o.x - s.x) < 14) || level.fade || level.world && busy(s) || s.enemies.some(e => e.alive && Math.abs(e.x - s.x) < 6) ? n >> 1 : 0, ...awakened(s), ...hoisting(s), ...noonish(s)].join();
+      const key = [Math.round(s.x * 3), Math.round(s.y * 3), Math.round(s.vx / 4), Math.round(s.vy / 4), +s.canDash, +s.prevJump, s.side, level.gates ? Math.round(s.peak) : 0, s.roll ? Math.round(s.roll.x * 2) : 0, level.world ? woken(s) : 0, s.vigil ? s.vigil.mode + (s.vigil.dusk * 4 | 0) + '.' + Math.round(s.vigil.gaze) : 0, s.boss?.mode || level.solids.some(o => (o.kind === 'ferry' || o.kind === 'gear' || o.kind === 'shutter' || o.kind === 'hill' || o.kind === 'drift') && Math.abs(o.x - s.x) < 14) || level.winds.some(o => o.period && Math.abs(o.x - s.x) < 14) || level.waters.some(o => (o.period || o.rain) && Math.abs(o.x - s.x) < 16) || level.fade || level.world && busy(s) || s.enemies.some(e => e.alive && Math.abs(e.x - s.x) < 6) ? n >> 1 : 0, ...awakened(s), ...hoisting(s), ...noonish(s)].join();
       if (seen.has(key)) continue; seen.add(key); next.push(child);
     }
     if (!next.length) return null;
@@ -76,9 +77,9 @@ export function solve(from: State, w: Way, beam = w.beam ?? 260, maxSteps = w.st
   }
   return null;
 }
-const routes: Record<string, () => Way[]> = { orchard, downs, sorting, fall, glasshouse, harbor, nest, hauler, reef, flats, legs, hours, stare, sheep, folds, stones, toes, town, beds, ferry, doors, upstairs, pears, letters, market, gorge, cloaks, stairs, fathom };
+const routes: Record<string, () => Way[]> = { orchard, downs, sorting, fall, glasshouse, harbor, nest, hauler, reef, flats, legs, hours, stare, sheep, folds, stones, toes, town, beds, ferry, doors, upstairs, pears, letters, market, gorge, cloaks, stairs, fathom, ...TALL_ROUTES };
 export function playthrough(id = 'orchard', log = false) {
-  if (NIGHT_IDS.includes(id)) nightPlaces(true);
+  if (NIGHT_IDS.includes(id)) nightPlaces(true); if (TALL_IDS.includes(id)) tallPlaces(true);
   useLevel(levels.findIndex(l => l.id === id));
   let s = create(); const inputs: Input[] = []; const marks: { name: string; frame: number }[] = [];
   for (const w of routes[id]()) {

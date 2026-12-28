@@ -1,0 +1,40 @@
+/** World 4's board: one leaf as big as a country, floating on a garden pond. The long way lies on its middle rib; every road is overgrown until the lamp before it burns. Pure data. */
+import { createWeb } from '../../board/web';
+
+export const FOUR = createWeb({
+  id: 'four', cols: 17, rows: 10,
+  nodes: [
+    { id: 'start', kind: 'start', x: 0, y: 5, name: 'The Cup by the Pond', line: 'It is morning here already. Nobody has said so, and nothing has dared to stop growing.' },
+    { id: '1', kind: 'level', x: 3, y: 5, level: 'grass', name: 'The Tall Grass', line: 'It was a lawn. It has not been told otherwise.' },
+    { id: '2', kind: 'level', x: 4, y: 8, level: 'dew', name: 'The Morning Dew', line: 'Every drop is a pond, and every pond is about to fall.' },
+    { id: '3', kind: 'level', x: 8, y: 8, level: 'pots', name: 'The Potting Shed', line: 'Somebody weighed everything here, very carefully, and never came back for it.' },
+    { id: 'X', kind: 'square', x: 8, y: 5, name: 'Where to?', line: '' },
+    { id: 'D', kind: 'fortress', x: 5, y: 3, level: 'comb', name: 'The Honey House', line: 'They are all at home. They are dancing the way to somewhere.' },
+    { id: 'A', kind: 'house', house: 'post', x: 2, y: 3, name: 'The Doorpost', line: 'Somebody was measured here, once a day.' },
+    { id: '4', kind: 'level', x: 11, y: 5, level: 'roots', name: 'Under the Lawn', line: 'Down here it is still last year.' },
+    { id: 'B', kind: 'house', house: 'drawers', x: 13, y: 8, name: 'The Seed Drawers', line: 'Every drawer has a label. Nobody believed them.' },
+    { id: '5', kind: 'level', x: 14, y: 5, level: 'clocks', name: 'The Dandelion Clocks', line: 'Ask them the time and they leave.' },
+    { id: 'M', kind: 'fortress', x: 14, y: 2, level: 'weather', name: 'The Weather House', line: 'She goes out when it is fair, he when it is foul. They have never met.' },
+    { id: '6', kind: 'level', x: 11, y: 2, level: 'sizes', name: 'The Right Size', line: 'Small enough for the door, or big enough for the stairs. Never both.' },
+    { id: 'K', kind: 'castle', x: 8, y: 1, level: 'tobias', name: 'Tall Tobias', line: 'That hill has buttons.' },
+  ],
+  roads: [
+    { a: 'start', b: '1', via: [[1, 5], [2, 5]] },
+    { a: '1', b: '2', via: [[3, 6], [3, 7], [3, 8]] },
+    { a: '2', b: '3', via: [[5, 8], [6, 8], [7, 8]] },
+    { a: '3', b: 'X', via: [[8, 7], [8, 6]] },
+    { a: '1', b: 'X', via: [[4, 5], [5, 5], [6, 5], [7, 5]], after: '3' },
+    { a: 'X', b: 'D', via: [[8, 4], [8, 3], [7, 3], [6, 3]], after: '3' },
+    { a: 'D', b: 'A', via: [[4, 3], [3, 3]] },
+    { a: 'X', b: '4', via: [[9, 5], [10, 5]], after: 'D' },
+    { a: '4', b: '5', via: [[12, 5], [13, 5]] },
+    { a: '4', b: 'B', via: [[11, 6], [11, 7], [11, 8], [12, 8]], gate: 'burrow', bare: true, takes: 2 },
+    { a: '5', b: 'M', via: [[14, 4], [14, 3]] },
+    { a: 'M', b: '6', via: [[13, 2], [12, 2]] },
+    { a: '6', b: 'K', via: [[10, 2], [10, 1], [9, 1]] },
+  ],
+  played: ['1', '2', '3', 'D', '4', '5', 'M', '6', 'K'],
+  gates: { burrow: { needs: ['4'], head: 'A hole in the leaf', why: () => 'Something is asleep in there, and it fills the whole hole.' } },
+  shut: 'It is all overgrown. It lets you through when this lamp is lit.', order: id => `It is all overgrown. This road clears when lamp ${id} is lit.`,
+  passed: {}, back: { stop: 'start', dir: 'left' }, onward: { stop: 'K', dir: 'up' },
+});

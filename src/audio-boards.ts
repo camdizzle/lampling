@@ -2,6 +2,7 @@
 import { BOARD_SOUNDS, PLACES, boardEffect } from './audio-map';
 import type { BoardSound } from './board/def';
 import { PAPER_BOARD } from './audio-paper';
+import { GARDEN_BOARD } from './audio-garden';
 import { SWELL_BOARD } from './audio-swell';
 import type { Kit } from './audio-noon-fx';
 import type { Want } from './audio-synth';
@@ -16,6 +17,7 @@ export const BOARD_MUSIC: Record<string, BoardMusic> = {
   map: { places: PLACES, sounds: BOARD_SOUNDS, effect: boardEffect, again: 'dawn' },
   paper: PAPER_BOARD,
   swell: SWELL_BOARD,
+  garden: GARDEN_BOARD,
 };
 /** Closing scenes with music of their own, by level: a piece that keeps to the scene's clock and then leads into the board's (`then` in its score). */
 export const CLOSING: Record<string, string> = { hauler: 'hats' };

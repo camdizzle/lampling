@@ -65,6 +65,11 @@ import { createScenery as fathom } from './fathom';
 import { createExtras as fathomX } from './fathom-extras';
 import { createScenery as sail, createExtras as sailX } from './house-sail';
 import { createScenery as cup, createExtras as cupX } from './house-cup';
+import { createScenery as post, createExtras as postX } from './house-post';
+import { createScenery as drawers, createExtras as drawersX } from './house-drawers';
+import { createExtras as tallExtras } from './tall-extras';
+import { place, themeOf } from './tall-places';
+const tall = (id: string): World => ({ scenery: place(id), extras: () => tallExtras(themeOf(id)) });
 export const worlds: Record<string, World> = {
   orchard: { scenery: orchard }, downs: { scenery: downs, extras: downsX }, sorting: { scenery: sorting, extras: sortingX }, fall: { scenery: fall, extras: fallX }, glasshouse: { scenery: glasshouse, extras: glasshouseX }, harbor: { scenery: harbor, extras: harborX }, nest: { scenery: nest, extras: nestX }, hauler: { scenery: hauler, extras: haulerX },
   reef: { scenery: reef, extras: reefX }, hours: { scenery: hours, extras: hoursX }, flats: { scenery: flats, extras: flatsX }, legs: { scenery: legs, extras: legsX },
@@ -74,5 +79,7 @@ export const worlds: Record<string, World> = {
   drowsy: { scenery: drowsy, extras: drowsyX }, dreams: { scenery: dreams, extras: dreamsX }, spare: { scenery: spare, extras: spareX },
   // World 3, and its two houses.
   town: { scenery: town, extras: townX }, beds: { scenery: beds, extras: bedsX }, ferry: { scenery: ferry, extras: ferryX }, doors: { scenery: doors, extras: doorsX }, upstairs: { scenery: upstairs, extras: upstairsX }, pears: { scenery: pears, extras: pearsX }, letters: { scenery: letters, extras: lettersX }, market: { scenery: market, extras: marketX }, gorge: { scenery: gorge, extras: gorgeX }, cloaks: { scenery: cloaks, extras: cloaksX }, stairs: { scenery: stairs, extras: stairsX }, fathom: { scenery: fathom, extras: fathomX },
-  sail: { scenery: sail, extras: sailX }, cup: { scenery: cup, extras: cupX },
+  // World 4.
+  ...Object.fromEntries(['grass', 'dew', 'pots', 'comb', 'roots', 'clocks', 'weather', 'sizes', 'tobias'].map(id => [id, tall(id)])),
+  sail: { scenery: sail, extras: sailX }, cup: { scenery: cup, extras: cupX }, post: { scenery: post, extras: postX }, drawers: { scenery: drawers, extras: drawersX },
 };

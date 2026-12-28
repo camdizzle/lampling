@@ -19,16 +19,22 @@ import { SHELLS } from './sim-shell';
 import { FLOAT, SILL, TIDES } from './sim-tide';
 import { TRAIN } from './sim-tow';
 import { WENDS } from './sim-wend';
+import { DANCES } from './sim-dance';
+import { GROW } from './sim-grow';
+import { PAN } from './sim-pan';
+import { SEED } from './sim-seed';
+import { SNEEZES } from './sim-sneeze';
+import { WEATHERS } from './sim-weather';
 import type { State } from './sim';
 export type { NoonState } from './sim-base';
 
-const RULES: Partial<Record<SolidKind, Rule>> = { float: FLOAT, sill: SILL, adrift: DRIFTER, letter: LETTER, tow: TRAIN, gazer: GAZER, flock: FLOCK, bolt: BOLT, star: STAR, /** last: it asks the bolts */ hatch: HATCH };
+const RULES: Partial<Record<SolidKind, Rule>> = { float: FLOAT, sill: SILL, adrift: DRIFTER, letter: LETTER, tow: TRAIN, gazer: GAZER, flock: FLOCK, bolt: BOLT, star: STAR, pan: PAN, seed: SEED, grow: GROW, /** last: it asks the bolts */ hatch: HATCH };
 /** A ship lies among the beds but goes by rules of her own. */
 const ruleOf = (o: Solid) => (o.kind === 'adrift' && o.bow ? STEAMER : RULES[o.kind]);
 /** Rules that belong to the whole level, and when it has them. The sea is not among them: it comes before the platforms, which ask it. */
 const WIDE: [rule: Rule, has: () => unknown][] = [
   [AUNTS, () => level.aunt], [GLOBES, () => level.globes?.length], [RATTLES, () => level.spawns.some(p => p.kind === 'cup')], [CUFFS, () => level.spawns.some(p => p.kind === 'sleeve')],
-  [WENDS, () => level.wend], [BUTTONBYS, () => level.hands], [SHELLS, () => level.shell], [RUSH, () => level.rush],
+  [WENDS, () => level.wend], [BUTTONBYS, () => level.hands], [SHELLS, () => level.shell], [RUSH, () => level.rush], [DANCES, () => level.dance], [WEATHERS, () => level.weather], [SNEEZES, () => level.sneeze],
 ];
 /** What this level has of them: each rule once, with its platforms. Kept for the level being played. */
 let known: Solid[] | null = null, all: { rule: Rule; at: number[] }[] = [], mine: (Rule | undefined)[] = [];
@@ -68,5 +74,7 @@ export function noonTouch(s: State, emit: Emit): Touch | null {
 export function noonBack(s: State, out = false) { s.noon!.feet = s.y; for (const { rule } of survey()) rule.back?.(s, out); }
 /** Whether nobody holds the bell back any more. */
 export const noonOver = (s: State) => survey().every(({ rule }) => rule.over?.(s) ?? true);
+/** World 4's encounters: whether one is going on, and how many of its three parts are done. */
+export function bout(s: State): { on: boolean; parts: number } | null { const n = s.noon, q = n?.dance ?? n?.weather ?? n?.sneeze; if (!q) return null; return { on: q.mode !== 'sleep' && q.mode !== 'done', parts: q.mode === 'done' ? 3 : 'round' in q ? q.round : 'pot' in q ? q.pot : q.n }; }
 /** For the test player. */
 export const noonKey = (s: State) => { const n = s.noon; if (!n) return ''; survey(); return mine.map((r, i) => (r && Math.abs(level.solids[i].x + n.x[i] - s.x) < 14 + level.solids[i].w ? `${Math.round(n.x[i] * 2)}:${Math.round(n.y[i] * 2)}${noonGone(s, i) ? '-' : ''}` : '')).join('') + all.map(a => a.rule.key?.(s) ?? '').join('|'); };
