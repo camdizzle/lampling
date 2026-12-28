@@ -28,5 +28,5 @@ export const weather: LevelData = {
     { kind: 'snuffer', x: 60, y: 5.6, range: 2.4, big: 2 }, { kind: 'moth', x: 82, y: 10.4, range: 1.2 }, { kind: 'kitefish', x: 95, y: 11.4, range: 1.4 }, { kind: 'snuffer', x: 116, y: 12.4, range: 1.6 }, { kind: 'skater', x: 109, y: 6.8, range: 1.6 }, { kind: 'kitefish', x: 163, y: 13.8, range: 1.2 },
   ],
   signs: [{ x: 12.5, y: 0, text: 'These leaves only open in the sun.' }, { x: 42.8, y: 6.4, text: 'It fills when it rains. Wait, and swim up.' }, { x: 189, y: 0, text: 'The left pad lets her out, the right pad lets him out. A pot wants rain first, and then sun.' }],
-  boss: { who: 'weather', x0: 192, x1: 215, y: 0, lamps: [] }, weather: { rain: { x: 195, y: 0 }, sun: { x: 212, y: 0 }, pots: pts([[200, 0], [203.5, 0], [207, 0]]) },
+  boss: { who: 'weather', x0: 192, x1: 215, y: 0, lamps: [200, 203.5, 207].map(x => ({ x, y: 4 })) }, weather: { rain: { x: 195, y: 0 }, sun: { x: 212, y: 0 }, pots: pts([[200, 0], [203.5, 0], [207, 0]]) },
 };

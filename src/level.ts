@@ -89,7 +89,7 @@ export interface Wind extends Box { vx?: number; vy?: number; period?: number; o
   /** World 3. A draught: only for somebody in the sea, and `vy` may be negative. Up a chimney it throws him out at the top. */ sea?: true; /** only for feet on the floor */ ground?: true }
 export interface Sign extends Pt { text: string; needsDash?: boolean }
 /** The arena is x0..x1 with its floor at y. The boss wakes when the hero passes x0 + 3. */
-export interface BossData { x0: number; x1: number; y: number; lamps: Pt[]; /** which boss; Mother Hush if absent */ who?: 'vigil' | 'tallow' | 'folderol' | /** World 3. Their rules stand in sim-noon.ts, and no arena holds him: only the bell waits for them */ 'wend' | 'buttonby' | 'fathom' | /** World 4, the same */ 'dance' | 'weather' | 'sneeze'; /** the flowers Old Vigil keeps putting out */ flowers?: number[];
+export interface BossData { x0: number; x1: number; y: number; lamps: Pt[]; /** which boss; Mother Hush if absent */ who?: 'vigil' | 'tallow' | 'folderol' | /** World 3. Their rules stand in sim-noon.ts, and no arena holds him: only the bell waits for them */ 'wend' | 'buttonby' | 'fathom' | /** World 4, the same */ 'dance' | 'weather' | 'sneeze'; /** the flowers Old Vigil keeps putting out */ flowers?: number[]; /** World 4: so much higher the picture is in this fight */ lift?: number; /** and so much further to the right */ aside?: number;
   /** Where Captain Tallow drips when he is lit for the first (0) or second (1) time, and the steps it sets into. `solids` holds a `leaf` with that `wax` for each. */ wax?: { x0: number; x1: number; top: number; round: 0 | 1 }[] }
 /** An opening in the floor of a mirror level, at y = 0. */
 export interface Gate { x: number; w: number }

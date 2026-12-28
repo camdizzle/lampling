@@ -30,9 +30,10 @@ import { ARENA_SIGNS } from './levels/folds-arena';
 import { forgetGifts, gifts, readGifts } from './gifts';
 import { HOUSES, choose } from './houses';
 import { houseRoom } from './levels/houses';
-import { SEATED, WORLDS, indexOfLevel, level, isNight, isNoon, levelIndex, levels, useHouse, useLevel, worldOf, NIGHT_IDS, nightPlaces, type HouseKind, type LevelData } from './level';
+import { SEATED, WORLDS, indexOfLevel, level, isNight, isNoon, levelIndex, levels, useHouse, useLevel, worldOf, NIGHT_IDS, nightPlaces, TALL_IDS, tallPlaces, type HouseKind, type LevelData } from './level';
 import { ended, eraseData, keepMarks, keepRelic, keepSea, levelAt, loadGentle, loadSave, progressOf, record, setSpot, spotOf, store, storeGentle, worldOpen } from './save';
 import { DT, carry, create, step, type GameEvent, type Input, type VigilMode } from './sim';
+import { bout } from './sim-noon';
 import { nearFirst } from './sorting';
 import { Stage } from './stage';
 import { createTitleSky } from './title-sky';
@@ -320,7 +321,7 @@ export function draw(dt: number, paint = true) {
   if (!world) return;
   if (mode !== 'title') title = Math.max(0, title - dt * 0.9);
   if (s.won) dawn = Math.min(1, dawn + dt / 4.5);
-  const grown: typeof spots = []; if (!isNoon() && !isNight()) spots.forEach((b, i) => { const n = i - s.blooms.length, goal = (n < 0 ? s.blooms[i] : s.house ? s.house.gift : 3 - s.boss!.hp > n) ? (s.house ? 26 : 15) : 0; if (b.r < goal - 0.02) { b.r += (goal - b.r) * (1 - Math.exp(-2.2 * dt)); grown.push(b); } });
+  const grown: typeof spots = []; if (!isNoon() && !isNight()) spots.forEach((b, i) => { const n = i - s.blooms.length, goal = (n < 0 ? s.blooms[i] : s.house ? s.house.gift : (bout(s)?.parts ?? 3 - s.boss!.hp) > n) ? (s.house ? 26 : 15) : 0; if (b.r < goal - 0.02) { b.r += (goal - b.r) * (1 - Math.exp(-2.2 * dt)); grown.push(b); } });
   if (grown.length) paintLife(spots, grown);
   const k = acc / DT, far = Math.hypot(s.x - px, s.y - py) > 1, hx = far ? s.x : px + (s.x - px) * k, hy = far ? s.y : py + (s.y - py) * k;
   if (far) stage.snap(s.x, s.y);
@@ -353,7 +354,7 @@ function frame(now: number) {
 }
 // '#manual-harbor' opens a development build at that level; the test scripts then drive it frame by frame.
 const [, name = '', nth = '0'] = manual ? location.hash.split('-') : [], home = houseRoom(name, Number(nth) || 0); if (home) for (const web of [ONE, TWO, NIGHTS]) { const n = web.nodes.find(n => n.house === name); if (n) inside = web.kept(n.id); }
-if (manual && NIGHT_IDS.includes(name)) nightPlaces(true);
+if (manual && NIGHT_IDS.includes(name)) nightPlaces(true); if (manual && TALL_IDS.includes(name)) tallPlaces(true);
 const first = manual ? Math.max(0, levels.findIndex(l => l.id === location.hash.split('-')[1])) : 0;
 /** Builds what lies behind the title. This takes the browser's whole attention for a while, so the title and its line of waiting are let onto the screen first. */
 let begun = false;

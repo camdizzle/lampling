@@ -23,5 +23,5 @@ export const tobias: LevelData = {
     { kind: 'snuffer', x: 14, y: 0, range: 3, big: 2 }, { kind: 'skater', x: 51, y: 12, range: 1.8 }, { kind: 'moth', x: 71, y: 19.8, range: 1.6 }, { kind: 'skater', x: 77.5, y: 16.4, range: 1.6 }, { kind: 'kitefish', x: 101, y: 22, range: 1.4 }, { kind: 'kitefish', x: 132.6, y: 23.4, range: 1.2 }, { kind: 'moth', x: 179.2, y: 28, range: 1.4 },
   ],
   signs: [{ x: 3, y: 0, text: 'That is not a hill. It has laces.' }, { x: 100, y: 18, text: 'He is breathing. Jump when his waistcoat rises.' }, { x: 199.6, y: 25.6, text: 'Tickle him with a clock. Then hide behind a hair, quickly.' }],
-  boss: { who: 'sneeze', x0: 201, x1: 230, y: 25.6, lamps: [] }, sneeze: { clocks: pts([[219, 26.6], [213, 26.6], [221.5, 26.6]]), hides: [208.5, 225] },
+  boss: { who: 'sneeze', x0: 201, x1: 230, y: 25.6, lift: 1.9, aside: 6, lamps: [{ x: 209, y: 28 }, { x: 222, y: 29 }, { x: 238, y: 34 }] }, sneeze: { clocks: pts([[219, 26.6], [213, 26.6], [221.5, 26.6]]), hides: [208.5, 225] },
 };

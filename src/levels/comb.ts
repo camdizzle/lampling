@@ -26,5 +26,5 @@ export const comb: LevelData = {
     { kind: 'moth', x: 48.6, y: 4.6, range: 1.8 }, { kind: 'snuffer', x: 85, y: 8.6, range: 1.6 }, { kind: 'kitefish', x: 102.8, y: 13.2, range: 1.6 }, { kind: 'kitefish', x: 108.8, y: 13.6, range: 1.6 }, { kind: 'snuffer', x: 146.5, y: 2.2, range: 1.4 }, { kind: 'moth', x: 152, y: 2.6, range: 1.4 },
   ],
   signs: [{ x: 16, y: 0, text: 'Honey. You can swim in it, if you are patient.' }, { x: 64, y: 0, text: 'Up through the middle. Stroke by stroke.' }, { x: 163.5, y: 0, text: 'They are telling you something. Watch where they dance, then step on the same cells.' }],
-  boss: { who: 'dance', x0: 167, x1: 195, y: 0, lamps: [] }, dance: DANCE.map(x => ({ x, y: 2.2 })),
+  boss: { who: 'dance', x0: 167, x1: 195, y: 0, lamps: [172, 181, 190].map(x => ({ x, y: 3 })) }, dance: DANCE.map(x => ({ x, y: 2.2 })),
 };

@@ -74,5 +74,7 @@ export function noonTouch(s: State, emit: Emit): Touch | null {
 export function noonBack(s: State, out = false) { s.noon!.feet = s.y; for (const { rule } of survey()) rule.back?.(s, out); }
 /** Whether nobody holds the bell back any more. */
 export const noonOver = (s: State) => survey().every(({ rule }) => rule.over?.(s) ?? true);
+/** World 4's encounters: whether one is going on, and how many of its three parts are done. */
+export function bout(s: State): { on: boolean; parts: number } | null { const n = s.noon, q = n?.dance ?? n?.weather ?? n?.sneeze; if (!q) return null; return { on: q.mode !== 'sleep' && q.mode !== 'done', parts: q.mode === 'done' ? 3 : 'round' in q ? q.round : 'pot' in q ? q.pot : q.n }; }
 /** For the test player. */
 export const noonKey = (s: State) => { const n = s.noon; if (!n) return ''; survey(); return mine.map((r, i) => (r && Math.abs(level.solids[i].x + n.x[i] - s.x) < 14 + level.solids[i].w ? `${Math.round(n.x[i] * 2)}:${Math.round(n.y[i] * 2)}${noonGone(s, i) ? '-' : ''}` : '')).join('') + all.map(a => a.rule.key?.(s) ?? '').join('|'); };
