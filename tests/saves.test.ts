@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LevelRecord, SaveData } from '../src/contracts';
 import { WORLDS, indexOfLevel, levels, useLevel, worldOf } from '../src/level';
-import { PLAYED, node, reached } from '../src/boards/one/web';
+import { PLAYED, node, reached, stopOf } from '../src/boards/one/web';
 import { TWO } from '../src/boards/two/web';
 import { ended, eraseData, isOpen, keepMarks, loadSave, progressOf, record, setSpot, spotOf, store, worldOpen } from '../src/save';
 import { create } from '../src/sim';
@@ -33,7 +33,7 @@ describe.each([['without a number', undefined, FIRST], ['number 2', 2, SECOND]] 
 });
 describe('what old players see on the board', () => {
   const see = (done: number) => { box({ at: Math.max(0, done - 1), records: recs(FIRST.slice(0, done)) }); const s = loadSave(); return { s, seen: spots(s) }; };
-  it('only the Orchard finished: the fork, and the bridge still turned away', () => { const { seen } = see(1); for (const k of ['1', 'X', '2', '3']) expect(seen.has(k), k).toBe(true); for (const k of ['Z', '5', '6', 'K']) expect(seen.has(k), k).toBe(false); });
+  it('only the Orchard finished: the crossing and 2, and the bridge still turned away', () => { const { seen } = see(1); for (const k of ['1', 'X', '2']) expect(seen.has(k), k).toBe(true); for (const k of ['3', 'Z', '5', '6', 'K']) expect(seen.has(k), k).toBe(false); });
   it('Orchard and Glasshouse: the whole east bank but the Keep', () => { const { s, seen } = see(2); for (const k of ['Z', 'C', '5', '6', 'W']) expect(seen.has(k), k).toBe(true); expect(seen.has('K')).toBe(false); expect(open(s, 'harbor')).toBe(true); });
   it('three finished: the way to the Nest too', () => { const { seen } = see(3); for (const k of ['Y', 'A', '4', 'N', 'Z', '6']) expect(seen.has(k), k).toBe(true); expect(seen.has('K')).toBe(false); });
   it('all four: the Keep and World 2 are open, and 2, 3 and 4 are new roads', () => { const { s, seen } = see(4); expect(seen.has('K')).toBe(true); expect(open(s, 'reef')).toBe(true); for (const k of ['2', '3', '4']) { expect(seen.has(k), k).toBe(true); expect(progressOf(s).done.has(k)).toBe(false); } expect(open(s, 'downs')).toBe(true); });
@@ -46,11 +46,14 @@ describe('a new save', () => {
   const finish = (d: SaveData, k: string) => { useLevel(at(k)); return record(d, at(k), create()).opened.map(id); };
   it('starts at the hook with one place open', () => { box(null); const s = loadSave(); expect(s.spot).toBe('start'); expect(levels.map(l => l.id).filter(k => open(s, k))).toEqual(['orchard']); });
   it('tells what each lamp opens, once', () => {
-    box(null); let s = loadSave(); expect(finish(s, 'orchard')).toContain('downs'); expect(finish(s, 'orchard')).toEqual([]); s = loadSave(); expect(finish(s, 'downs')).not.toContain('glasshouse');
-    const r = (useLevel(at('nest')), record(s, at('nest'), create())); expect(r.opened.map(id)).toEqual(['glasshouse', 'harbor']); expect([r.first, r.gates]).toEqual([true, ['bridge']]);
-    expect(finish(s, 'harbor')).toEqual([]); expect(finish(loadSave(), 'glasshouse')).toEqual(['hauler']); expect(open(loadSave(), first)).toBe(false); expect(finish(loadSave(), 'hauler')).toEqual([first]); expect(finish(loadSave(), first)).toEqual(['sheep']);
+    box(null); let s = loadSave(); expect(finish(s, 'orchard')).toContain('downs'); expect(finish(s, 'orchard')).toEqual([]); s = loadSave(); expect(finish(s, 'downs')).toEqual(['sorting']); expect(finish(s, 'sorting')).toEqual(['fall']); expect(finish(s, 'fall')).toEqual(['nest']);
+    const r = (useLevel(at('nest')), record(s, at('nest'), create())); expect(r.opened.map(id)).toEqual(['glasshouse']); expect([r.first, r.gates]).toEqual([true, ['bridge']]);
+    expect(finish(s, 'glasshouse')).toEqual(['harbor']); expect(finish(loadSave(), 'harbor')).toEqual(['hauler']); expect(open(loadSave(), first)).toBe(false); expect(finish(loadSave(), 'hauler')).toEqual([first]); expect(finish(loadSave(), first)).toEqual(['sheep']);
   });
-  it('the Nest may be done before the Downs, and nothing is ever stuck', () => { box(null); const s = loadSave(); expect(open(s, 'nest')).toBe(false); for (const k of ['orchard', 'sorting', 'nest', 'harbor', 'glasshouse']) { expect(open(s, k), k).toBe(true); finish(s, k); } expect(spots(s).has('K')).toBe(true); expect(open(s, 'downs')).toBe(true); });
+  it('whoever did the Nest before the Downs, when that could be done, keeps every way he had', () => {
+    for (const list of [['orchard', 'sorting'], ['orchard', 'downs', 'nest'], ['orchard', 'sorting', 'nest', 'harbor'], ['orchard', 'sorting', 'nest', 'glasshouse', 'harbor', 'hauler']]) { box({ v: 3, place: list.at(-1), spot: stopOf(list.at(-1)!), open: [], walked: [], records: recs(list) }); const s = loadSave(); expect(s.spot, list.join()).toBe(stopOf(list.at(-1)!)); for (const k of ['downs', ...list]) expect(open(s, k), `${k} with ${list}`).toBe(true); again(s); }
+  });
+  it('whoever stands at 3 with 2 still dark, and has not lit it, waits at 1', () => { box({ v: 3, place: 'sorting', spot: '3', open: [], walked: ['start-1', '1-X', 'X-3'], records: recs(['orchard']) }); const s = loadSave(); expect(s.spot).toBe('1'); expect(open(s, 'sorting')).toBe(false); expect(open(s, 'downs')).toBe(true); again(s); });
   it('remembers his square and his roads by name', () => { box(null); const s = loadSave(); finish(s, 'orchard'); s.spot = 'X'; s.walked = ['start-1', '1-X']; const t = again(s); expect([t.spot, id(t.at)]).toEqual(['X', 'orchard']); });
   it('the level list may grow: his place goes by name, not by number', () => { box({ v: 3, at: 1, place: 'legs', spot: 'K', open: ['bridge'], records: recs(SECOND) }); expect(id(loadSave().at)).toBe('legs'); });
   it('World 2 stays open once it was, whatever is asked for it later', () => { box(null); const s = loadSave(); for (const k of ['orchard', 'nest', 'glasshouse', 'harbor', 'hauler']) finish(s, k); expect(loadSave().open).toContain(first); });
@@ -62,12 +65,12 @@ describe('a new save', () => {
   it('a level this page does not know yet keeps its record', () => { box({ v: 3, place: 'orchard', spot: '1', records: { ...recs(['orchard']), hauler: rec() } }); const s = loadSave(); store(s); expect(loadSave().records.hauler).toEqual(rec()); });
   it('a dark numbered stop blocks somebody new, by either road', () => {
     box(null); const s = loadSave(); finish(s, 'orchard'); for (const k of ['A', 'Y', '4', 'N', 'Z']) expect(spots(s).has(k), k).toBe(false);
-    finish(s, 'downs'); for (const k of ['A', 'Y', '4', 'N']) expect(spots(s).has(k), k).toBe(true); expect(spots(s).has('B')).toBe(false); // the house behind the Falling Wood
-    box(null); const t = loadSave(); finish(t, 'orchard'); finish(t, 'sorting'); expect(spots(t).has('N')).toBe(true); expect(spots(t).has('A')).toBe(true); expect(spots(t).has('Z')).toBe(false);
+    finish(s, 'downs'); for (const k of ['A', '3']) expect(spots(s).has(k), k).toBe(true); for (const k of ['Y', '4', 'N']) expect(spots(s).has(k), k).toBe(false); // the house does not lead round 3
+    finish(s, 'sorting'); for (const k of ['Y', '4']) expect(spots(s).has(k), k).toBe(true); for (const k of ['B', 'N', 'Z']) expect(spots(s).has(k), k).toBe(false);
   });
-  it('a stop he walked through before its level was made never shuts behind him', () => {
+  it('a stop he walked through before its level was made: the levels open in their order for him too, and he loses only his place', () => {
     const was = { v: 3, at: 0, place: 'nest', spot: 'N', open: [], records: recs(['orchard']) };
-    box({ ...was, walked: ['start-1', '1-X', 'X-3', '3-Y', 'Y-N'] }); const t = loadSave(); expect(spots(t).has('N')).toBe(true); expect(t.spot).toBe('N'); expect(open(t, 'sorting')).toBe(true); expect(progressOf(t).done.has('3')).toBe(false); expect(open(again(t), 'nest')).toBe(true);
+    box({ ...was, walked: ['start-1', '1-X', 'X-3', '3-Y', 'Y-N'] }); const t = loadSave(); expect(spots(t).has('N')).toBe(false); expect(t.spot).toBe('1'); expect(open(t, 'downs')).toBe(true); expect(progressOf(t).done.has('3')).toBe(false); again(t);
     box({ ...was, walked: ['start-1', '1-X', 'X-3'] }); expect(spots(loadSave()).has('Y')).toBe(false); // only up to it
   });
   it('whoever finished the old World 1 can sail at once, and has World 2 before the ship and after', () => {
@@ -128,8 +131,8 @@ describe('World 2 becomes a board', () => {
     const s = load(now(WORLD1, ['reef'], 'reef')); finish(s, 'stare'); expect(isles(s)).toEqual(['H', 'R']); for (const k of ['sheep', 'folds']) finish(s, k); expect(isles(loadSave())).toEqual(['H', 'R']); finish(s, 'stones'); expect(isles(s)).toEqual(['R']); expect(feet(s).has('H')).toBe(true); finish(s, 'hours'); expect(isles(s)).toEqual(['R']); finish(s, 'toes'); expect(isles(s)).toEqual([]);
   });
   it('somebody new gets no islands, however he goes on, and the board is there from the end of the ship', () => {
-    box(null); let s = loadSave(); for (const k of ['orchard', 'sorting', 'nest', 'glasshouse', 'harbor', 'hauler']) finish(s, k); s = loadSave(); expect([isles(s), spotOf(s, 1), open(s, 'stare'), open(s, 'reef')]).toEqual([[], 'start', true, false]);
-    for (const k of ['stare', 'sheep', 'folds', 'stones', 'hours', 'flats', 'reef', 'legs']) { expect(open(s, k), k).toBe(true); finish(s, k); s = loadSave(); expect(isles(s), k).toEqual([]); } expect(p2(s).known!.size).toBe(0); expect(ended(s, 1)).toBe(true);
+    box(null); let s = loadSave(); for (const k of WORLDS[0].map(i => levels[i].id)) finish(s, k); s = loadSave(); expect([isles(s), spotOf(s, 1), open(s, 'stare'), open(s, 'reef')]).toEqual([[], 'start', true, false]);
+    for (const k of ['stare', 'sheep', 'folds', 'stones', 'hours', 'flats', 'toes', 'reef', 'legs']) { expect(open(s, k), k).toBe(true); finish(s, k); s = loadSave(); expect(isles(s), k).toEqual([]); } expect(p2(s).known!.size).toBe(0); expect(ended(s, 1)).toBe(true);
   });
   it('an unknown level, a damaged board and unknown marks do no harm', () => {
     const odd = load({ ...now(WORLD1, ['reef']), records: { ...recs([...WORLD1, 'reef']), later: rec() }, open: ['bridge', 'reef', 'mark:two.gone', 'known:two.nowhere', 'mark:other.x', 'known:two'] }); expect(odd.records.later).toEqual(rec()); expect(isles(odd)).toEqual(['H', 'R']); expect(p2(odd).marks!.size).toBe(0); twice(odd);

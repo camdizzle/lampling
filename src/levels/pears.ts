@@ -28,18 +28,18 @@ block(27, 30, 4.4, D); nettle(31, B, 2.6, 4); block(38.4, 42, 2.6, 3.4); nettle(
 block(42, 43.2, -2.4, D); block(43.2, 47.2, 3.2, 4); block(51.2, 55.2, 3.2, 4); curtain(47.4, 2.7, 3.6, 1.9); block(49.4, 55.2, 8, 8.8); leaf(51.4, 55.2, L); block(55.2, 62, B, D);
 // Down with the stream and up in the glass, twice.
 block(68, 71, 0, D);
-block(77, 79.6, B, 2.4); curtain(76.7, 2.4, 0.8, 3.4); curtain(78.9, 2.4, 0.7, 3.4); curtain(76.7, 5.8, 2.9, 0.6); nettle(83.8, 2.4, 1.2, 2); block(85, 88.2, 0.6, D);
-block(96, 98.4, B, 3.4); nettle(96.6, 3.4, 1.2, 0.8);
+block(77, 79.6, B, 2.4); curtain(76.7, 2.4, 0.8, 3.4); curtain(78.9, 2.4, 0.7, 3.4); curtain(76.7, 5.8, 2.9, 0.6); nettle(83.8, 2.4, 1.2, 1.3); block(85, 88.2, 0.6, D);
+block(96, 98.4, B, 3.4);
 // 2. The chute with its three curtains, the round room, and the well out of it.
 block(101, 103, -1, D); block(103, 106, -1, 4.6); block(110, 115, B, 4.6); block(113, 115, 4.6, D); block(103, 106, 9.8, D); block(110, 113, 9.8, D); leaf(108.6, 110, L); for (const y of [-0.6, 1.2, 3]) curtain(106.1, y, 3.8, 0.9);
 // 3. Behind the glade the second hollow tree: three floors, each open on the other side.
-block(129, 130.2, -2.6, D); block(134.2, 142.2, 0.2, 1); block(130.2, 138.2, 4.2, 5); block(134.2, 142.2, 8.2, 9); curtain(130.4, 0, 3.6, 1.6); curtain(138.4, 8, 3.6, 1.6); nettle(134.6, 5, 2.2, 0.9); leaf(138.6, 142.2, L); block(142.2, 148, B, D);
+block(129, 130.2, -2.6, D); block(134.2, 142.2, 0.2, 1); block(130.2, 138.2, 4.2, 5); block(134.2, 142.2, 8.2, 9); curtain(130.4, 0.4, 3.6, 1.2); curtain(138.4, 8, 3.6, 1.6); nettle(134.6, 5, 2.2, 0.9); leaf(138.6, 142.2, L); block(142.2, 148, B, D);
 // 4. Down once more by hand, and into the last one.
 block(148, 152.4, 3.4, 4.2); nettle(148.2, 4.2, 3.8, 1.3); block(157, 161, -1.2, -0.4); nettle(149.6, B, 3, 2.2);
 /** Under the last tree, where no glass would ever go. */
 export const CELLAR = { x0: 164, x1: 176.2, y0: -11, y1: -7.4 };
 block(161, 162.2, -2.6, D); block(CELLAR.x0, 172.6, CELLAR.y1, B); block(175.4, CELLAR.x1, CELLAR.y1, B); block(CELLAR.x0, 204, -40, CELLAR.y0); nettle(169.6, -8.7, 1.4, 1.3); nettle(167, CELLAR.y0, 1.4, 1.3);
-block(166.2, 176.2, 0, 0.8); curtain(162.4, -0.2, 3.6, 1.6); block(162.2, 168.8, 4, 5); block(170.3, 176.2, 4, 5); block(162.2, 172.2, 8.6, 9.4); curtain(172.4, 8.4, 3.6, 1.6); leaf(173, 176.2, L); block(176.2, 204, CELLAR.y0, D); block(204, 212, -40, 46);
+block(166.2, 176.2, 0, 0.8); curtain(162.4, 0.2, 3.6, 1.2); block(162.2, 168.6, 4, 5); block(170.4, 176.2, 4, 5); block(162.2, 172.2, 8.6, 9.4); curtain(172.4, 8.4, 3.6, 1.2); leaf(173, 176.2, L); block(176.2, 204, CELLAR.y0, D); block(204, 212, -40, 46);
 
 const at = (x: number, y: number): Pt => ({ x, y }), hang = (x: number, y: number, tree: number): Pt => ({ x, y, tree }), brolly = (x: number, y: number, range: number, phase?: number): Spawn => ({ kind: 'brolly', x, y, range, ...(phase === undefined ? {} : { phase }) });
 /** The six of the glade, from the lowest note up. */
@@ -49,7 +49,7 @@ export const pears: LevelData = {
   start: at(0, D), solids, thorns, tide: { start: W }, goal: at(196, D),
   frames: [{ x0: -30, x1: 210, y0: -12.4, y1: 19.4, high: 13.4 }],
   winds: [{ x: 62, y: -3.4, w: 6, h: 15, vy: -5, sea: true }, { x: 79.6, y: -3.4, w: 5.4, h: 14, vy: -5, sea: true }],
-  globes: [hang(20.6, 0.9, 0), hang(48.4, -2.8, 1), hang(74, -2.8, 2), hang(91.6, -2.8, 2), hang(108, -3.4, 3), ...SIX.map(([x, y]) => hang(x, y, 4)), hang(139, -3, 5), hang(170.8, -3, 6), hang(165.6, 6.4, 6)],
+  globes: [hang(20.6, 0.9, 0), hang(48.4, -2.8, 1), hang(74, -2.8, 2), hang(91.6, -2.8, 2), hang(108, -3.4, 3), ...SIX.map(([x, y]) => hang(x, y, 4)), hang(135.6, -3, 5), hang(167.2, -3, 6), hang(165.6, 6.4, 6)],
   blooms: [at(4, D), at(18, -1.5), at(45.4, B), at(69.5, B), at(90, B), at(112, 4.6), at(125.4, B), at(134, B), at(174.6, 0.8), at(183, D)],
   posts: [at(58.6, D), at(113.4, D), at(145.4, D), at(155.6, B)],
   relics: [at(78.3, 3.9), at(104.4, 6.2), at(165.4, -9.4)],

@@ -33,17 +33,17 @@ export const THREE = createWeb({
     { a: '3', b: 'D', via: [[14,10],[15,10],[16,10],[17,10],[17,9],[17,8],[17,7]] },
     { a: 'D', b: 'X', via: [[17,5]] },
     { a: 'X', b: '4', via: [[16,4],[15,4]], gate: 'stones', bare: true },
-    { a: 'X', b: '5', via: [[17,3],[17,2],[17,1],[17,0],[16,0]], gate: 'beds', bare: true },
-    { a: '4', b: '6', via: [[14,3],[14,2],[13,2],[12,2],[11,2]] },
+    { a: 'X', b: '5', via: [[17,3],[17,2],[17,1],[17,0],[16,0]], gate: 'beds', bare: true, after: '4' },
+    { a: '4', b: '6', via: [[14,3],[14,2],[13,2],[12,2],[11,2]], after: '5' },
     { a: '5', b: '6', via: [[14,0],[13,0],[12,0],[11,0]] },
     { a: '6', b: 'Y', via: [[10,1],[9,1],[8,1]] },
     { a: 'Y', b: '7', via: [[6,1],[5,1],[4,1],[3,1]] },
-    { a: 'Y', b: '8', via: [[7,2]], bare: true },  // always open: at low sea a path down, at high sea her lifeboats
+    { a: 'Y', b: '8', via: [[7,2]], bare: true, after: '7' },  // open at any sea: at low sea a path down, at high sea her lifeboats
     { a: '7', b: 'W', via: [[2,2],[2,3]] },
-    { a: 'W', b: 'M', via: [[1,4]] },
+    { a: 'W', b: 'M', via: [[1,4]], after: '8' },
     { a: 'W', b: 'Z', via: [[2,5],[2,6],[3,6],[4,6],[5,6],[6,6]] },
     { a: '8', b: 'Z', via: [[7,4],[7,5]] },
-    { a: 'Z', b: '9', via: [[8,6],[9,6],[10,6],[11,6]] },
+    { a: 'Z', b: '9', via: [[8,6],[9,6],[10,6],[11,6]], after: '8' },
     { a: '9', b: 'K', via: [[12,5],[12,4],[11,4],[10,4]], gate: 'trail', bare: true },
     { a: 'M', b: 'start', via: [[0,5],[0,6],[0,7],[0,8],[0,9],[0,10]], gate: 'coats', bare: true },
     { a: '2', b: 'T', via: [[7,10],[7,9]], gate: 'sea', bare: true, takes: 1.8 },
@@ -58,9 +58,9 @@ export const THREE = createWeb({
     home: { needs: ['9'], sea: 1, head: 'The empty bed', why: p => (p.done.has('9') ? ASHORE : 'You can hear water down there. Not yet.') },
     trail: { needs: ['9'], why: (_, from) => (from === '9' ? SHUT : 'Somebody very large used to sit here.') }, coats: { needs: ['M'], head: 'Not this way yet', why: () => SHUT },
   },
-  shut: SHUT, marks: ['rung', 'deep', 'followed'],
-  // It has just come (1), it stays so that the bed can float (2), the ferry lies in the grass (3), the bell is his (D); then by turns. For the end it is there: she walks in along the lane.
-  tide: { lit: { '1': 1, '2': 1, '3': 0, D: 1, K: 1 }, bell: 'D', ring: 'Ring for the sea', out: ['T', 'P'], head: 'The bell', why: 'Not while you are out on it.' },
-  passed: { '4': ['5','6'], '5': ['4','6'], '7': ['8','9'], '8': ['7','9'], M: ['9','K'] },
+  shut: SHUT, order: id => `This road opens when somebody is up at ${id}.`, marks: ['rung', 'deep', 'followed'],
+  // It has just come (1), it stays so that the bed can float (2), the ferry lies in the grass (3), the bell is his (D), it stays low so that he can walk back over the stones (4), the beds have brought him (5); then by turns. For the end it is there: she walks in along the lane.
+  tide: { lit: { '1': 1, '2': 1, '3': 0, D: 1, '4': 0, '5': 0, K: 1 }, bell: 'D', ring: 'Ring for the sea', out: ['T', 'P'], head: 'The bell', why: 'Not while you are out on it.' },
+  passed: { '4': ['5','6'], '5': ['6'], '7': ['8','9'], '8': ['9'], M: ['9','K'] },
   back: { stop: 'start', dir: 'up' }, onward: { stop: 'K', dir: 'left' },
 });

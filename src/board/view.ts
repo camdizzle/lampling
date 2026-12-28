@@ -91,7 +91,7 @@ export function createBoard(def: BoardDef): BoardView {
   function follow(path: Way[], id: string): Reply { queue = path.slice(); if (!now && queue.length) start(queue.shift()!); return { kind: 'walk', to: id }; }
   function refuse(w: Way): Reply { [leanX, leanZ] = OFF[w.dir]; lean = 1; view.onSound('refuse', 0); return shut(w.to, ROADS[w.road]); }
   /** Why he cannot go there by this road. */
-  function shut(to: string, r: Road): Reply { const head = gateOpen(p, r) && web.dry(p, r) ? undefined : web.gates[r.gate!].head; return { kind: 'shut', to, why: reason(p, r, spot), ...(head ? { head } : {}) }; }
+  function shut(to: string, r: Road): Reply { const head = web.due(p, r) || (gateOpen(p, r) && web.dry(p, r)) ? undefined : web.gates[r.gate!].head; return { kind: 'shut', to, why: reason(p, r, spot), ...(head ? { head } : {}) }; }
 
   /** Something carries him, and long enough that it may be cut short. */
   const carried = () => !!now && (ROADS[now.road].takes ?? 0) >= VOYAGE;

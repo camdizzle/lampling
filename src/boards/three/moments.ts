@@ -11,7 +11,7 @@ const make = (name: string, done: string, at: string, way: string, more: Partial
   const lit = done.split(' ').filter(Boolean), stops = lit.filter(k => THREE.played.includes(k)), sea = stops.reduce<0 | 1>((s, k) => THREE.seaAfter(k, s), 0);
   return { name, done: lit, at, walked: way ? walk(...way.split(' ')) : [], relics: Object.fromEntries(stops.map((k, i) => [k, 1 + (i % 3)])), marks: [], sea, ...more };
 };
-const TOD = 'start 1 2 3 D', TOX = `${TOD} X`, WET = `${TOX} 5 6 Y`, DRY = `${TOX} 4 6 Y`, ISLES = '2 T P', RUNG = { marks: ['rung'] }, DEEP = { marks: ['rung', 'deep'] }, ALL = ['rung', 'deep', 'followed'];
+const TOD = 'start 1 2 3 D', TOX = `${TOD} X`, ON = `${TOX} 4 X 5 6 Y`, FAR = `${ON} 7 Y 8`, ISLES = '2 T P', RUNG = { marks: ['rung'] }, DEEP = { marks: ['rung', 'deep'] }, ALL = ['rung', 'deep', 'followed'];
 const joined = (...ways: string[]) => [...new Set(ways.flatMap(w => walk(...w.split(' '))))];
 export const MOMENTS: Record<string, Preset> = {
   new: make('New', '', 'start', ''),
@@ -24,12 +24,14 @@ export const MOMENTS: Record<string, Preset> = {
   bell: make('The bell', '1 2 3 D T', 'D', `${TOD} 3 2 T`),
   fork: make('Stones and beds', '1 2 3 D T', 'X', `${TOX} D 3 2 T`),
   low: make('Rung away', '1 2 3 D T', 'X', `${TOX} D 3 2 T`, { ...RUNG, sea: 0 }),
-  letters: make('Letters', '1 2 3 D T 5 6', '6', `${TOX} 5 6 5 X D T`, RUNG),
-  halfway: make('Halfway', '1 2 3 D T 5 6 7', 'W', `${WET} 7 W`, RUNG),
-  coats: make('The coats', '1 2 3 D T 5 6 7 M', 'M', `${WET} 7 W M`, RUNG),
-  deep: make('The Deep End', '1 2 3 D 4 6 8', '8', `${DRY} 8`, DEEP),
-  trail: make('The trail', '1 2 3 D T 4 6 8 9', '9', `${DRY} 8 Z 9`, DEEP),
-  last: make('Last', '1 2 3 D 5 6 7 M 8 4 9 T P', 'K', '', { marks: ALL, walked: joined(`${WET} 7 W M`, `${DRY} 8 Z 9 K`, `W Z T P`, '2 T D') }),
-  left: make('Some left out', '1 2 3 D 4 6 7 9 K', 'K', `${DRY} 7 W Z 9 K`, { marks: ['rung', 'followed'] }),
-  done: make('Done', '1 2 3 D 5 6 7 M 8 4 9 K T P', 'K', '', { marks: ALL, walked: joined(`${WET} 7 W M start`, `${DRY} 8 Z 9 K`, `W Z T P`, '2 T D') }),
+  over: make('Over the beds next', '1 2 3 D T 4', 'X', `${TOX} 4 X D 3 2 T`, { ...RUNG, sea: 1 }),
+  letters: make('Letters', '1 2 3 D T 4 5 6', '6', `${TOX} 4 X 5 6 5 X D T`, RUNG),
+  halfway: make('Halfway', '1 2 3 D T 4 5 6 7', 'W', `${ON} 7 W`, RUNG),
+  coats: make('The coats', '1 2 3 D T 4 5 6 7 8 M', 'M', `${FAR} Z W M`, DEEP),
+  deep: make('The Deep End', '1 2 3 D 4 5 6 7 8', '8', FAR, DEEP),
+  trail: make('The trail', '1 2 3 D T 4 5 6 7 8 9', '9', `${FAR} Z 9`, DEEP),
+  last: make('Last', '1 2 3 D 4 5 6 7 8 M 9 T P', 'K', '', { marks: ALL, walked: joined(`${ON} 7 W M`, `${FAR} Z 9 K`, `W Z T P`, '2 T D') }),
+  // From before the levels opened in their order.
+  left: make('Some left out', '1 2 3 D 4 6 7 9 K', 'K', `${TOX} 4 6 Y 7 W Z 9 K`, { marks: ['rung', 'followed'] }),
+  done: make('Done', '1 2 3 D 4 5 6 7 8 M 9 K T P', 'K', '', { marks: ALL, walked: joined(`${ON} 7 W M start`, `${FAR} Z 9 K`, `W Z T P`, '2 T D') }),
 };

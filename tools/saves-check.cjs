@@ -20,7 +20,7 @@ const SAVES = {
   new: { save: null, title: /^The Great Lamps are out/ },
   broken: { save: '{"records":[1,2', title: /^The Great Lamps are out/, fresh: true },
   'one-started': { save: { at: 0, records: { orchard: { done: false, time: 0, blooms: 2, motes: 9, relics: [true, false, false] } } }, title: /^The Great Lamps are out/, fresh: true },
-  one: { save: old(1, 1, 'orchard'), title: BACK, spot: '1', walk: [[R, 'X'], [R, BRIDGE], [L, '2'], [L, ON], [R, 'X'], [U, '3'], [U, ON]], enter: 'sorting' },
+  one: { save: old(1, 1, 'orchard'), title: BACK, spot: '1', walk: [[R, 'X'], [R, BRIDGE], [U, 'This road opens when lamp 2 is lit.'], [L, '2'], [L, ON]], enter: 'downs' },
   'one-ahead': { save: old(1, 1, 'glasshouse'), title: BACK, spot: '1', walk: [[R, 'X'], [D, '1']], enter: 'orchard' },
   two: { save: old(1, 2, 'harbor'), title: BACK, spot: '6', walk: [[R, 'W'], [R, '6'], [L, 'Z'], [U, '5'], [L, 'Z'], [L, 'X'], [L, '2']], enter: 'downs' },
   three: { save: old(1, 3, 'nest'), title: BACK, spot: 'N', walk: [[L, 'Y'], [U, '4'], [R, 'Y'], [L, 'A'], [R, 'A'], [U, 'Y'], [D, '3'], [R, 'X'], [R, 'Z'], [D, 'C'], [U, 'Z'], [R, '6'], [R, 'W'], [U, 'Somebody is still curled round the great wheel.']], still: 'W' },
@@ -43,12 +43,15 @@ const SAVES = {
   // World 2 finished before there was a World 3, as the page of that day wrote it: the steps in the hole are lit, and nothing else has changed
   legs: { save: finished(), title: /^The lamps are lit and Old Vigil is asleep\. Somewhere below, the sea is not\.$/, at: true, beyond: true, two: 'K', walk2: [], three: true, tally: 'Good night.' },
   // World 3, half way: rung for the sea; by a page that did not know of the sea; on the islet with a sea that is nonsense; and all of it
-  night: { save: finished(['town', 'beds', 'ferry', 'doors'], { spot: 'X', walked: [], sea: 0 }), title: /Somewhere below, the sea is not\.$/, night: ['X', 0], tally: '8 places still asleep', walk3: [[L, '4'], [R, 'X'], [U, 'The beds are lying in the grass.'], ['ShiftLeft', 'X'], [U, '5']] },
-  'night-older': { save: finished(['town', 'beds', 'ferry', 'doors'], { spot: 'X', walked: [] }), title: /the sea is not\.$/, night: ['X', 1], tally: '8 places still asleep', walk3: [[U, '5']] },
+  night: { save: finished(['town', 'beds', 'ferry', 'doors'], { spot: 'X', walked: [], sea: 0 }), title: /Somewhere below, the sea is not\.$/, night: ['X', 0], tally: '8 places still asleep', walk3: [[L, '4'], [R, 'X'], [U, 'This road opens when somebody is up at 4.']] },
+  'night-older': { save: finished(['town', 'beds', 'ferry', 'doors'], { spot: 'X', walked: [] }), title: /the sea is not\.$/, night: ['X', 1], tally: '8 places still asleep', walk3: [['ShiftLeft', 'X'], [L, '4']] },
+  'night-beds': { save: finished(['town', 'beds', 'ferry', 'doors', 'upstairs'], { spot: '4', walked: [], sea: 0 }), title: /the sea is not\.$/, night: ['4', 0], tally: '7 places still asleep', walk3: [[U, 'This road opens when somebody is up at 5.'], [R, 'X'], [U, 'The beds are lying in the grass.'], ['ShiftLeft', 'X'], [U, '5']] },
+  // from before the levels opened in their order: 5 without 4, and on to 6
+  'night-round': { save: finished(['town', 'beds', 'ferry', 'doors', 'pears'], { spot: '5', walked: [], sea: 1 }), title: /the sea is not\.$/, night: ['5', 1], tally: '7 places still asleep', walk3: [[L, '6'], [U, '5'], [R, 'X']] },
   'night-islet': { save: finished(['town', 'beds', 'ferry'], { spot: 'T', walked: [], sea: 7 }), title: /the sea is not\.$/, night: ['T', 1], tally: '9 places still asleep', walk3: [[D, '2'], [R, '3']] },
   morning: { save: finished(NIGHT, { spot: 'K', walked: [], sea: 1 }), title: /^Good morning\. She is sitting where she always sat\.$/, night: ['K', 1], tally: 'Good morning.', walk3: [[R, '9'], [U, 'K']] },
-  now: { save: { v: 3, at: 99, place: 'nest', spot: 'Y', walked: ['start-1', '1-X', 'X-3', '3-Y', 'no-such'], open: ['pass:3'], records: { ...records(['orchard']), sorting: record } }, title: BACK, spot: 'Y', walk: [[R, 'N'], [L, 'Y']] },
-  lost: { save: { v: 3, at: 2, place: 'gone', spot: 'gone', records: records(['orchard', 'downs']) }, title: BACK, spot: '2', walk: [[L, 'A'], [U, 'Y'], [R, 'N']], enter: 'nest' },
+  now: { save: { v: 3, at: 99, place: 'nest', spot: 'Y', walked: ['start-1', '1-X', 'X-3', '3-Y', 'no-such'], open: ['pass:3'], records: { ...records(['orchard']), sorting: record } }, title: BACK, spot: 'Y', walk: [[R, 'This road opens when lamp 4 is lit.'], [U, '4']] },
+  lost: { save: { v: 3, at: 2, place: 'gone', spot: 'gone', records: records(['orchard', 'downs']) }, title: BACK, spot: '2', walk: [[L, 'A'], [U, 'This road opens when lamp 3 is lit.'], [R, '2'], [R, 'X'], [U, '3']], enter: 'sorting' },
 };
 let step = 'the start', page, faults = []; const t0 = Date.now(); // where it was, should it stop; STEPS=1 prints each
 (async () => {
