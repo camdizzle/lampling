@@ -15,10 +15,10 @@ Play: https://lampling.camwow.tv
 
 `site/` is the website and is kept in Git on purpose: the server only copies files and needs no Node.js.
 
-1. Change the source on a branch, run `npm run build:site`, and commit the source and `site/` together. Open a pull request.
+1. Change the source on a branch, run `npm run build:site`, and commit the source and `site/` together. Raise `version` in `package.json` and `package-lock.json` first: the title screen shows it, which is how a release is recognised on the live site. Open a pull request.
 2. When the owner has approved it, merge it into `main`. That alone does not change the website.
 3. Call the Plesk webhook URL of the repository. Plesk then pulls `main` and copies it to the server. The URL is kept out of this repository, because whoever has it can start a deploy.
-4. Check https://lampling.camwow.tv.
+4. Check that https://lampling.camwow.tv shows the new version.
 
 To undo a release, `git revert` it, merge that, and call the webhook again.
 

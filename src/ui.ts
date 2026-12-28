@@ -8,6 +8,7 @@ import type { UI, UIHandlers } from './contracts';
 import type { Dir } from './board/web';
 import type { GameEvent, State } from './sim';
 import { endWords, greeting } from './world-words';
+import { version } from '../package.json';
 
 /** 'busy' is the covered moment between two places: nothing is listened to. 'scene' is the closing scene: only skipping is. */
 type Mode = 'title' | 'map' | 'play' | 'paused' | 'scene' | 'end' | 'busy';
@@ -67,6 +68,7 @@ const HTML = `
     <p class="lp-keys for-touch">Left thumb runs, right thumb jumps.</p>
     <p class="lp-keys for-pad">Run with the left stick, jump with the bottom button.</p>
   </div>
+  <small class="lp-version">v${version}</small>
 </section>
 
 <section class="lp-hud" aria-label="Progress">
