@@ -17,6 +17,9 @@ type Part = { o: THREE.Object3D; x: number; far?: number; tick(s: State, f: Fram
 /** Iron with a cold edge, its warm rivets, what glows, char, and the pale rim by which a foothold is seen in the dark. */
 const IRON = metalOf(0x2c3048, 0x8a93b8), RIVET = metalOf(0x8a4a2c, 0xf0a868), EMBER = 0xff7a3a, RIM = 0xb8c4ea;
 const char = (a: number, b: number): ColFn => { const w = woodCol(a, b); return (x, y, z, q) => { w(x, y, z, q); if (noise(x * 2.3, y * 4, z * 2) > 0.62) q.multiplyScalar(0.6); }; };
+/** One night balloon: patched, dark, with a small fire under it. */
+const balloon = (m: Mesher, R: number, y: number, k: number) => { const cs = [[0x2c3a6c, 0x5a74b4], [0x5c2a58, 0xa85a92], [0x1f5a66, 0x4c9ca4]][k % 3]; m.add(lathe([[0.16, -1.25], [0.3, -1.12], [0.62, -0.72], [0.92, -0.2], [1, 0.22], [0.88, 0.64], [0.52, 0.94], [0, 1.04]], 24).scale(R, R, R).translate(0, y, -0.5), (x, Y, z, q) => { const a = (Math.atan2(z + 0.5, x) / TAU + 1) * 8, s = Math.floor(a) % 2; mixc(q, cs[0], cs[1], 0.25 + 0.75 * s); q.lerp(new THREE.Color(0xff9a5a), 0.75 * smoothstep(-(Y - y) / R, 0.35, 1.2)); if (Math.abs(a % 1 - 0.5) > 0.46) q.set(0xd8b074); }); m.add(new THREE.TorusGeometry(R * 1.0, 0.05, 5, 26).rotateX(1.57).translate(0, y + R * 0.2, -0.5), 0xd8b074); };
+const basket: ColFn = (x, y, z, q) => { mixc(q, 0x5a4048, 0xb48a6c, 0.5 + 0.5 * Math.sin((x + z) * 15) * Math.sin(y * 24)); };
 
 export function createExtras(): Extras {
   const under = organExtras({ skip: ['ferry', 'plug', 'vane', 'thorns', 'brights', 'stops'], bout: createDuskBout, water: [0x4a6a9c, 0x0a0e24] }), group = new THREE.Group(), parts: Part[] = [], firm = sceneMat({ roughness: 0.6 }, { rim: 0.5 }); group.add(under.group);
@@ -47,9 +50,6 @@ export function createExtras(): Extras {
     const heat = made(m => box(m, -w * 0.92, w * 0.92, -0.32, -0.27, -0.6, 1.1, EMBER), glow(EMBER), false, g);
     add(g, cx, (s, f) => { const c = s.crumble[i], T = CRUMBLE.shake; heat.visible = c > 0 && c < T; for (const q of bits) { let y = 0, r = 0, x = 0, k = 1; if (c > 0 && c <= T) { y = -0.05 * Math.abs(Math.sin(c * 50 + q.r * 9)) - 0.06 * c / T; r = 0.03 * Math.sin(c * 64 + q.r * 9); } else if (c > T) { const t = Math.max(0, c - T - q.d), back = CRUMBLE.back - 0.6; if (c > back) { k = smoothstep(c, back, CRUMBLE.back - 0.05); y = -0.5 * (1 - k); } else { y = -14 * t * t; r = q.r * 5 * t; x = q.r * t; k = t > 1.2 ? 0 : 1; } } q.b.visible = k > 0.02; q.b.position.set(q.x + x, y, 0); q.b.rotation.set(r * 0.6, 0, r); q.b.scale.setScalar(Math.max(0.02, k)); } void f; });
   }
-  /** One night balloon: patched, dark, with a small fire under it. */
-  const balloon = (m: Mesher, R: number, y: number, k: number) => { const cs = [[0x2c3a6c, 0x5a74b4], [0x5c2a58, 0xa85a92], [0x1f5a66, 0x4c9ca4]][k % 3]; m.add(lathe([[0.16, -1.25], [0.3, -1.12], [0.62, -0.72], [0.92, -0.2], [1, 0.22], [0.88, 0.64], [0.52, 0.94], [0, 1.04]], 24).scale(R, R, R).translate(0, y, -0.5), (x, Y, z, q) => { const a = (Math.atan2(z + 0.5, x) / TAU + 1) * 8, s = Math.floor(a) % 2; mixc(q, cs[0], cs[1], 0.25 + 0.75 * s); q.lerp(new THREE.Color(0xff9a5a), 0.75 * smoothstep(-(Y - y) / R, 0.35, 1.2)); if (Math.abs(a % 1 - 0.5) > 0.46) q.set(0xd8b074); }); m.add(new THREE.TorusGeometry(R * 1.0, 0.05, 5, 26).rotateX(1.57).translate(0, y + R * 0.2, -0.5), 0xd8b074); };
-  const basket: ColFn = (x, y, z, q) => { mixc(q, 0x5a4048, 0xb48a6c, 0.5 + 0.5 * Math.sin((x + z) * 15) * Math.sin(y * 24)); };
   /** What takes him along: a basket under a balloon, a coal punt on black water, or an iron tub on a chain. */
   function lift(o: Solid, i: number, cx: number, top: number) {
     const w = o.w / 2, g = hub(), swing = new THREE.Group(); g.add(swing); let wheel: THREE.Object3D | null = null;
