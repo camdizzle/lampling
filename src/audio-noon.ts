@@ -23,6 +23,7 @@ import { PAPER } from './audio-paper';
 import { SHEEP } from './audio-sheep';
 import { LANDS_THREE } from './audio-three';
 import { LANDS_FIVE } from './audio-five';
+import { LANDS_SEVEN } from './audio-seven';
 import { LANDS_SIX } from './audio-six';
 import { LANDS_FOUR } from './audio-four';
 import { STARE } from './audio-stare';
@@ -304,6 +305,6 @@ const vigil: Score = {
 
 /** The places that came with World 2's board, each with everything of its own in one file. */
 export const LANDS_TWO: Record<string, Land> = { stare: STARE, sheep: SHEEP, folds: FOLDS, folderol: FOLDEROL, stones: STONES, toes: TOES };
-export const NOON: Record<string, Score> = { reef, hours, flats, legs, vigil, paper: PAPER, ...Object.fromEntries(Object.entries(LANDS_TWO).map(([id, l]) => [id, l.score])), ...Object.fromEntries(Object.entries({ ...LANDS_THREE, ...LANDS_FOUR, ...LANDS_FIVE, ...LANDS_SIX }).map(([id, l]) => [id, l.score])) };
+export const NOON: Record<string, Score> = { reef, hours, flats, legs, vigil, paper: PAPER, ...Object.fromEntries(Object.entries(LANDS_TWO).map(([id, l]) => [id, l.score])), ...Object.fromEntries(Object.entries({ ...LANDS_THREE, ...LANDS_FOUR, ...LANDS_FIVE, ...LANDS_SIX, ...LANDS_SEVEN }).map(([id, l]) => [id, l.score])) };
 /** Every piece in the game. */
 export const BOOK: Record<string, Score> = { ...SCORES, downs, sorting, fall, hauler, tallow, hats, ...HOUSE_SCORES, ...NOON };

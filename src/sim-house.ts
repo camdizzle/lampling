@@ -6,6 +6,7 @@ import { BEDS, COLD, DRUM_AT, DRUM_WIDE } from './levels/houses';
 import { DREAMS, type DreamsState } from './sim-dreams';
 import { LOST_RULE, ODD_RULE, type LostState, type OddState } from './sim-lost';
 import { GLOBES_RULE, STOVE_RULE, type GlobesState, type StoveState } from './sim-warm';
+import { PRACTICE_RULE, TANGLE_RULE, type PracticeState, type TangleState } from './sim-music';
 import { DROWSY, type DrowsyState } from './sim-drowsy';
 import { DOOR, give, type HouseRule } from './sim-house-kit';
 import { STORE, type ChestState } from './sim-chest';
@@ -32,6 +33,7 @@ export type HouseEvent =
   /** post: line `n` lights up, his own is drawn; drawers: drawer `i` comes up, the `n`th */ | 'mark' | 'measured' | 'drawer'
   /** lost: basket `i` is opened; odd: drum `i` stops at picture `n`, all three agree, or they do not */ | 'open' | 'reel' | 'match' | 'again'
   /** stove: a landing on the bellows, the `n`th; the soup is ready; globes: the snow settles in globe `i`, two are alike (the `n`th pair), two are not */ | 'puff' | 'soup' | 'globe' | 'pair' | 'cloud'
+  /** tangle: the light sets off, comes out over stand `i`, `n` 1 where he waits for it; practice: key `i` sounds, `n` 1 under his feet, 0 played back */ | 'tangle-go' | 'tangle-out' | 'practice-note'
   /** the hidden room: the lantern of world `n` takes him in, and has him */ | 'lantern' | 'warp'
   /** the lamplighter's store: a guard jumps, throws a wick, is beaten; the lid goes up; the hook is his */ | 'guard-hop' | 'wick' | 'guard-out' | 'lid' | 'hook';
 
@@ -42,7 +44,7 @@ export interface Child { x: number; y: number; vx: number; vy: number; mode: Chi
 export interface DrumState { /** which phrase, 0 to 2, or 3 when all are done */ phrase: number; /** how many of its notes he has played */ at: number; /** where in the tune the hum is, in seconds, or -1 */ hum: number; /** seconds until the next hum begins */ rest: number; /** notes hummed so far */ sung: number; /** drum last landed on, or -1 */ last: number;
   /** seconds since he last got one right or it was last hummed */ idle: number; /** seconds he has looked for the next drum, hums and all */ long: number; /** per drum: seconds since it last sounded, and what that was: 0 funny, 1 right, 2 the same again, 3 hummed */ rang: number[]; how: number[] }
 /** What each house keeps of its own while he is in it. A new house adds its state here and its rules to `RULES` below. */
-interface Parts { shadow: ShadowState; moths: Child[]; drums: DrumState; drowsy: DrowsyState; dreams: DreamsState; spare: SpareState; sail: SailState; cup: CupState; post: PostState; drawers: DrawersState; lost: LostState; odd: OddState; stove: StoveState; globes: GlobesState; row: RowState; chest: ChestState }
+interface Parts { shadow: ShadowState; moths: Child[]; drums: DrumState; drowsy: DrowsyState; dreams: DreamsState; spare: SpareState; sail: SailState; cup: CupState; post: PostState; drawers: DrawersState; lost: LostState; odd: OddState; stove: StoveState; globes: GlobesState; tangle: TangleState; practice: PracticeState; row: RowState; chest: ChestState }
 export type HouseState = { /** seconds in the house */ t: number; /** seconds since the gift, 0 before it */ gift: number; /** seconds he has pushed at the door */ push: number; left: boolean; } & { [K in HouseKind]: Parts[K] | null };
 
 /** For each house: what it starts with, how to copy that, and its step. */
@@ -50,7 +52,7 @@ const RULES: { [K in HouseKind]: HouseRule<Parts[K]> } = {
   shadow: { start: () => ({ found: 0, awake: -1, misfit: 9, warm: 0, step: 0, still: 0, search: 0 }), copy: q => ({ ...q }), step: (s, h, q, dt, emit) => stepShadow(s, h, q, dt, emit) },
   moths: { start: () => COLD.map((p, i) => ({ ...p, vx: 0, vy: 0, mode: i === CRUMB && level.turn === 1 ? 'yours' : 'wait', t: 0, heat: 0 })), copy: all => all.map(c => ({ ...c })), step: (s, h, all, dt, emit) => stepMoths(s, h, all, dt, emit) },
   drums: { start: () => ({ phrase: 0, at: 0, hum: -1, rest: 0.7, sung: 0, last: -1, idle: 0, long: 0, rang: DRUM_AT.map(() => 99), how: DRUM_AT.map(() => 3) }), copy: d => ({ ...d, rang: d.rang.slice(), how: d.how.slice() }), step: (s, h, d, dt, emit, inp, fell) => stepDrums(s, h, d, inp, fell, dt, emit) },
-  drowsy: DROWSY, dreams: DREAMS, spare: SPARE, sail: SAIL, cup: CUP, post: POST, drawers: DRAWERS, lost: LOST_RULE, odd: ODD_RULE, stove: STOVE_RULE, globes: GLOBES_RULE, row: LINE, chest: STORE,
+  drowsy: DROWSY, dreams: DREAMS, spare: SPARE, sail: SAIL, cup: CUP, post: POST, drawers: DRAWERS, lost: LOST_RULE, odd: ODD_RULE, stove: STOVE_RULE, globes: GLOBES_RULE, tangle: TANGLE_RULE, practice: PRACTICE_RULE, row: LINE, chest: STORE,
 };
 const KINDS = Object.keys(RULES) as HouseKind[];
 export const newHouse = (): HouseState => { const h = { t: 0, gift: 0, push: 0, left: false } as HouseState; for (const k of KINDS) Object.assign(h, { [k]: level.house === k ? RULES[k].start() : null }); return h; };

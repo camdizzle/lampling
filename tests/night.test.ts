@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ground, room } from './night-lab';
-import { airyPlaces, coldPlaces, NIGHT_IDS, WORLDS, isNight, level, levels, nightPlaces, tallPlaces, useLevel } from '../src/level';
+import { airyPlaces, coldPlaces, NIGHT_IDS, WORLDS, isNight, level, levels, nightPlaces, pipedPlaces, tallPlaces, useLevel } from '../src/level';
 import { BOOK } from '../src/audio-noon';
 import { LANDS } from '../src/boards';
 import { THREE } from '../src/boards/three/web';
@@ -11,7 +11,7 @@ import { houseRoom } from '../src/levels/houses';
 import { FIRST, lullaby } from '../src/audio-lullaby';
 import { worlds } from '../src/worlds';
 
-const HIDDEN = levels.filter(l => (l.world ?? 1) < 4).length, SWITCHED = !!WEBS[2]; coldPlaces(false); airyPlaces(false); tallPlaces(false); nightPlaces(true);
+const HIDDEN = levels.filter(l => (l.world ?? 1) < 4).length, SWITCHED = !!WEBS[2]; pipedPlaces(false); coldPlaces(false); airyPlaces(false); tallPlaces(false); nightPlaces(true);
 
 describe('World 3 is entered everywhere', () => {
   it('and only shows once its board is on', () => { nightPlaces(false); expect(levels.some(l => l.world === 3)).toBe(false); expect(levels.length).toBe(17); nightPlaces(true); expect(HIDDEN).toBe(SWITCHED ? 29 : 17); expect(WORLDS[2]).toEqual([17, 28]); });

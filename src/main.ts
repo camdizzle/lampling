@@ -11,6 +11,7 @@ import { LANDS } from './boards';
 import { SCENES } from './boards/scenes';
 import { webOf } from './boards/webs';
 import { FIVE } from './boards/five/web';
+import { SEVEN } from './boards/seven/web';
 import { SIX } from './boards/six/web';
 import { FOUR } from './boards/four/web';
 import { ONE } from './boards/one/web';
@@ -35,7 +36,7 @@ import { ARENA_SIGNS } from './levels/folds-arena';
 import { forgetGifts, gifts, readGifts } from './gifts';
 import { HOUSES, choose } from './houses';
 import { houseRoom } from './levels/houses';
-import { SEATED, WORLDS, indexOfLevel, level, isNight, isNoon, isTall, levelIndex, levels, useHouse, useLevel, worldOf, NIGHT_IDS, nightPlaces, TALL_IDS, tallPlaces, AIRY_IDS, airyPlaces, isAiry, COLD_IDS, coldPlaces, isCold, type HouseKind, type LevelData } from './level';
+import { SEATED, WORLDS, indexOfLevel, level, isNight, isNoon, isTall, levelIndex, levels, useHouse, useLevel, worldOf, NIGHT_IDS, nightPlaces, TALL_IDS, tallPlaces, AIRY_IDS, airyPlaces, isAiry, COLD_IDS, coldPlaces, isCold, PIPED_IDS, pipedPlaces, isPiped, type HouseKind, type LevelData } from './level';
 import { before as worldBefore, ended, eraseData, hasHook, hooks, keepHook, keepMarks, keepRelic, keepSea, levelAt, lineOpen, loadGentle, loadSave, progressOf, record, setSpot, spotOf, store, storeGentle, warp, worldOpen } from './save';
 import { DT, carry, create, step, type GameEvent, type Input, type VigilMode } from './sim';
 import { bout } from './sim-noon';
@@ -227,7 +228,7 @@ function handle(e: GameEvent) {
   // World 3's three encounters: each has its piece from the first sign of it to its end, or until he is back at a post before it.
   if (e.type === 'wend-light') audio.setPiece('wend'); if (e.type === 'buttonby-seen') audio.setPiece('buttonby'); if (e.type === 'fright' || e.type === 'eye') audio.setPiece('shell');
   if (e.type === 'wend-done' || e.type === 'buttonby-done' || (e.type === 'respawn' && isNight() && level.boss && s.x < level.boss.x0 + 3)) audio.setPiece(level.id);
-  if (isTall()) tallNews(e); if (isAiry()) airyNews(e); if (isCold()) coldNews(e);
+  if (isTall()) tallNews(e); if (isAiry()) airyNews(e); if (isCold()) coldNews(e); if (isPiped()) pipedNews(e);
   if (e.type === 'caught') { freeze = 0.07; stage.kick(0.75); stage.flashHurt(); }
   if (e.type === 'rush') stage.kick(0.6); else if (e.type === 'unroll' && Math.abs(e.x - s.x) < 14) stage.kick(0.25);
   if (e.type === 'boss-land') stage.kick(0.6);
@@ -241,8 +242,8 @@ function handle(e: GameEvent) {
   if (e.type === 'hat' && s.tallow!.missed === 1 && s.tallow!.mode === 'don') ui.hint(s.tallow!.hp === 3 ? 'His hat sticks for a while. Climb it, jump, and dash through his wick.' : 'He is shorter now. Jump, and dash through his wick.', 'now');
   if (e.type === 'respawn') { tries = s.post === triedAt ? tries + 1 : 1; triedAt = s.post; if (tries === 4 && !gentle && !eased) { eased = true; ui.hint('Stuck? The pause menu has a gentle flame.'); } }
   // In worlds 2 and 3 the advice given near a post comes back with the hero, and so does the last he was given: he has just failed at it.
-  if (e.type === 'respawn' && (isNoon() || isNight() || isTall() || isAiry() || isCold())) { hinted.delete(spoke); spoke = -1; }
-  if (e.type === 'respawn' && (isNoon() || isNight() || isTall() || isAiry() || isCold())) level.signs.forEach((h, i) => { if (Math.abs(s.x - h.x) < 4 && Math.abs(s.y - h.y) < 3) hinted.delete(i); });
+  if (e.type === 'respawn' && (isNoon() || isNight() || isTall() || isAiry() || isCold() || isPiped())) { hinted.delete(spoke); spoke = -1; }
+  if (e.type === 'respawn' && (isNoon() || isNight() || isTall() || isAiry() || isCold() || isPiped())) level.signs.forEach((h, i) => { if (Math.abs(s.x - h.x) < 4 && Math.abs(s.y - h.y) < 3) hinted.delete(i); });
   if (e.type === 'relic') keepRelic(save, levelIndex, e.i!);
   // Kept at once as well, and for good.
   if (e.type === 'hook') { keepHook(save, CHESTS[level.turn ?? 0]); const n = hooks(save); freeze = 0.08; stage.kick(0.4); ui.hint(n === 1 ? 'A lamplighter\u2019s hook! On the map, hang yourself up by it. It holds once.' : `Another hook! Now you have ${n}, and each holds once.`, 'now'); }
@@ -293,8 +294,16 @@ function coldNews(e: GameEvent) {
   if (e.type === 'pip-hit' && s.noon?.pip?.hp === 2) ui.hint('He rolls wild while he is cross. Jump over, or stand on a ball that hops.', 'now');
   if (e.type === 'respawn' && level.boss && s.x < level.boss.x0 + 3 && (s.noon?.starch ?? s.noon?.pip)?.mode === 'sleep') audio.setPiece(level.id);
 }
+/** World 7: the shirt in a wig, the Maestro, and what a bright light does to the music. */
+function pipedNews(e: GameEvent) {
+  if (e.type === 'starch-wake') { audio.setPiece('starch'); stage.kick(0.4); wrong = 0; } if (e.type === 'bombard-wake') { audio.setPiece('bombard'); stage.kick(0.4); wrong = 0; }
+  if (e.type === 'starch-hit' || e.type === 'bombard-hit') { freeze = 0.14; stage.kick(0.9); } if (e.type === 'starch-done' || e.type === 'bombard-done') { audio.setPiece(level.id); stage.kick(0.6); }
+  if (e.type === 'starch-land') stage.kick(0.5); if (e.type === 'bombard-land') stage.kick(0.6); if (e.type === 'bombard-burst') stage.kick(0.45); if (e.type === 'organ-key') stage.kick(0.12); if (e.type === 'found') { freeze = 0.03; stage.kick(0.2); } if (e.type === 'press-down' && Math.abs(e.x - s.x) < 12) stage.kick(0.35);
+  if (e.type === 'bombard-hit' && s.noon?.bombard?.hp === 2) ui.hint('Down a pipe he went. The one that rattles is the one he comes out of.', 'now');
+  if (e.type === 'respawn' && level.boss && s.x < level.boss.x0 + 3 && (s.noon?.starch ?? s.noon?.bombard)?.mode === 'sleep') audio.setPiece(level.id);
+}
 function hints() {
-  level.signs.forEach((h, i) => { if (!hinted.has(i) && (h.side ?? s.side) === s.side && Math.abs(s.x - h.x) < 2.2 && Math.abs(s.y - h.y) < 3 && (!h.needsDash || s.hasDash)) { hinted.add(i); spoke = i; ui.hint(h.text, isNoon() || isNight() || isTall() || isAiry() || isCold() ? 'brief' : undefined); } });
+  level.signs.forEach((h, i) => { if (!hinted.has(i) && (h.side ?? s.side) === s.side && Math.abs(s.x - h.x) < 2.2 && Math.abs(s.y - h.y) < 3 && (!h.needsDash || s.hasDash)) { hinted.add(i); spoke = i; ui.hint(h.text, isNoon() || isNight() || isTall() || isAiry() || isCold() || isPiped() ? 'brief' : undefined); } });
   const v = s.vigil; if (!v || v.mode === mood) return;
   // The first yawn is explained when it comes, and so is the next one after each that was missed.
   if (v.mode === 'yawn' && (v.hp === 3 || missed)) ui.hint('He is yawning. Sit with him.', 'now');
@@ -395,8 +404,8 @@ function frame(now: number) {
   stage.measure(ms); if (mode !== 'map') advance(dt, inp); draw(dt);
 }
 // '#manual-harbor' opens a development build at that level; the test scripts then drive it frame by frame.
-const [, name = '', nth = '0'] = manual ? location.hash.split('-') : [], home = houseRoom(name, Number(nth) || 0); if (home) for (const web of [ONE, TWO, NIGHTS, FOUR, FIVE, SIX]) { const n = web.nodes.find(n => n.house === name); if (n) inside = web.kept(n.id); }
-if (manual && NIGHT_IDS.includes(name)) nightPlaces(true); if (manual && TALL_IDS.includes(name)) tallPlaces(true); if (manual && AIRY_IDS.includes(name)) airyPlaces(true); if (manual && COLD_IDS.includes(name)) coldPlaces(true);
+const [, name = '', nth = '0'] = manual ? location.hash.split('-') : [], home = houseRoom(name, Number(nth) || 0); if (home) for (const web of [ONE, TWO, NIGHTS, FOUR, FIVE, SIX, SEVEN]) { const n = web.nodes.find(n => n.house === name); if (n) inside = web.kept(n.id); }
+if (manual && NIGHT_IDS.includes(name)) nightPlaces(true); if (manual && TALL_IDS.includes(name)) tallPlaces(true); if (manual && AIRY_IDS.includes(name)) airyPlaces(true); if (manual && COLD_IDS.includes(name)) coldPlaces(true); if (manual && PIPED_IDS.includes(name)) pipedPlaces(true);
 const first = manual ? Math.max(0, levels.findIndex(l => l.id === location.hash.split('-')[1])) : 0;
 /** Builds what lies behind the title. This takes the browser's whole attention for a while, so the title and its line of waiting are let onto the screen first. */
 let begun = false;

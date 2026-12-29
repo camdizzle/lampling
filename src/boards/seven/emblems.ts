@@ -1,0 +1,13 @@
+/** The signs on the lanterns of World 7's places without a number: a reed, a pair of bellows, a long and a short pipe, two crossed reeds, a ship with a bag, a tangle and a note. */
+import type { Emblem } from '../../board/road';
+
+const reed = (g: CanvasRenderingContext2D) => { g.beginPath(); g.moveTo(-15, 92); g.lineTo(-22, -10); g.quadraticCurveTo(-26, -78, 0, -98); g.quadraticCurveTo(26, -78, 22, -10); g.lineTo(15, 92); g.fill(); g.fillStyle = '#000'; g.fillRect(-26, 6, 52, 12); g.fillRect(-4, -72, 8, 66); g.fillStyle = '#fff'; };
+export const EMBLEMS: Record<string, Emblem> = {
+  P(g) { reed(g); for (const e of [-1, 1]) { g.save(); g.translate(e * 58, 22); g.rotate(e * 0.2); g.scale(0.66, 0.66); reed(g); g.restore(); } },
+  Q(g) { for (const e of [-1, 1]) { g.save(); g.rotate(e * 0.62); reed(g); g.restore(); if (e < 0) { g.save(); g.rotate(0.62); g.fillStyle = '#000'; g.fillRect(-32, -106, 64, 210); g.fillStyle = '#fff'; g.restore(); } } },
+  W(g) { g.beginPath(); g.moveTo(-86, -52); g.lineTo(86, -82); g.lineTo(86, -56); g.lineTo(-86, -28); g.fill(); g.fillRect(-86, 58, 172, 26); g.lineWidth = 13; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-68 + i * 6, -14 + i * 19); g.lineTo(74 - i * 5, -38 + i * 26); g.stroke(); } },
+  F(g) { for (const [x, h, w] of [[-58, 178, 50], [6, 118, 40], [60, 70, 32]] as const) { g.beginPath(); g.moveTo(x - w / 2, 90); g.lineTo(x - w / 2, 90 - h); g.lineTo(x + w / 2, 90 - h); g.lineTo(x + w / 2, 90); g.lineTo(x, 104); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, 66, w * 0.3, 9, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; } },
+  K(g) { g.beginPath(); g.moveTo(-96, 24); g.lineTo(96, 24); g.quadraticCurveTo(76, 88, 34, 88); g.lineTo(-44, 88); g.quadraticCurveTo(-82, 80, -96, 24); g.fill(); g.beginPath(); g.ellipse(0, -42, 86, 46, 0, 0, 7); g.fill(); g.fillStyle = '#000'; for (const x of [-46, 0, 46]) g.fillRect(x - 5, -92, 10, 100); g.fillStyle = '#fff'; for (const x of [-52, 42]) g.fillRect(x, -10, 10, 40); },
+  A(g) { g.lineWidth = 24; for (const [a, b] of [[-62, 62], [62, -62]]) { g.strokeStyle = '#000'; g.lineWidth = 44; g.beginPath(); g.moveTo(a, -88); g.bezierCurveTo(a, 0, b, 0, b, 88); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 24; g.beginPath(); g.moveTo(a, -92); g.bezierCurveTo(a, 0, b, 0, b, 92); g.stroke(); } },
+  B(g) { g.lineWidth = 16; for (const [x, y] of [[-44, 58], [52, 34]]) { g.beginPath(); g.ellipse(x, y, 34, 25, -0.4, 0, 7); g.fill(); g.beginPath(); g.moveTo(x + 27, y); g.lineTo(x + 27, y - 116); g.stroke(); } g.beginPath(); g.moveTo(-25, -66); g.lineTo(87, -90); g.lineTo(87, -56); g.lineTo(-25, -32); g.fill(); },
+};

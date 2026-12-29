@@ -1,10 +1,10 @@
 /** Somebody with thumbs, on any place of any world: he knows the way (the recorded run), looks a second ahead, and then does it late, for too long or too short, and now and then not at all. For comparing how hard places are, not for proving anything.
  * npx tsx tools/rough.ts <id,id,...> [runs] [late] [sloppy]      falls and hurts per run, and where */
 import { readFileSync } from 'node:fs';
-import { airyPlaces, coldPlaces, level, levels, nightPlaces, tallPlaces, useLevel } from '../src/level';
+import { airyPlaces, coldPlaces, level, levels, nightPlaces, pipedPlaces, tallPlaces, useLevel } from '../src/level';
 import { clone, create, step, type Input, type State } from '../src/sim';
 
-nightPlaces(true); tallPlaces(true); airyPlaces(true); coldPlaces(true);
+nightPlaces(true); tallPlaces(true); airyPlaces(true); coldPlaces(true); pipedPlaces(true);
 const [, , ids = 'grass', runs = '4', late = '0.12', sloppy = '0.3'] = process.argv, LATE = +late, SLOP = +sloppy;
 interface Try { x: number; wait: number; hold: number; then: number }
 const TRIES: Try[] = []; for (const x of [1, 0, -1]) for (const [wait, hold] of [[0, 0], [0, 8], [0, 22], [0, 50], [18, 22], [18, 50], [36, 50]]) for (const then of hold ? [x, 0] : [x]) if (!(then === x && x === 0 && false)) TRIES.push({ x, wait, hold, then });

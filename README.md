@@ -1,6 +1,6 @@
 # Lampling
 
-An original side-on 3D platformer for the browser, made with three.js. You are a small walking paper lantern who wakes lamp-flowers and brings the colour back, over six worlds. Keyboard, gamepad or touch.
+An original side-on 3D platformer for the browser, made with three.js. You are a small walking paper lantern who wakes lamp-flowers and brings the colour back, over seven worlds. Keyboard, gamepad or touch.
 
 Play: https://lampling.camwow.tv
 

@@ -5,6 +5,7 @@ const { chromium } = require('playwright'), port = process.env.PORT || 5291, [id
 const SCENES = { two: [['new', '1'], ['new', '1', 1], ['first', '2', 1], ['door', 'N', 1], ['carpet', 'A', 1], ['carpet', '3', 1], ['three', 'H'], ['three', 'H', 1], ['bed', '1'], ['corner', 'C', 1], ['fork', '4', 1], ['garden', '5', 1], ['mouth', 'R', 1], ['rope', 'K', 1], ['last', 'K', 1], ['left', '5', 1], ['isles', 'H', 2], ['asleep', '1', 1]],
   three: [['new', '1', 1], ['first', '2', 1], ['beds', '3', 1], ['aground', 'D', 1], ['fork', '', 3], ['low', '', 3], ['low', '4', 1], ['over', '5', 1], ['letters', '7', 1], ['halfway', '8', 1], ['deep', 'M', 1], ['deep', '9', 1], ['trail', 'K', 1], ['last', 'K', 1], ['left', '8', 1], ['left', '', 3], ['done', 'start', 3]],
   four: [['new', '1', 1], ['halfway', '5', 1], ['last', 'K', 1]],
+  seven: [['new', '1', 1], ['new', '2', 1], ['halfway', 'W', 1], ['last', 'K', 1]],
   six: [['new', '1', 1], ['halfway', '7', 1], ['last', 'K', 1]],
   five: [['new', '1', 1], ['halfway', '6', 1], ['last', 'K', 1]],
   one: [['new', '1', 1], ['halfway', '5', 1], ['last', '', 1]] };
