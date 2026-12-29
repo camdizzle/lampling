@@ -9,6 +9,8 @@ snow(-14, 9, 0); deck(11.5, 30, 0.8);
 deck(32.6, 38, 2.4); deck(40.6, 47, 0.8); leaf(49.4, 53, 2.6); deck(55.4, 66, 1.4); deck(60, 63, 3.4, 2);
 // 2. Boards on chains, and flames between them.
 ferry(68, 1.6, 4, 0, 2.4, 4.4); deck(74.6, 80, 3.6); ferry(82.4, 3.6, 4, 3, 0, 4.6); deck(92.4, 104, 2.6); deck(96, 100, 5.4, 0.8);
+// Below both boards a shelf each, to land on and jump up again.
+leaf(69, 73, 0.2); leaf(86.8, 90.4, 1);
 // 3. The kettles' own deck.
 sheet(106.4, 110, 4.4); deck(112.4, 118, 5.4); sheet(120.4, 124.4, 7.2); deck(126.8, 142, 5.4); deck(131, 134, 7.2, 1.8); leaf(136, 140, 9.6);
 // 4. The last boards.
