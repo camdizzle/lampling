@@ -10,7 +10,7 @@ import { pose } from './house-moths-child';
 import { N, nookMat } from './house-moths-kit';
 import { SIZE, outside } from './house-moths-outside';
 import { BEDSIZE, MATTRESS, QUILTS, SEATS, bedAt, room } from './house-moths-room';
-import { airs, chair, door, mobile, quilt } from './house-moths-things';
+import { airs, chair, door, mobile, quilt, signs } from './house-moths-things';
 
 const LOOK: Partial<Look> = { key: [0xaab4ff, 0xffe0b4], keyPower: [0.8, 1.0], back: [0x7a86e0, 0xffa860], backPower: [0.5, 0.8], sky: [0x6a78c8, 0xffd8b0], ground: [0x3a2850, 0x7a4a48], hemiPower: [0.58, 0.62], fog: [90, 260], bloom: 0.5, bloomAt: 0.92, corners: 0.6, exposure: 1.08, /* on a tall window from nearer by, or the children are too small */ away: 0.8 };
 export function createScenery(): Scenery {
@@ -21,10 +21,10 @@ export function createScenery(): Scenery {
 /** How big each child is, how fast its wings go, and how it flies: `sway` to and fro, `dip` up and down, each with its own pace. The eldest goes straight, the tall one zigzags, the round one works hard for every inch, the sleepy one drifts and nods, and Crumb hops. */
 const KIDS = [{ size: 1.42, beat: 4, sway: [0.03, 1.1], dip: [0.05, 2.2] }, { size: 1.3, beat: 5.6, sway: [0.2, 3.1], dip: [0.04, 6.2] }, { size: 1.32, beat: 8.5, sway: [0.03, 2], dip: [0.13, 4.2] }, { size: 1.24, beat: 3, sway: [0.17, 0.9], dip: [0.16, 0.8] }, { size: 0.98, beat: 10.5, sway: [0.07, 5.3], dip: [0.12, 7.4] }];
 export function createExtras() {
-  const group = new THREE.Group(), mat = nookMat(), way = door(mat), stars = mobile(mat), seat = chair(mat), air = airs(), covers = BEDS.map((_, i) => quilt(i, mat)); for (const q of covers) group.add(q.mesh);
-  group.add(way.group, stars.group, stars.sparks, seat.group, air.group);
+  const group = new THREE.Group(), mat = nookMat(), way = door(mat), stars = mobile(mat), seat = chair(mat), air = airs(), tell = signs(), covers = BEDS.map((_, i) => quilt(i, mat)); for (const q of covers) group.add(q.mesh);
+  group.add(way.group, stars.group, stars.sparks, seat.group, air.group, tell.group);
   const kids = BEDS.map((_, i) => { const m = mothling(KIDS[i].size, QUILTS[i], i, false); group.add(m.group); return { m, p: pose(), z: SEATS[i].z, dx: 0, dy: 0, up: 0, yawn: 9, turn: 1, ox: 0, oy: 0 }; }); let cosy = 0, heat = 0, bed = 0, live: Child[] | null = null; const spots = BEDS.map((_, i) => bedAt(i)), lit = (i: number) => !!live && (live[i].mode === 'asleep' || live[i].mode === 'yours');
-  const reset = () => { cosy = 0; heat = 0; bed = 0; stars.reset(); way.reset(); kids.forEach((k, i) => { Object.assign(k, { z: SEATS[i].z, dx: 0, dy: 0, up: 0, yawn: 9, turn: 1, ox: 0, oy: 0 }); Object.assign(k.p, pose(), { cold: 1, wrap: 1 }); }); }; reset();
+  const reset = () => { cosy = 0; heat = 0; bed = 0; stars.reset(); way.reset(); tell.reset(); kids.forEach((k, i) => { Object.assign(k, { z: SEATS[i].z, dx: 0, dy: 0, up: 0, yawn: 9, turn: 1, ox: 0, oy: 0 }); Object.assign(k.p, pose(), { cold: 1, wrap: 1 }); }); }; reset();
   return extras(group, (s, f) => {
     const h = s.house!, all = h.moths!, dt = Math.min(f.dt, 0.05), T = f.time, gift = h.gift > 0; live = all; bed = 0; for (let i = 0; i < 5; i++) if (lit(i)) bed++;
     cosy = damp(cosy, gift ? 1 : 0.16 + 0.12 * bed, gift ? 1.1 : 1.5, dt); heat = damp(heat, gift ? 1 : 0.14 + 0.11 * bed, gift ? 1.4 : 1.2, dt); N.uCosy.value = cosy; N.uMoon.value = 1 - 0.55 * cosy;
@@ -39,7 +39,7 @@ export function createExtras() {
       if (Math.abs(c.vx) > 0.4 && !lies) k.turn = damp(k.turn, Math.sign(c.vx), 7, dt); else if (waits) k.turn = damp(k.turn, Math.max(-1, Math.min(1, (f.hx - c.x) * 0.5)), 3, dt); k.yawn += dt; const y = k.yawn, wide = y < 1.5 && !lies ? Math.sin((y / 1.5) * Math.PI) : 0;
       p.cold = damp(p.cold, waits ? 1 - 0.7 * c.heat : 0, 5, dt); p.wrap = damp(p.wrap, waits ? 1 - 0.35 * c.heat : 0, 6, dt); p.asleep = damp(p.asleep, lies ? 1 : 0, 6, dt); p.flap = damp(p.flap, lies ? 0 : waits ? (sits ? 0 : 0.45) : going ? 0.6 : 1, 8, dt); p.beat = K.beat * (going ? 0.7 : 1); p.turn = k.turn; p.vx = damp(p.vx, lies || waits ? 0 : c.vx * 0.55, 6, dt); p.vy = damp(p.vy, lies || waits ? 0 : c.vy * 0.4, 6, dt);
       p.yawn = Math.max(wide, going ? 0.5 * Math.min(1, c.t * 2) : 0); p.smile = damp(p.smile, (c.mode === 'follow' && c.t < 1.3) || (c.mode === 'yours' && c.t < 3.5) ? 1 : 0, 9, dt); const dx = f.hx - c.x, dy = f.hy + 0.6 - c.y, l = Math.hypot(dx, dy) || 1; p.lx = damp(p.lx, dx / l, 5, dt); p.ly = damp(p.ly, (dy / l) * 0.8, 5, dt); p.glow = lies ? 1.25 : 1;
-      k.m.pose(T, p); k.up = damp(k.up, lies ? 1 : 0, lies ? 4 : 5, dt); covers[i].set(k.up, Math.sin(T * 1.9 + i));
+      tell.update(i, c.mode, c.heat, c.x + k.dx + k.ox, c.y + k.dy + k.oy, k.z, T, dt); k.m.pose(T, p); k.up = damp(k.up, lies ? 1 : 0, lies ? 4 : 5, dt); covers[i].set(k.up, Math.sin(T * 1.9 + i));
     }
-  }, { reset, onEvent(e) { if (e.type !== 'tucked') return; const i = e.i ?? CRUMB; stars.send(i, e.x, e.y); /* A yawn goes round. */ for (let j = 0; j < 5; j++) if (j !== i) kids[j].yawn = -0.25 - 0.22 * ((j + i) % 5); } });
+  }, { reset, onEvent(e) { if (e.type === 'join') tell.join(e.i ?? 0); if (e.type === 'lost') tell.lose(e.i ?? 0); if (e.type !== 'tucked') return; const i = e.i ?? CRUMB; stars.send(i, e.x, e.y); /* A yawn goes round. */ for (let j = 0; j < 5; j++) if (j !== i) kids[j].yawn = -0.25 - 0.22 * ((j + i) % 5); } });
 }

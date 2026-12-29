@@ -28,7 +28,7 @@ export const BEDS: Pt[] = [{ x: 12.5, y: 0.85 }, { x: 14.6, y: 1.75 }, { x: 16.2
 const moths = (turn: number): LevelData => {
   const { solids, ground } = room(22); ground(13.6, 22, 0.9, 1); ground(16.9, 22, 1.8, 1); ground(19.3, 22, 2.7, 1);
   return { ...none(), id: 'moths', house: 'moths', turn, name: 'The Moth Nursery', line: 'Mother went up to the clockwork to get warm.', start: { x: 2, y: 0 }, solids, view: { x0: -0.4, x1: 22.4, y0: -0.9, y1: 8.4 },
-    signs: [{ x: 2, y: 0, text: ['Five cold children. Warm them, then walk them to bed. If one falls behind, wait for it.', 'Up again, all four, and the stove is out. Once more to bed?', 'Up again, all five, and the stove is out. Once more to bed?'][turn] }] };
+    signs: [{ x: 2, y: 0, text: ['Five cold children. Warm them, then walk them to the beds that glow. If one falls behind, wait for it.', 'Up again, all four, and the stove is out. Once more to bed?', 'Up again, all five, and the stove is out. Once more to bed?'][turn] }] };
 };
 const drums = (): LevelData => {
   const { solids, leaf } = room(16.4); for (const d of DRUM_AT) leaf(d.x - DRUM_WIDE / 2, d.x + DRUM_WIDE / 2, d.y);
