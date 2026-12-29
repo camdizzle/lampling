@@ -1,6 +1,7 @@
 /** The board of each world, by its number from 0. This list is the switch: a world whose entry is missing or null is not in the game yet. Pure rules only, for the save asks here; what is drawn is in scenes.ts and what is said in index.ts. */
 import type { Web } from '../board/web';
 import { airyPlaces, coldPlaces, duskPlaces, nightPlaces, pipedPlaces, tallPlaces } from '../level';
+import { EIGHT } from './eight/web';
 import { FIVE } from './five/web';
 import { FOUR } from './four/web';
 import { ONE } from './one/web';
@@ -9,7 +10,7 @@ import { SIX } from './six/web';
 import { THREE } from './three/web';
 import { TWO } from './two/web';
 
-export const WEBS: (Web | null)[] = [ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN];
+export const WEBS: (Web | null)[] = [ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT];
 /** World 3, twelve places, is in the list of levels only once its board is in this one. */
 nightPlaces(!!WEBS[2]);
 /** And so are the nine of World 4. */
