@@ -10,8 +10,8 @@ import { ASPECT, CUT, buildLand } from './land';
 import { buildHouses, buildPlaces, cloth, downs, wheel } from './places';
 import { DAWN_AT, END, FURL, LEAPS, LET, LETS, LIGHT, STAIR, UNFOLD } from './times';
 
-/** When a lamp is lit, in seconds: the bridge turns, the road over it is laid, a spark reaches the Keep's door. */
-const TURN = [1.4, 3.0], AFTER = 3.5, DOOR = 1.55;
+/** When a lamp is lit, in seconds: the bridge turns, the road over it is laid, a spark reaches the Keep's door, or runs up the tow rope to the ship, which has to let go. */
+const TURN = [1.4, 3.0], AFTER = 3.5, DOOR = 1.55, SNAP = 1.15;
 
 function framing(): Framing {
   const whole = outline(SPACE, { c: 7, r: 3.55, half: [7.75, 5.1], drop: r => (r > 7 ? 1.25 : 0) }), west = whole.filter(q => q[0] < X(7.7)), east = whole.filter(q => q[0] > X(6.4));
@@ -32,27 +32,28 @@ export const BOARD_ONE: BoardDef = {
     const finale = new Finale(ship, sails, tied, rig, L, (k, name) => put(k, solid, group, name)), ropes = new Ropes(); group.add(finale.captain, ropes.mesh);
 
     /** How far the bridge has turned, how far it should, and how long it waits; the ship's shudder when a rope lets go; and how slack each rope is. */
-    let span = 0, spanGoal = 0, spanWait = 0, shake = 0; const slack = ropes.order.map(() => 1), slackWait = ropes.order.map(() => 0), free = (id: string, done: Set<string>) => done.has(id) || done.has('K');
+    let span = 0, spanGoal = 0, spanWait = 0, shake = 0, shakeWait = 0; const slack = ropes.order.map(() => 1), slackWait = ropes.order.map(() => 0), free = (id: string, done: Set<string>) => done.has(id) || done.has('K');
     return {
       frame: framing(), wayOut: () => S[SLOT.stair] === 1, window(w, h) { ASPECT.value = w / h; CUT.value = clamp(w / h, 0.85, 1.15); },
       goals(p, set, onward) {
         const all = p.done.has('K'); spanGoal = p.done.has('N') || p.gates?.has('bridge') ? 1 : 0;
         set(SLOT.door, p.done.has('5') ? 1 : 0); set(SLOT.door + 1, p.done.has('6') ? 1 : 0); set(SLOT.bridge, spanGoal); set(SLOT.tallow, all ? 1 : 0); set(SLOT.stair, onward ? 1 : 0); set(SLOT.keep, all ? 1.8 : 1.55);
       },
-      rest(p) { span = spanGoal; spanWait = shake = 0; ropes.order.forEach((id, i) => { slackWait[i] = 0; slack[i] = free(id, p.done) ? 1 : 0; }); },
+      rest(p) { span = spanGoal; spanWait = shake = shakeWait = 0; ropes.order.forEach((id, i) => { slackWait[i] = 0; slack[i] = free(id, p.done) ? 1 : 0; }); },
       finish(n) {
         const { id, last } = n, turns = n.opened.includes('bridge'), rope = ropes.order.indexOf(id), tight = ropes.order.map((_, k) => k).filter(k => slack[k] < 1);
         n.wait(SLOT.bridge, TURN[1]); n.wait(SLOT.door, DOOR); n.wait(SLOT.door + 1, DOOR); n.wait(SLOT.tallow, LIGHT); n.wait(SLOT.day, DAWN_AT); n.wait(SLOT.stair, STAIR);
-        if (rope >= 0) { n.cue(0, 'rope'); slackWait[rope] = 0.35; } spanWait = turns ? TURN[0] : 0;
+        /* a rope that is still tight: after the ship has gone home there is none */ const pulls = tight.includes(rope), door = id === '5' || id === '6'; shakeWait = 0;
+        if (pulls) { const at = door ? 0.35 : SNAP; n.cue(door ? 0 : at, 'rope'); slackWait[rope] = at; shakeWait = door ? 0 : at; if (!door) n.spark(HOOKS[rope].clone().applyMatrix4(ship.matrixWorld), at); } spanWait = turns ? TURN[0] : 0;
         if (turns) { n.gate('bridge', AFTER); for (let k = 0; k < 6; k++) n.cue(TURN[0] + ((k + 0.6) * (TURN[1] - TURN[0])) / 6, 'clack', k); n.cue(TURN[1], 'lock'); n.tell('lock'); }
-        if (id === '5' || id === '6') { n.spark(V(X(FOOT.K[0]) + 0.05, base(FOOT.K[1]) + 0.55, Z(FOOT.K[1]) + 0.75), DOOR); n.hold(DOOR + 1); n.cue(DOOR, 'door', n.p.done.has('5') && n.p.done.has('6') ? 1 : 0); }
+        if (door) { n.spark(V(X(FOOT.K[0]) + 0.05, base(FOOT.K[1]) + 0.55, Z(FOOT.K[1]) + 0.75), DOOR); n.hold(DOOR + 1); n.cue(DOOR, 'door', n.p.done.has('5') && n.p.done.has('6') ? 1 : 0); }
         if (last) { n.light(LIGHT); FURL.forEach((at, k) => n.cue(at, 'sails', k)); tight.forEach((k, i) => { n.cue(LET + i * LETS, 'rope', i); slackWait[k] = LET + i * LETS; }); LEAPS.forEach(([, at]) => n.cue(at, 'arrive')); n.cue(DAWN_AT, 'dawn'); n.tell('dawn'); for (let k = 0; k < 6; k++) n.cue(STAIR + (UNFOLD * (k + 0.5)) / 6, 'square', k); n.ends(END); }
-        if (!last || tight.length) shake = 1;
+        if (pulls || (last && tight.length)) shake = 1;
       },
       update({ dt, time, p, light, finale: since }) {
         // the bridge: once from along the stream to across it
         if (spanWait > 0) spanWait -= dt; else if (span < spanGoal) span = Math.min(1, span + dt / (TURN[1] - TURN[0])); { const n = 6, k = span * n, e = Math.floor(k), q = k - e, click = (e + smoothstep(q, 0.25, 0.8)) / n; bridge.rotation.y = (1 - (span >= 1 ? 1 : click)) * 1.46; big.rotation.z = calm ? 0 : S[lit('N')] * time * 0.35 + click * 2.4; }
-        shake = Math.max(0, shake - dt * 0.7); ship.rotation.z = calm ? 0.02 : 0.026 * Math.sin(time * 1.26) + shake * 0.05 * Math.sin(time * 9); ship.position.y = SHIP.y + (calm ? 0 : 0.045 * Math.sin(time * 0.9)) - 0.05 * light; ship.rotation.y = 0.10; ship.updateMatrixWorld(); finale.update(since, time, calm);
+        if (shakeWait > 0) shakeWait -= dt; else shake = Math.max(0, shake - dt * 0.7); const jolt = shakeWait > 0 ? 0 : shake; ship.rotation.z = calm ? 0.02 : 0.026 * Math.sin(time * 1.26) + jolt * 0.05 * Math.sin(time * 9); ship.position.y = SHIP.y + (calm ? 0 : 0.045 * Math.sin(time * 0.9)) - 0.05 * light; ship.rotation.y = 0.10; ship.updateMatrixWorld(); finale.update(since, time, calm);
         ropes.order.forEach((id, i) => { if (slackWait[i] > 0) slackWait[i] -= dt; else slack[i] = Math.min(free(id, p.done) ? 1 : 0, slack[i] + dt / 1.1); ropes.u.uFrom.value[i].copy(HOOKS[i]).applyMatrix4(ship.matrixWorld); const k = slack[i]; ropes.u.uPull.value[i].set(k * k * (3 - 2 * k), Math.min(1, S[st(id)])); });
         hills.scale.set(1 + (calm ? 0 : 0.008 * Math.sin(time * 1.571)), 1 + (calm ? 0 : 0.055 * Math.sin(time * 1.571)), 1); hills.scale.multiplyScalar(lerp(0.94, 1, clamp(S[st('2')], 0, 1)));
       },
