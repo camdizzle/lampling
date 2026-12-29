@@ -13,9 +13,9 @@ leaf(27.5, 30.3, 32.6);
 // 2. Open sky: four columns, and a hollow under the fork beyond them.
 row([51.4, 56.4, 61.4, 66.4], 32.5, 5, 3, 2); ground(69.6, 80, 26, 1.4); ground(70.6, 77, 20, 1.2);
 // 3. The climb: smaller leaves, one creature, and a fork three units higher. The last column falls slowly: it is the ladder.
-row([83, 87.8], 32.5, 5, 2.5, 2, 0.3); row([93.6, 98.4], 36, 6, 2.5, 2, 0.3); column(102.6, 36, 6, 3.2, 1.3, 0.3); ground(105, 114, 28.5, 1.8);
-// 4. The long one, from up there down to the rim, on narrower leaves that fall a little faster: three columns, a broad slow leaf to breathe on, three more.
-column(117.2, 36, 6, 2.5, 2.2, 0.6); column(122.2, 36, 6, 2.3, 2.2, 1.1); column(127.2, 32.5, 5, 2.3, 2.2, 0.6); column(132.4, 32, 4, 4.4, 1.2, 0.3, 4.2); column(137.6, 32.5, 5, 2.3, 2.2, 0.4); row([142.6, 147.4], 32.5, 5, 2.3, 2.2, 0.1);
+row([83, 87.8], 32.5, 5, 2.5, 2, 0.3); row([93.6, 98.4], 36, 6, 2.2, 2.2, 0.3); column(102.6, 36, 6, 3.2, 1.3, 0.3); ground(105, 114, 28.5, 1.8);
+// 4. The long one, from up there down to the rim, on narrower leaves that fall a little faster: three columns, a broad slow leaf to breathe on, and three more, the smallest and quickest of all.
+column(117.2, 36, 6, 2.5, 2.2, 0.6); column(122.2, 36, 6, 2, 2.4, 1.1); column(127.2, 32.5, 5, 2, 2.4, 0.6); column(132.4, 32, 4, 4.4, 1.2, 0.3, 4.2); column(137.6, 32.5, 5, 2, 2.5, 0.4); row([142.6, 147.4], 32.5, 5, 1.8, 2.5, 0.1);
 // 5. Down the hollow trunk on one great leaf, and out over the forest floor. The upper branch reaches further out than the thorny one, so that nobody who steps off it drops onto thorns.
 ground(150.2, 154.6, 25, 25); ground(166, 168.8, 40, 35.6); ground(154.6, 194, 0, 6); ground(194, 196, 12, 18);
 solids.push({ kind: 'drift', x: 155.6, y: 24.4, w: 4, h: 0.3, mx: 5.4, my: 24.5, period: 12.6, sways: 2.5 });
