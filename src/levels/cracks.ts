@@ -11,7 +11,7 @@ stone(18, 35.4, -13.4, 6); stone(35.4, 39, -4, 14); stone(12, 18, -4, 16); key(2
 // 3. The second octave, over a deep crack.
 moss(64, 74, 1, 5); moss(74, 92, 1, 5); pipe(70, 1, 1.6); for (const [x, y] of [[95.4, 1.8], [100.2, 3], [105, 4.2], [109.8, 3]]) key(x, y); moss(113, 160, 1, 5); pipe(122, 1, 1.6); post(130, 134, 11, 10); pipe(142, 1, 1.6);
 // 4. Under the wall: thistles, and keys above them.
-stone(114, 118, -4, 16); stone(118, 154, -13, 6); stone(154, 158, -4, 16); hang(122, -6.4, 2.4); key(127.4, -12.2); key(133, -11.4); key(138.6, -12.2); pipe(146, -13, 1.6); duct(152.4, -13, 'l');
+stone(114, 118, -4, 16); stone(118, 154, -13, 6); stone(154, 158, -4, 16); hang(122, -6.4, 2.4); key(127.4, -11.6); key(133, -11.4); key(138.6, -12.2); pipe(146, -13, 1.6); duct(152.4, -13, 'l');
 // 5. Up the last scale.
 key(163.4, 1.8); key(168, 4.2); key(172.6, 6.6); leaf(175.4, 178.6, 9.6); moss(181, 208, 7, 13); pipe(196, 7, 2);
 // 6. The last two notes, and the lamp.
