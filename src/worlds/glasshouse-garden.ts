@@ -49,6 +49,8 @@ function can(b: Bags, x: number, y: number, z: number, s: number) { const m = b.
 export function garden(b: Bags, n: Bags) {
   const R = rng(411), land = { flora: b.flora, glow: b.glow, glows: b.glows } as unknown as LandBags, greens = [C(0x5cb85a), C(0x8fd06a), C(0x2f8a62)];
   const blocked = (x: number, y: number) => level.solids.some(o => o.kind === 'ground' && x > o.x - 0.2 && x < o.x + o.w + 0.2 && y > o.y - 0.2 && y < o.y + o.h - 0.02);
+  // Nothing grows in front of thorns: whatever would is set at the back of the floor instead.
+  const bare = (x: number, y: number) => level.thorns.some(t => Math.abs(t.y - y) < 0.1 && x > t.x - 0.4 && x < t.x + t.w + 0.4);
   const roofOver = (x: number, y: number) => { let r = 99; for (const o of level.solids) if (o.kind === 'ground' && x > o.x - 0.3 && x < o.x + o.w + 0.3 && o.y > y) r = Math.min(r, o.y - y); return r; };
   // A floor may be dry at one end and flooded at the other: plant each stretch for itself.
   const beds = level.solids.filter(s => s.kind === 'ground').flatMap(s => { const X = [s.x, ...level.waters.flatMap(w => [w.x, w.x + w.w]).filter(x => x > s.x + 0.5 && x < s.x + s.w - 0.5 && isWet(x - 0.3, s.y + s.h + 0.1) !== isWet(x + 0.3, s.y + s.h + 0.1)), s.x + s.w].sort((a, e) => a - e); return X.slice(1).map((e, i) => ({ ...s, x: X[i], w: e - X[i] })); });
@@ -57,7 +59,7 @@ export function garden(b: Bags, n: Bags) {
     if (isWet(g.x + w / 2, top + 0.1)) {
       const p = level.waters.find(q => g.x + w / 2 > q.x && g.x + w / 2 < q.x + q.w && top >= q.y - 0.01)!, deep = p.y + p.h - top;
       for (let i = 0; i < w * 1.5; i++) { const x = inX(), z = lerp(BACK + 0.25, -1.1, R()); if (!free(x)) continue; const H = Math.min(roofOver(x, top) - 0.3, deep - 0.25, 0.9 + R() * 2.9); if (H > 0.3) weed(b.flora.at(x), x, top, z, H, R() * 99, R() < 0.3); }
-      for (let i = 0; i < w * 0.5; i++) { const x = inX(), z = 1 + R() * 0.7; if (free(x)) weed(b.flora.at(x), x, top, z, 0.25 + R() * 0.3, R() * 99, R() < 0.35); }
+      for (let i = 0; i < w * 0.5; i++) { const x = inX(), z0 = 1 + R() * 0.7, z = bare(x, top) ? -z0 - 0.6 : z0; if (free(x)) weed(b.flora.at(x), x, top, z, 0.25 + R() * 0.3, R() * 99, R() < 0.35); }
       for (let i = 0; i < w * 0.3; i++) { const x = inX(), z = lerp(BACK + 0.5, -1.2, R()); if (free(x)) { if (R() < 0.45) pot(b, x, top, z, 0.8 + R() * 0.4, i + gi * 9, false); else fern(b.flora.at(x), x, top, z, 0.55 + R() * 0.4, R() * 99, 7, 8); } }
       return;
     }
@@ -65,7 +67,7 @@ export function garden(b: Bags, n: Bags) {
     for (let i = 0; i < w * 0.75; i++) { const x = inX(), z = lerp(BACK + 0.2, -1.35, R()), s = Math.min(head(x) * 0.5, (sm ? 0.55 : 0.8) + R() * (z < -2.2 ? 1.25 : 0.4)); if (free(x)) fern(b.flora.at(x), x, top, z, s, R() * 99, s > 1.3 ? 11 : 9, s > 1.3 ? 14 : 9); }
     for (let i = 0; i < w * 0.55; i++) { const x = inX(), z = lerp(BACK + 0.4, -1.15, R()); if (free(x)) hosta(b.flora.at(x), x, top, z, 0.5 + R() * 0.5, R() * 99); }
     for (let i = 0; i < w * 0.5; i++) { const x = inX(), z = lerp(BACK + 0.4, -1.1, R()), c = [0xfff0d8, 0xff8f78, 0xffc65a, 0xf77f92][Math.floor(R() * 4)]; if (free(x) && head(x) > 1.6) for (let k = 0; k < 3; k++) lily(b.flora.at(x), b.glow.at(x), x + (R() - 0.5) * 0.7, top, z + (R() - 0.5) * 0.4, 0.75 + R() * 0.5, c, R() * 99); }
-    for (let i = 0; i < w * 1.9; i++) { const x = inX(0.2), front = R() < 0.6, z = front ? 1 + R() * 0.75 : -1 - R(); if (!free(x)) continue; const f = b.flora.at(x); if (R() < 0.65) fern(f, x, top, z, 0.2 + R() * 0.16, R() * 99, 6, 5); else for (let k = 0; k < 4; k++) { const X = x + (R() - 0.5) * 0.3, H = 0.1 + R() * 0.1; f.add(new THREE.IcosahedronGeometry(0.035, 0), [0xfff0d8, 0xffa58a, 0xffd678][k % 3], at(X, top + H, z + (R() - 0.5) * 0.2), 0.01); bar(f, V(X, top, z), V(X, top + H, z), 0.008, C(0x5a9a58), 3); } }
+    for (let i = 0; i < w * 1.9; i++) { const x = inX(0.2), front = R() < 0.6, z0 = front ? 1 + R() * 0.75 : -1 - R(), z = bare(x, top) ? -1.4 - Math.abs(z0) * 0.6 : z0; if (!free(x)) continue; const f = b.flora.at(x); if (R() < 0.65) fern(f, x, top, z, 0.2 + R() * 0.16, R() * 99, 6, 5); else for (let k = 0; k < 4; k++) { const X = x + (R() - 0.5) * 0.3, H = 0.1 + R() * 0.1; f.add(new THREE.IcosahedronGeometry(0.035, 0), [0xfff0d8, 0xffa58a, 0xffd678][k % 3], at(X, top + H, z + (R() - 0.5) * 0.2), 0.01); bar(f, V(X, top, z), V(X, top + H, z), 0.008, C(0x5a9a58), 3); } }
     // Ivy spills over the coping.
     for (let i = 0; i < w * 0.8; i++) { const x = inX(0.3), L = Math.min(sm ? 1.5 : 2.6, 0.5 + R() * 2.4); vine(land, x, top - 0.05, 2.2, L, R, R() < 0.25 ? [...greens, C(0xff8f78)] : greens); }
     // Moss and creeping leaves hug the coping and break its line.

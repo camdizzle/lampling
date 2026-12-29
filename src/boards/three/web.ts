@@ -53,7 +53,7 @@ export const THREE = createWeb({
   ],
   played: ['1','2','3','D','4','5','6','7','8','M','9','K'],
   gates: {
-    stones: { needs: [], sea: 0, head: 'Not now', why: () => 'The stones are under the sea.' }, beds: { needs: [], sea: 1, head: 'Not now', why: () => 'The beds are lying in the grass.' },
+    stones: { needs: [], sea: 0, head: 'Ring the bell', why: () => 'The stones are under the sea.' }, beds: { needs: [], sea: 1, head: 'Ring the bell', why: () => 'The beds are lying in the grass.' },
     sea: { needs: ['2'], sea: 1, head: 'The empty bed', why: p => (p.done.has('2') ? 'It is waiting for the sea to come up.' : 'It is a bed. It would need a sea.') }, arm: { needs: ['D'], sea: 1, head: 'The empty bed', why: () => ASHORE },
     home: { needs: ['9'], sea: 1, head: 'The empty bed', why: p => (p.done.has('9') ? ASHORE : 'You can hear water down there. Not yet.') },
     trail: { needs: ['9'], why: (_, from) => (from === '9' ? SHUT : 'Somebody very large used to sit here.') }, coats: { needs: ['M'], head: 'Not this way yet', why: () => SHUT },

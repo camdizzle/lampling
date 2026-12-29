@@ -59,10 +59,10 @@ export function createAudio(): Audio & LandAudio {
   const rush = () => { hurry = 40; soon(); };
   // A hidden tab has throttled timers, so fade and freeze the clock; the music resumes on the same beat.
   const onVisibility = () => quietly(() => {
-    if (!ctx || !engine) return;
-    clearTimeout(sleep); hidden = document.hidden;
-    if (hidden) { engine.fade(0, ctx.currentTime, 0.02); sleep = window.setTimeout(() => { if (hidden) ctx?.suspend()?.catch(() => {}); }, 120); }
-    else { resume(); engine.fade(muted ? 0 : 1, ctx.currentTime, 0.15); tick(); }
+    if (!ctx) return;
+    clearTimeout(sleep); hidden = document.hidden; // noted even before the mixer is built
+    if (hidden) { engine?.fade(0, ctx.currentTime, 0.02); sleep = window.setTimeout(() => { if (hidden) ctx?.suspend()?.catch(() => {}); }, 120); }
+    else { resume(); engine?.fade(muted ? 0 : 1, ctx.currentTime, 0.15); tick(); }
   });
 
   // Opening the device already fills a frame, so the mixer is built in the next one.
@@ -86,7 +86,10 @@ export function createAudio(): Audio & LandAudio {
         ctx = made; resume(); window.setTimeout(build, 0);
         document.addEventListener('visibilitychange', onVisibility);
         // Phones can interrupt audio for a call: any later touch or key brings it back.
-        for (const e of ['pointerdown', 'keydown']) window.addEventListener(e, () => { if (!hidden) resume(); }, { passive: true });
+        // A finger going down is not yet a gesture that may start sound; lifting it is.
+        for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(e, () => { if (!hidden) resume(); }, { passive: true, capture: true });
+        // A freeze still under way when the tab comes back lands after `resume` has seen 'running'; the end of a call can land here too.
+        made.addEventListener('statechange', () => { if (!hidden) resume(); });
       } catch { engine = null; ctx = null; quietly(() => made?.close()?.catch(() => {})); }
     },
     onEvent(e: GameEvent) {

@@ -1,4 +1,4 @@
-/** Nana Fathom (`level.shell`), who does not know that anybody sees her. She looks for the sea with both her eyes, and it is behind her. He brings it to a storey of her shell and the windows there light up. She starts, draws herself in, and that makes a swell which runs outwards over the water; then the sea goes down by one storey. The second time it stays. At the third storey she does not start any more: one eye turns round, then the other, and then she lights her lamp, by herself. docs/world3/plan.md 8.3.
+/** Nana Fathom (`level.shell`), who does not know that anybody sees her. She looks for the sea with both her eyes, and it is behind her. He brings it to a storey of her shell and the windows there light up. She starts, draws herself in, and that makes a swell which runs outwards over the water; then the sea goes down by one storey. The second time it stays. Whoever the first swell knocked over gets one the second time, not two. At the third storey she does not start any more: one eye turns round, then the other, and then she lights her lamp, by herself. docs/world3/plan.md 8.3.
  * `x0`, `x1`: from where to where the swell runs; `ys`: her storeys, from below, each with a tide flower. The room itself is in levels/fathom-shell.ts, she is drawn by nana.ts and nana-shell.ts and heard by audio-shell.ts.
  * Events: `window` (`n` 1 to 3: this storey is lit), `fright` (`n` the same), `swell` (one sets off), `eye` (`n` 1, 2: it has begun to turn round), `lamp-hers`, `first-note`. */
 import { level } from './level';
@@ -43,7 +43,7 @@ export const SHELLS: Rule = {
     if (!f.t) return; const was = f.t, m = (c.x0 + c.x1) / 2; f.t += dt; t.buds = Math.max(t.buds, 0.1);
     // He looks where it comes from, and so does the picture.
     if (s.grounded && Math.abs(s.vx) < 0.4 && Math.abs(s.x - m) > 3 && f.t > 0.25) s.face = s.x < m ? 1 : -1;
-    if (was < SHELL.tell && f.t >= SHELL.tell) f.due = f.lit === 1 || (s.gentle && f.hurts > 1) ? [0] : [0, SHELL.gap];
+    if (was < SHELL.tell && f.t >= SHELL.tell) f.due = f.lit === 1 || f.hurts > 0 ? [0] : [0, SHELL.gap];
     swells(s, dt, emit); if (f.t > SHELL.tell && !f.due.length && !f.w.length) { f.t = 0; send(s, f.lit > 1 ? at[f.lit - 2] : -1, SHELL.buds, emit); }
   },
   touch(s) { for (const w of s.noon!.shell!.w) if (Math.abs(w.x - s.x) < SHELL.half + HERO.w * 0.3 && s.y < w.y + SHELL.high && s.y > w.y - 0.6) return w.x; return null; },

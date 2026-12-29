@@ -1,6 +1,6 @@
 /**
  * Captain Tallow, the eighth Great Lamp, who walked away because every hour alight made him shorter. He is relit, not beaten.
- * He throws up his hat, a brass bell. Its round shadow slides after the hero, stops, and the bell slams down there: once in the first round, twice in the second, three times in the third.
+ * He throws up his hat, a brass bell. Its round shadow slides after the hero, stops, and the bell slams down there: once in the first round, three times in the second, four times in the third.
  * After the last slam it sticks. Until he gets to it he holds both hands over his wick; then he needs both to pull. Whoever stands on the bell keeps it stuck, for as long as they like.
  * Dash through his wick while he pulls and it catches. Alight, he runs about dripping wax, which is hot for a moment and then sets into steps that stay. The third time he stops running.
  * Only the falling bell and hot wax hurt. He himself never does: whoever touches him or lands on him slides off.
@@ -21,8 +21,8 @@ export interface TallowState {
 }
 export const TALLOW = {
   wick: [4.4, 2.9, 1.7], wake: 1.5, /** the shadow slides, by round, and how fast: at first anyone outruns it, in the end only whoever turns on his heel, or keeps moving when it stops */ aim: [0.95, 0.85, 0.75], slide: [5.5, 7, 8.4], /** then it stops, and only settles in the middle of what lies under it */ hold: [0.34, 0.31, 0.28], settle: 9, fall: 0.14, high: 10,
-  slams: [1, 2, 3], lift: 0.4, /** how fast he runs to his hat, and alight */ run: 10, flee: [9.5, 10.5], beside: 1.95, /** how long the hat sticks, by round, and longer after each miss */ stuck: [4.2, 3.8, 3.4], longer: 1.6, most: 11,
-  don: 1.1, /** within it: when the bell leaves the floor */ free: 0.45, walk: 5.5, bow: 0.8, /** how far from him his hat is left */ room: 1.65,
+  slams: [1, 3, 4], lift: 0.32, /** how fast he runs to his hat, and alight */ run: 10, flee: [9.5, 10.5], beside: 1.95, /** how long the hat sticks, by round, and longer after each miss */ stuck: [4.2, 3.8, 3.4], longer: 1.6, most: 11,
+  don: 0.95, /** within it: when the bell leaves the floor */ free: 0.45, walk: 5.5, bow: 0.8, /** how far from him his hat is left */ room: 1.65,
   /** The bell: half its width, its reach when it falls, half the width and the height of the top one stands on. */ r: 1.15, hit: 1.4, foot: 1.1, top: 1.7,
   /** Seconds after the drip: harmless until `hot`, a step from `set` on. */ hot: 0.7, set: 2.2, shrink: 2.4,
 };

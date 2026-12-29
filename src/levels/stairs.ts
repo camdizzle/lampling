@@ -46,6 +46,9 @@ const one = (kind: Spawn['kind'], x: number, y: number, range: number, more: Par
 /** Somebody who goes about on his own terrace, and has gone home once the sea is awake. With `drops` he comes down the stairs too, but never to where a post stands. */
 const comes = (kind: 'cup' | 'bolster', x: number, y: number, roams: true | 'drops' = 'drops') => one(kind, x, y, 2, { roams, wake: TIDE }), P = H.pane;
 
+/** The first two spoons, and one on the way home: longer under water between two leaps, so that whoever sees the ring late still gets past. */
+const SLOW = 4.8;
+
 export const stairs: LevelData = {
   ...none3(), id: 'stairs', name: 'The Sea on the Stairs', line: 'It got this far and lay down.',
   start: at(1, L), solids, waters, winds, calm: true, tide: { start: H.asleep }, goal: at(3.5, J),
@@ -62,10 +65,11 @@ export const stairs: LevelData = {
     ...[8, 6, 3].map(y => at(54.5, y)), ...line(49, 52, 0, 2), ...line(30, 35, -3, 3), ...line(18, 25, -2.8, 4), ...[-1, 2, 5, 8].map(y => at(15.2, y)),
   ],
   spawns: [
-    one('spoon', 18.8, P, 1.1, { phase: 0 }), one('spoon', 23.4, 1.2 + P, 1.2, { phase: 0.3 }), one('spoon', 30.4, 2.4 + P, 1.3, { phase: 0.55 }), one('spoon', 33.4, 2.4 + P, 1.2, { phase: 0.05 }), comes('cup', 26.6, 1.2, true), one('cup', 31.6, 2.4, 1.8, { wake: TIDE }),
+    one('spoon', 18.8, P, 0.9, { phase: 0, every: SLOW }), one('spoon', 24.4, 1.2 + P, 0.9, { phase: 0.3, every: SLOW }), one('spoon', 33.4, 2.4 + P, 0.9, { phase: 0.55, every: SLOW }), one('cup', 31.2, 2.4, 1.2, { wake: TIDE }),
     comes('bolster', 45.6, 3.6, true), comes('bolster', 50, 4.8, true),
-    one('cup', 60.6, 8.4, 1.2, { wake: TIDE }), one('cup', 74, 8.4, 1.8, { wake: TIDE }), comes('cup', 74.6, 4.8), comes('bolster', 77, 8.4, true), comes('cup', 82, 8.4, true), comes('bolster', 85, 8.4, true), comes('cup', 87, 8.4, true), one('brolly', 84, 10.6, 0.9, { wake: TIDE }),
-    one('spoon', 69, H.sea, 1.2, { phase: 0.2 }), one('spoon', 32.2, H.sea, 1.1, { phase: 0.6 }), one('sleeve', 33, B[3], 4, { down: true }),
+    // The first keeps to the far end of the flight: whoever comes up through it lands beside him, not under him.
+    one('cup', 58.9, 8.4, 0.7, { wake: TIDE }), one('cup', 74, 8.4, 1.8, { wake: TIDE }), comes('cup', 74.6, 4.8), comes('bolster', 77, 8.4, true), comes('cup', 82, 8.4, true), comes('cup', 87, 8.4, true), one('brolly', 84, 10.6, 0.9, { wake: TIDE }),
+    one('spoon', 69, H.sea, 1.2, { phase: 0.2 }), one('spoon', 32.2, H.sea, 1.1, { phase: 0.6, every: SLOW }), one('sleeve', 33, B[3], 4, { down: true }),
   ],
   signs: [{ x: 2.6, y: L, text: 'You will want the sea for that one.' }, { x: 29.4, y: 2.4, text: 'It got this far and lay down.' }, { x: 96.6, y: 9.6, text: 'Go on. Ask it up.' }],
 };

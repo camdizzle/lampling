@@ -20,8 +20,8 @@ export function createBoss(): Extras {
       if (gone > 1e-6 || far) { bx = b.x; by = b.y; last = s.t; }
       const lead = clock - s.t; view.x = b.x + view.vx * lead; view.y = b.y + view.vy * lead;
       hush.update(b, view, f, dt, far); fresh = false;
-      if (struck) { struck = false; arena.send(hush.lantern, 2 - b.hp); }
-      if (b.mode === 'calm') { shed += dt * (hush.warm < 0.85 ? 46 : 5); while (shed > 1) { shed--; arena.shed(view.x, view.y + 1.4, 1, 0.8, hush.warm > 0.6 || shed > 0.5); } }
+      if (struck) { struck = false; arena.send(hush.lantern, 2 - b.hp); arena.touch(b.x, b.mode === 'calm'); }
+      if (b.mode === 'calm') { shed += dt * (hush.warm < 0.85 ? 46 : 9); while (shed > 1) { shed--; arena.shed(view.x, view.y + 1.4, 1, 0.8, hush.warm > 0.6 || shed > 0.5); } }
       arena.update(b, view, f, dt, lead);
     },
     onEvent(e: GameEvent) {

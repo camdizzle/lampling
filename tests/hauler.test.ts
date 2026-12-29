@@ -53,7 +53,7 @@ describe('hauler: Captain Tallow', () => {
   /** Stands somewhere quiet until he pulls at his hat. */
   const tug = (left = 3) => { const s = arena(B.x0 + 4, left); until(s, () => { s.safe = 1; s.hp = 3; return s.tallow!.mode === 'tug'; }, 3000); s.hp = 3; return s; };
   it('wakes when the hero comes, not before', () => { const s = arena(B.x0 - 4); run(s, 600); expect(s.tallow!.mode).toBe('sleep'); s.x = B.x0 + 3.2; expect(run(s, 2)).toContain('boss-wake'); });
-  it('his shadow stops before the bell falls, once, twice, three times a round', () => {
+  it('his shadow stops before the bell falls, once, three times, four times a round', () => {
     for (const left of [3, 2, 1]) { const s = arena(B.x0 + 4, left); let slams = 0; for (let n = 0; n < 2400 && s.tallow!.mode !== 'tug'; n++) { const x = s.tallow!.bx, a = s.tallow!.mode; step(s, still); s.hp = 3; s.safe = 1; if (s.events.some(e => e.type === 'boss-land')) slams++; if (a === 'slam' && s.tallow!.mode === 'slam') expect(s.tallow!.bx).toBe(x); } expect(slams).toBe(T.slams[3 - left]); }
   });
   it.each([[3, 0.4], [2, 0.4], [1, 0.4]])('with %i lightings to go, whoever starts to run %f s after the hat goes up gets clear, wherever he stands', (left, late) => {
