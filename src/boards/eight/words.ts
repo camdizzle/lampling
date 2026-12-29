@@ -17,6 +17,6 @@ export const TEXT: BoardText = {
     A: 'They have been let out, and filled with ordinary air.', 1: 'All the posts are lit. Somebody has already leaned a bicycle on one.', 2: 'Something green is coming up through it.', F: 'The two halves have agreed on one front door.', S: 'It stands on the hill with its wheels off. It is very good at being a hill.', K: 'He is asleep. Go in quietly, if you must.',
   },
   aside: (p, stop) => (stop === 'K' && p.done.has('S') && !p.done.has('K') ? 'There is somebody at the window. He is looking at your light.' : stop === 'start' && p.done.has('K') ? 'From here you can see all eight worlds, if you count this one.' : ''),
-  tally: (left, won) => (won ? (left ? stillDark(left) : 'Every lamp here is lit. Good night.') : !left ? 'Only the Dark House is left' : `${count(left)[0].toUpperCase()}${count(left).slice(1)} lamp${left > 1 ? 's' : ''} before the Dark House`),
+  tally: (left, won) => (won ? (left ? stillDark(left) : 'Every lamp is lit. Good night.') : !left ? 'Only the Dark House is left' : `${count(left)[0].toUpperCase()}${count(left).slice(1)} lamp${left > 1 ? 's' : ''} before the Dark House`),
   own: true, go: { K: 'Go in' }, again: { K: 'Tiptoe in' }, beyond: 'There is no road on from here, and none is needed. This is the last world, and you are its night light.',
 };
