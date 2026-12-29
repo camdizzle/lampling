@@ -1,4 +1,7 @@
 /** A world as a board seen from above: he steps from square to square, chooses his way, and wherever he lights a lamp the colour comes back. Everything here is common to all boards; what a world adds of its own is its `BoardDef` (def.ts). */
+import { createPatrol } from './patrol';
+import { newKit, type Shade } from '../sim-kit';
+import type { Foe } from '../kit';
 import * as THREE from 'three';
 import type { Frame, Look } from '../contracts';
 import { createHero } from '../actors-hero';
@@ -28,6 +31,7 @@ export interface BoardView {
   /** The part of the window that is free of words, in pixels from each edge. */ frame(left: number, top: number, right: number, bottom: number): void;
   /** The eye goes along with him, near by, and tall windows show one page of the board at a time; this shows all of it. */ whole: boolean; readonly paged: boolean;
   /** The sound at which the words may speak of what is new. */ readonly tellAt: BoardSound;
+  /** Who walks the roads beside him (foes.ts); `walks`: they are seen on their way. */ patrol(foes: Foe[], walks: boolean): void; /** Somebody stands in his way there: he goes no further. */ halt: (id: string) => boolean; /** the shade on his head */ wear(shade: Shade | null): void;
   /** Called on every arrival at a stop. */ onArrive: (id: string) => void; onSound: (s: BoardSound, n: number) => void;
   /** Something of the board's own has happened (`WebData.marks`) and is to be kept, with the gates it opened. */ onMarks: (marks: string[], gates: string[]) => void; /** Now the words may say so: at once, or at the sound the scene has named. */ onSay: (marks: string[]) => void;
   /** The key that walks is held: he hurries. */ hurry: boolean; /** The way to the next world is open: it gets an arrow of its own. */ beyond: boolean; /** There is a world after this one, so that the last lamp opens the way to it (true). */ more: boolean; /** 0..1, the dawn after the last lamp. */ readonly day: number;
@@ -64,6 +68,7 @@ export function createBoard(def: BoardDef): BoardView {
 
   let p: Progress = { done: new Set(), walked: new Set() }, seen = new Set<string>(), spot = 'start', now: (Way & { s: number }) | null = null, queue: Way[] = [], speed = 0, turn = 0, tilt = 0, hx = 0, lean = 0, leanX = 0, leanZ = 0, day = 0, whole = false, page = 0, /** 0: all of the board is in the picture, 1: the eye is near him, and where it looks then */ near = 1, lookX = NaN, lookZ = 0, stale = true, hurry = false, trod = 0, /** a scene that has not begun yet, how long the one going on has run and will run, and whether it is the last one */ pending: { id: string; after: number } | null = null, more = true, /** places he may play without a road, and the one he looks at */ isles: string[] = [], look = '', /** the stop before, and whose light is spreading */ from = '', source = 'start', /** marks the words have not spoken of yet */ unsaid: string[] = [], /** in so many seconds it is looked whether something happens where he stands; -1: not now */ ask = -1, /** on his way in: what comes after the scene, how long it is and how far it has come */ then: (() => void) | null = null, leaving = -1, leaveFor = 0, /** a scene is going on in which no lamp was lit */ plain = false, since = 0, until = 0, home = false, onward = false, cues: [number, BoardSound, number][] = [], tellAt: BoardSound = 'flood', /** seconds since a spark set out, and when it arrives */ spark = 9, sparkAt = 1, /** the sea turns: at which second of the scene it sets out (-1: it has, or does not), how long it takes, and whether the words still have to hear of it */ turnAt = -1, turnFor = TURNS, seaNews = false;
   const goal = new Float32Array(S.length), wait = new Float32Array(S.length), P = V(0, 0, 0), H = V(1, 0, 0), Q = V(0, 0, 0), E = new THREE.Euler(0, 0, 0, 'XYZ'), QT = new THREE.Quaternion(), m: Moment = { dt: 0, time: 0, calm, p, S, light: 0, finale: -1, spot, from, walking: false, at: P, way: null, afar: look, leaving, hear: (k, n = 0) => view.onSound(k, n) }, /** seconds a road takes, where the scene has said so */ laid = ROADS.map(() => 0), eye: Eye = { x: 0, y: 0, z: 0, far: 30, tip: PITCH, yaw: 0 }, who = { hero: holder, crumb: crumb.group, shadow: under };
+  const L0 = V(0, 0, 0), men = createPatrol((id, o) => stand(id, o), (a, b, k, o) => { const w = ways(a).find(e => e.to === b); if (!w) return false; const l = LINES[w.road]; along(l, (w.back ? 1 - k : k) * l.len, o, L0); o.y += 0.15; return true; }); group.add(men.group);
   const damp = (a: number, b: number, r: number, dt: number) => a + (b - a) * (1 - Math.exp(-r * dt)), stand = (id: string, o: THREE.Vector3) => { const n = node(id); return o.set(X(n.x), base(n.y) + 0.15, Z(n.y)); }, setGoal = (slot: number, to: number) => { goal[slot] = to; };
 
   /** What every slot should come to, from what has been done. */
@@ -132,7 +137,7 @@ export function createBoard(def: BoardDef): BoardView {
   }
 
   const view: BoardView = {
-    group, horizon, look: def.look, onArrive: () => {}, onSound: () => {}, onMarks: () => {}, onSay: () => {}, onSea: () => {}, tris, get more() { return more; }, set more(v) { more = v; }, get afar() { return look; }, get beyond() { return onward; }, set beyond(v) { onward = v; goals(); },
+    group, horizon, look: def.look, halt: () => false, patrol: men.set, wear(shade) { s.kit = shade ? newKit({ shade, wicks: 0, purse: 0 }, true) : null; }, onArrive: () => {}, onSound: () => {}, onMarks: () => {}, onSay: () => {}, onSea: () => {}, tris, get more() { return more; }, set more(v) { more = v; }, get afar() { return look; }, get beyond() { return onward; }, set beyond(v) { onward = v; goals(); },
     get hurry() { return hurry; }, set hurry(v) { hurry = v; }, get day() { return day * day * (3 - 2 * day); }, get showing() { return !!pending || since < until || !!then || carried(); },
     get tellAt() { return tellAt; }, get spot() { return spot; }, get walking() { return !!now; }, get paged() { return paged; }, get whole() { return whole; }, set whole(v) { whole = v; },
     enter(q, at, relics = {}, far = '') {
@@ -174,6 +179,7 @@ export function createBoard(def: BoardDef): BoardView {
     },
     frame(l, a, r, b) { if (l !== free[0] || a !== free[1] || r !== free[2] || b !== free[3]) { free[0] = l; free[1] = a; free[2] = r; free[3] = b; stale = true; } },
     update(dt, time, camera) {
+      men.update(dt, time);
       if (pending && (pending.after -= dt) <= 0) { const { id } = pending; pending = null; view.finish(id); }
       if (since < until) { since += dt; if (since >= until) { home = plain = false; ask = 0; } while (cues.length && cues[0][0] <= since) { const [, k, n] = cues.shift()!; view.onSound(k, n); if (k === tellAt) say(); } if (since >= until) say(); }
       if (then && (leaving += dt) >= leaveFor) view.skip(); if (ask >= 0 && !now && !view.showing && (ask -= dt) < 0) happen();
@@ -194,7 +200,7 @@ export function createBoard(def: BoardDef): BoardView {
       if (now) { const l = LINES[now.road], more = queue.length > 0 && !ride; const left = l.len - now.s, own = ride ? l.len / ROADS[now.road].takes! : PACE, pace = own * (hurry ? 1.5 : 1), want = more ? pace : Math.min(pace, Math.sqrt(2 * (ride ? own * 1.6 : 22) * Math.max(0, left)) + 0.25); speed += clamp(want - speed, -(ride ? own * 4 : 40) * dt, (ride ? own * 2.4 : 34) * dt); now.s = Math.min(l.len, now.s + speed * dt); along(l, now.back ? l.len - now.s : now.s, P, H); if (now.back) H.negate(); P.y += 0.15;
         if (!calm && !ride) P.y += 0.13 * Math.abs(Math.sin((now.s / l.len) * (ROADS[now.road].via.length + 1) * Math.PI)); if (ROADS[now.road].bare) P.y += 0.02;
         { const k = Math.floor((now.s / l.len) * (ROADS[now.road].via.length + 1)); if (k > trod && now.s < l.len - 0.002) { trod = k; view.onSound(ride ? 'sail' : 'step', k); } }
-        if (now.s >= l.len - 0.002) { const w = now; from = spot; spot = w.to; now = null; if (!p.walked.has(w.road)) { p.walked.add(w.road); const old = goal[SLOT.road + w.road]; goals(); goal[SLOT.road + w.road] = (w.back ? -1 : 1) * Math.abs(goal[SLOT.road + w.road] || old); S[SLOT.road + w.road] = goal[SLOT.road + w.road] / 2; } if (queue.length) { const n = queue.shift()!; if (roadOpen(p, ROADS[n.road], seen)) start(n); } view.onSound('arrive', 0); view.onArrive(spot); if (!now) { speed = 0; stand(spot, P); happen(); } }
+        if (now.s >= l.len - 0.002) { const w = now; from = spot; spot = w.to; now = null; if (!p.walked.has(w.road)) { p.walked.add(w.road); const old = goal[SLOT.road + w.road]; goals(); goal[SLOT.road + w.road] = (w.back ? -1 : 1) * Math.abs(goal[SLOT.road + w.road] || old); S[SLOT.road + w.road] = goal[SLOT.road + w.road] / 2; } if (view.halt(spot)) queue = []; if (queue.length) { const n = queue.shift()!; if (roadOpen(p, ROADS[n.road], seen)) start(n); } view.onSound('arrive', 0); view.onArrive(spot); if (!now) { speed = 0; stand(spot, P); happen(); } }
       } else { stand(spot, P); speed = 0; }
       lean = Math.max(0, lean - dt * 3.2); const push = 0.2 * Math.sin(lean * Math.PI); P.x += leanX * push; P.z += leanZ * push;
       if (now) { const left = H.x < -0.05 || (Math.abs(H.x) <= 0.05 && s.face < 0); s.face = left ? -1 : 1; const to = left ? Math.atan2(H.z, -H.x) : Math.atan2(-H.z, H.x); turn = damp(turn, to, 14, dt); } else turn = damp(turn, 0, 9, dt); tilt = damp(tilt, now && H.z < -0.5 ? -0.05 : -0.26, 8, dt);

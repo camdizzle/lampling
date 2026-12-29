@@ -300,3 +300,19 @@ p.lp-keys { display: block; text-wrap: balance; }
   .lp .lp-caption { transition: opacity .6s ease !important; }
   .lp .lp-cover { transform: none; opacity: 0; transition: opacity .35s ease !important; } .lp .lp-cover.on { opacity: 1; } .lp .lp-cover.still { transition: none !important; }
 }
+
+/* ---------- wicks, the clock, a run that gathers, and his pocket ---------- */
+.lp-lives { display: flex; align-items: center; gap: 13px; } .count[hidden], .lp-btn[hidden] { display: none; }
+.wick .stem { stroke: var(--cream); stroke-width: 3; } .wick .flame { fill: var(--coral); } .wick .heart { fill: #ffe39a; stroke: none; }
+.hourglass .glass { fill: #cfe6f5; } .hourglass .sand { fill: var(--gold); stroke: none; } .lp .hourglass .line { stroke: var(--brass); stroke-width: 4; }
+.count.clock { height: 42px; margin-right: 6px; } .count.clock > svg { width: 23px; height: 26px; } .count.clock.low b { color: var(--coral); } .count.clock.low > svg { animation: lp-gasp .5s ease-in-out infinite alternate; }
+.lp-wings { display: flex; gap: 3px; margin-top: 8px; height: 13px; filter: drop-shadow(1px 0 var(--ink)) drop-shadow(-1px 0 var(--ink)) drop-shadow(0 1px var(--ink)) drop-shadow(0 -1px var(--ink)); } .lp-wings:not(.on) { display: none; }
+.lp-wings i { width: 17px; height: 13px; background: #a9b5d2; clip-path: polygon(0 0, 62% 0, 100% 50%, 62% 100%, 0 100%, 30% 50%); } .lp-wings i.lit { background: var(--gold); } .lp-wings.full i.lit { background: #e6d4ff; animation: lp-beat .22s linear infinite alternate; } @keyframes lp-beat { to { background: var(--coral); } }
+.lp:not([data-mode=play]) .lp-lives .count { visibility: hidden; } .lp[data-guards] .lp-lives .count { visibility: visible; }
+.lp-btn.act { width: 62px; height: 62px; right: calc(var(--edge-r) + 112px); bottom: calc(var(--foot) + 20px); z-index: 1; animation: lp-bump .45s ease-out; } .lp-btn.act svg { width: 34px; height: 34px; } .lp-btn.act .solid { fill: #bff5e6; } .lp-btn.act::after { inset: -8px; }
+#lp-two-note { max-width: 34ch; margin-top: -8px; font-size: 16px; line-height: 1.2; text-align: center; text-wrap: balance; }
+.lp-bag { width: min(560px, 100vw - 28px); } .lp-bag .has { margin: 4px 0 12px; text-align: center; font-size: 17px; line-height: 1.25; text-wrap: balance; } .lp-bag .has.no { color: var(--gold); }
+.lp-bag .items { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; } .lp-bag .items:not(:has(button)) { display: block; padding: 12px 20px; font-size: 18px; text-wrap: balance; }
+.lp .lp-bag .item { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 10px; min-height: 66px; padding: 7px 11px 8px 9px; text-align: left; color: var(--ink); background: radial-gradient(120% 130% at 30% 30%, #fff8e2, #ffe3a0); border: 2px solid var(--ink); border-radius: 16px; } .lp .lp-bag .item:hover { filter: brightness(1.06); }
+.lp-bag .thing { width: 42px; height: 42px; } .lp-bag .item b { display: block; font: 400 18px/1.1 var(--hand); } .lp-bag .item small { display: block; font-size: 14px; line-height: 1.15; }
+@media (max-width: 480px) { .lp-bag .items { grid-template-columns: 1fr; } .lp-bag .sheet { padding-inline: 20px; } }

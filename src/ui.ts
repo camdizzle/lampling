@@ -5,13 +5,17 @@ import { createBoardWords, type Bell } from './board/words';
 import { canStore } from './save';
 import { TUNE, VIGIL } from './sim';
 import type { UI, UIHandlers } from './contracts';
+import { ITEMS, isShade } from './kit';
+import { guarded as guardedRoom } from './levels/house-chest';
+import { KIT } from './sim-kit';
+import { ITEM_ART } from './item-art';
 import type { Dir } from './board/web';
 import type { GameEvent, State } from './sim';
 import { endWords, greeting } from './world-words';
 import { version } from '../package.json';
 
 /** 'busy' is the covered moment between two places: nothing is listened to. 'scene' is the closing scene: only skipping is. */
-type Mode = 'title' | 'map' | 'play' | 'paused' | 'scene' | 'end' | 'busy';
+type Mode = 'title' | 'map' | 'bag' | 'play' | 'paused' | 'scene' | 'end' | 'busy';
 type Device = 'key' | 'touch' | 'pad';
 type Quality = 0 | 1 | 2 | 'auto';
 
@@ -28,6 +32,10 @@ const FLOWER = svg('0 0 32 32', `
   <path class="petal" d="M16 22.5C7 22.5 4 15 5.5 5.5c3.5.8 5.5 2.5 6.8 5C13 7.5 14 5 16 2.5c2 2.5 3 5 3.7 8 1.3-2.5 3.3-4.2 6.8-5C28 15 25 22.5 16 22.5Z"/>
   <circle class="heart" cx="16" cy="15.5" r="3.6"/>`, 'flower');
 const MOTE = svg('0 0 32 32', `<path class="spark" d="M16 4.5c1.5 6.6 4.6 9.9 11 11.5-6.4 1.6-9.5 4.9-11 11.5C14.5 20.9 11.4 17.6 5 16c6.4-1.6 9.5-4.9 11-11.5Z"/><circle class="heart" cx="16" cy="16" r="3"/>`, 'mote');
+/** A wick: what he has left to burn. */
+const WICK = svg('0 0 32 32', `<path class="stem" d="M12.500 29.500c5-3.500-1.500-7 3.500-11.500"/><path class="flame" d="M16.500 2.500c5 5.500 6.500 8.500 6.500 12a6.500 6.500 0 0 1-13 0c0-3.500 2.500-6.500 6.500-12Z"/><path class="heart" d="M16.500 10c2 2.300 2.700 3.600 2.700 5.100a2.700 2.700 0 0 1-5.400 0c0-1.500.9-2.800 2.700-5.100Z"/>`, 'wick');
+const HOURGLASS = svg('0 0 28 32', `<path class="glass" d="M7 4.500h14c0 6-3 8.500-5 11.500 2 3 5 5.500 5 11.500H7c0-6 3-8.500 5-11.500-2-3-5-5.500-5-11.500Z"/><path class="sand" d="M9.500 26.500c.5-3 2.500-4 4.500-5.500 2 1.500 4 2.500 4.500 5.500Z"/><path class="line" d="M5 4.500h18M5 27.500h18"/>`, 'hourglass');
+const FEATHER = '<i></i>'.repeat(6);
 const RELIC = svg('0 0 26 34', `<path class="outer" d="M14.5 3C15 9 23 12.5 23 21a10 10 0 0 1-20 0c0-5 3.2-7 4.2-11.5 2 .9 3 2.2 3.3 4C13 11 14.6 7.5 14.5 3Z"/><path class="inner" d="M13.2 17c.6 2.3 3.8 3.3 3.8 6.4a4 4 0 0 1-8 0c0-2.7 2.9-3.6 4.2-6.4Z"/>`, 'relic');
 const BUBBLE = svg('0 0 20 20', `<circle class="film" cx="10" cy="10" r="7.6"/><path class="shine" d="M6.3 9.3c.3-1.8 1.4-2.8 3-3.1"/>`, 'bubble');
 /** A sun over its own horizon, and the star that comes out once it has set. The inner drawing is a window that ends at the horizon. */
@@ -37,6 +45,7 @@ const SOUND = svg('0 0 32 32', `<path class="solid" d="M5 12.5h5l7-6.2v19.4l-7-6
 const PAUSE = svg('0 0 32 32', `<path class="solid" d="M8.5 6.5q2.5-1 5 0v19q-2.5 1-5 0zM18.5 6.5q2.5-1 5 0v19q-2.5 1-5 0z"/>`);
 const ARROW = svg('0 0 48 48', `<path class="solid" d="M11 24 30 9.5q3.5 14.5 0 29Z"/>`);
 const JUMP = svg('0 0 48 48', `<path class="solid" d="M24 8 39 25q-4.5 1.5-9 1.2V38q-6 2-12 0V26.2q-4.5.3-9-1.2Z"/>`);
+const ACT = svg('0 0 48 48', `<path class="solid" d="M24 5c1.800 11.500 6 16.700 18 19-12 2.300-16.200 7.500-18 19-1.800-11.500-6-16.700-18-19 12-2.300 16.200-7.500 18-19Z"/>`);
 const DASH = svg('0 0 48 48', `<path class="solid" d="M42 24c-6 8.5-13 12-21 10 1.6-1.6 2.3-2.8 2.5-4.3-6 2-12 1.3-18-1.7 5-.7 8.3-2 10.5-4-2.2-2-5.5-3.3-10.5-4 6-3 12-3.7 18-1.7-.2-1.5-.9-2.7-2.5-4.3 8-2 15 1.5 21 10Z"/>`);
 
 /* letter, tilt (deg), drop (em), where its thread meets it (em from the left, em above the baseline) */
@@ -73,15 +82,17 @@ const HTML = `
 
 <section class="lp-hud" aria-label="Progress">
   <div class="lp-tally">
-    <div class="lp-health" role="img">${LANTERN.repeat(3)}</div>
+    <div class="lp-lives"><div class="lp-health" role="img">${LANTERN.repeat(3)}</div><span class="count wicks" role="img" hidden>${WICK}<b></b></span></div>
     <div class="lp-counts">
       <span class="count blooms" role="img">${FLOWER}<b></b></span>
       <span class="count motes" role="img">${MOTE}<b></b></span>
       <span class="count relics" role="img"></span>
     </div>
+    <div class="lp-wings" aria-hidden="true">${FEATHER}</div>
     <div class="lp-breath" role="img">${BUBBLE.repeat(Math.ceil(TUNE.breath))}</div>
   </div>
   <div class="lp-tools">
+    <span class="count clock" role="img" hidden>${HOURGLASS}<b></b></span>
     <button type="button" class="lp-icon" data-act="mute" aria-label="Sound" aria-pressed="true">${SOUND}</button>
     <button type="button" class="lp-icon" data-act="pause" aria-label="Pause">${PAUSE}</button>
   </div>
@@ -92,6 +103,7 @@ const HTML = `
 <div class="lp-touch" aria-hidden="true">
   <div class="lp-run"><span class="l">${ARROW}</span><span class="r">${ARROW}</span></div>
   <div class="lp-btn dash" hidden>${DASH}</div>
+  <div class="lp-btn act" hidden>${ACT}</div>
   <div class="lp-btn jump">${JUMP}</div>
 </div>
 
@@ -113,15 +125,26 @@ const HTML = `
     </div>
     <div class="opts">
       <button type="button" class="lp-switch" role="switch" data-act="mute" aria-checked="true"><span>Sound</span><em></em></button>
+      <button type="button" class="lp-switch" role="switch" data-act="two" aria-checked="false" aria-describedby="lp-two-note" hidden><span>Two players</span><em></em></button>
+      <p id="lp-two-note" hidden>You take turns: after each level, and when a wick goes out. Each of you has your own wicks, motes and pocket.</p>
       <div class="lp-gentle">
         <button type="button" class="lp-switch" role="switch" data-act="gentle" aria-checked="false" aria-describedby="lp-gentle-note"><span>Gentle flame</span><em></em></button>
-        <p id="lp-gentle-note">A fall costs no flame, you stay safe longer after a hit, and best times are not kept.</p>
+        <p id="lp-gentle-note">A fall costs no flame, no wick goes out, nobody counts the time, you stay safe longer after a hit, and best times are not kept.</p>
         <button type="button" class="lp-plain" data-act="carry" hidden>Carry me to the next post</button>
       </div>
       <fieldset><legend>Picture quality</legend>
         ${(['auto', 0, 1, 2] as Quality[]).map((q, i) => `<label><input type="radio" name="lp-q" value="${q}"${i ? '' : ' checked'}><span>${['Auto', 'Low', 'Medium', 'High'][i]}</span></label>`).join('')}
       </fieldset>
     </div>
+  </div>
+</dialog>
+
+<dialog class="lp-dialog lp-bag" aria-labelledby="lp-bag-h">
+  <div class="sheet">
+    <h2 id="lp-bag-h">Pocket</h2>
+    <p class="has" role="status"></p>
+    <div class="items"></div>
+    <div class="acts"><button type="button" class="lp-plain" data-act="shut">Close</button></div>
   </div>
 </dialog>
 
@@ -181,22 +204,25 @@ function forDevice(text: string, d: Device) {
   return text
     .replace('Run with ← →', touch ? 'Run with the arrows on the left' : 'Run with the left stick')
     .replace('Jump with Space', touch ? 'Jump with the button on the right' : 'Jump with the bottom button')
+    .replace(/\b([Pp])ress C\b/g, touch ? '$1ress the star button' : '$1ress the top button')
+    .replace(/\bHold Space\b/g, touch ? 'Hold the jump button' : 'Hold the bottom button').replace(/\bHold ↓/g, touch ? 'Pull the left thumb down' : 'Hold the stick down')
     .replace('Press Shift or X', touch ? 'Press the new flame button' : 'Press the left button')
     // Whatever other levels call the keys.
     .replace(/Shift or X|\bShift\b/g, touch ? 'the flame button' : 'the left button').replace(/← →|← or →/g, touch ? 'the arrows' : 'the left stick').replace(/\bSpace\b/g, touch ? 'the jump button' : 'the bottom button');
 }
 
-const KEYS: Record<string, 'left' | 'right' | 'jump' | 'dash' | 'duck'> = {
+const KEYS: Record<string, 'left' | 'right' | 'jump' | 'dash' | 'duck' | 'act'> = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', KeyZ: 'jump',
   ShiftLeft: 'dash', ShiftRight: 'dash', KeyX: 'dash', KeyJ: 'dash', KeyK: 'dash',
   ArrowDown: 'duck', KeyS: 'duck',
+  KeyC: 'act', KeyL: 'act', KeyE: 'act',
 };
 
 /** On the board every direction is a road, so Up and W walk there too. */
 const STEPS: Record<string, Dir> = { ArrowUp: 'up', KeyW: 'up', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left' };
 
-/** Keys known by their letter (M, P, V, H) go by what is printed on them; the keys he moves with go by where they lie. */
+/** Keys known by their letter (M, P, V, H, B) go by what is printed on them; the keys he moves with go by where they lie. */
 const letterOf = (e: KeyboardEvent) => KEYS[e.code] || STEPS[e.code] ? '' : /^[a-z]$/i.test(e.key) ? 'Key' + e.key.toUpperCase() : /^[!-~]$/.test(e.key) ? '' : e.code;
 
 export function createUI(h: UIHandlers & Bell): UI {
@@ -205,7 +231,7 @@ export function createUI(h: UIHandlers & Bell): UI {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => root.querySelector<T>(q)!;
   const all = (q: string) => [...root.querySelectorAll<HTMLElement>(q)];
   const stage = $('.lp-stage'), playBtn = $<HTMLButtonElement>('[data-act=play]'), hintEl = $('.lp-hint');
-  const pauseBox = $<HTMLDialogElement>('.lp-pause'), endBox = $<HTMLDialogElement>('.lp-end'), restartBtn = $('[data-act=restart]'), leaveBtn = $('[data-act=leave]'), eraseBtn = $('[data-act=erase]');
+  const pauseBox = $<HTMLDialogElement>('.lp-pause'), endBox = $<HTMLDialogElement>('.lp-end'), bagBox = $<HTMLDialogElement>('.lp-bag'), restartBtn = $('[data-act=restart]'), leaveBtn = $('[data-act=leave]'), eraseBtn = $('[data-act=erase]');
 
   let mode: Mode = 'title', device: Device = 'key', isReady = false, muted = false, endAt = 0;
   /** The map shown is a board. The pause dialog was opened over a map, not in a level. */
@@ -215,12 +241,12 @@ export function createUI(h: UIHandlers & Bell): UI {
   setDevice(matchMedia('(pointer: coarse)').matches ? 'touch' : 'key');
 
   /* ---------- controls ---------- */
-  const C = { left: new Control(), right: new Control(), jump: new Control(), dash: new Control(), duck: new Control() };
+  const C = { left: new Control(), right: new Control(), jump: new Control(), dash: new Control(), duck: new Control(), act: new Control() };
   let stick = 0;
-  const out = { x: 0, jump: false, dash: false, duck: false };
+  const out = { x: 0, jump: false, dash: false, duck: false, act: false };
   const fingers = new Map<number, 'left' | 'right' | 'duck'>(), /** where each finger was put down */ from = new Map<number, number>();
   const letGo = () => {
-    C.left.clear(); C.right.clear(); C.jump.clear(); C.dash.clear(); C.duck.clear(); stick = 0; fingers.clear(); from.clear();
+    C.left.clear(); C.right.clear(); C.jump.clear(); C.dash.clear(); C.duck.clear(); C.act.clear(); stick = 0; fingers.clear(); from.clear();
     all('.lp-touch .down').forEach(e => e.classList.remove('down'));
     padWait = true;
   };
@@ -230,7 +256,7 @@ export function createUI(h: UIHandlers & Bell): UI {
   /** Keys that are down now, and those among them that belong to the place just left: they count again once pressed anew. */
   const down = new Set<string>(), stale = new Set<string>();
   const setMode = (m: Mode) => { mode = m; root.dataset.mode = m; letGo(); };
-  const closeBoxes = () => { if (pauseBox.open) pauseBox.close(); if (endBox.open) endBox.close(); };
+  const closeBoxes = () => { if (bagBox.open) bagBox.close(); if (pauseBox.open) pauseBox.close(); if (endBox.open) endBox.close(); };
   const open = (d: HTMLDialogElement) => { if (!d.open) d.showModal(); d.querySelector('.sheet')!.scrollTop = 0; };
 
   /** Buttons that throw something away ask first: each press shows the next question, the press after the last one acts. */
@@ -258,7 +284,7 @@ export function createUI(h: UIHandlers & Bell): UI {
   const play = () => { if (mode !== 'title' || !isReady) return; focusStage(); h.play(); };
   const leave = () => { if (mode === 'paused' || (mode === 'end' && performance.now() - endAt > 700)) h.toMap(); };
   const pause = () => {
-    if (mode !== 'play' && mode !== 'map') return; overMap = mode === 'map'; $('#lp-pause-h').textContent = overMap ? 'Settings' : 'Paused'; $('[data-act=resume]').textContent = overMap ? 'Back to map' : 'Resume'; restartBtn.hidden = leaveBtn.hidden = overMap;
+    if (mode !== 'play' && mode !== 'map') return; overMap = mode === 'map'; $('#lp-pause-h').textContent = overMap ? 'Settings' : 'Paused'; $('[data-act=resume]').textContent = overMap ? 'Back to map' : 'Resume'; restartBtn.hidden = leaveBtn.hidden = overMap; twoSwitch.hidden = $('#lp-two-note').hidden = !overMap; setSwitch(twoSwitch, h.kit().two);
     setMode('paused'); startOver.disarm(); goBack.disarm(); showGentle(); open(pauseBox); $('[data-act=resume]').focus({ preventScroll: true }); h.pause(true);
   };
   const resume = () => { if (mode !== 'paused') return; setMode(overMap ? 'map' : 'play'); stickWait = overMap; closeBoxes(); focusStage(); h.pause(false); };
@@ -273,7 +299,7 @@ export function createUI(h: UIHandlers & Bell): UI {
   /* ---------- map ---------- */
   const keeps = canStore();
   const go = (dir: Dir) => { if (mode === 'map' && !h.skipShow()) h.boardMove(dir); };
-  const words = createBoardWords({ move: go, enter: () => goIn(), cross: by => { if (mode === 'map' && !h.skipShow()) h.cross(by); }, watch: () => { if (mode === 'map' && !h.skipShow()) h.watchEnding(); }, whole: flip => h.wholeBoard(flip), ring: () => ringBell(), hang: () => { if (mode === 'map' && !h.skipShow()) h.hang(); }, choose: what => { if (mode === 'map' && !h.skipShow()) h.choose(what); } }, { mote: MOTE, relic: RELIC }, keeps); $('.lp-map').append(words.el);
+  const words = createBoardWords({ move: go, enter: () => goIn(), cross: by => { if (mode === 'map' && !h.skipShow()) h.cross(by); }, watch: () => { if (mode === 'map' && !h.skipShow()) h.watchEnding(); }, whole: flip => h.wholeBoard(flip), ring: () => ringBell(), hang: () => { if (mode === 'map' && !h.skipShow()) h.hang(); }, choose: what => { if (mode === 'map' && !h.skipShow()) h.choose(what); }, kit: () => h.kit(), bag: () => openBag() }, { mote: MOTE, relic: RELIC }, keeps); $('.lp-map').append(words.el);
   // After a press on the board's own buttons, Enter means "go in" again.
   words.el.addEventListener('click', e => { if (e.detail) focusStage(); });
   /** The button that dashes in a level rings on a board, where he has a bell. */
@@ -281,10 +307,23 @@ export function createUI(h: UIHandlers & Bell): UI {
   const hangUp = () => { if (mode === 'map' && !h.skipShow()) words.hang(); };
   const goIn = () => { if (mode === 'map' && !h.skipShow() && words.open) h.mapEnter(); };
   const setSwitch = (b: HTMLElement, on: boolean) => { b.setAttribute('aria-checked', String(on)); b.querySelector('em')!.textContent = on ? 'On' : 'Off'; };
-  const soundSwitch = $('.lp-switch[data-act=mute]'), gentleSwitch = $('[data-act=gentle]'), carryBtn = $('[data-act=carry]');
+  const soundSwitch = $('.lp-switch[data-act=mute]'), gentleSwitch = $('[data-act=gentle]'), carryBtn = $('[data-act=carry]'), twoSwitch = $('[data-act=two]');
   let gentle = false;
   /** The one house in which he can be hurt. */
-  const guarded = () => level.house === 'chest' && level.turn === 2;
+  const guarded = () => guardedRoom(level);
+
+  /* ---------- his pocket, on the map ---------- */
+  const bagSays = $('.lp-bag .has'), itemsEl = $('.lp-bag .items'), closeBag = $('[data-act=shut]');
+  const has = () => { const k = h.kit(); return `${k.two ? `${k.turn ? 'Second' : 'First'} lantern. ` : ''}${k.wicks} ${k.wicks === 1 ? 'wick' : 'wicks'} left, ${k.purse} of ${KIT.motes} motes towards the next.${k.shade ? ` On your head: ${ITEMS[k.shade].name}.` : ''}${k.bright ? ' You will come in shining.' : ''}${k.wind ? ' The Everwind waits for you.' : ''}`; };
+  function fillBag(says = '') {
+    const { items } = h.kit(); bagSays.textContent = says || has(); bagSays.classList.toggle('no', !!says); itemsEl.replaceChildren(...items.map(({ what, n }) => {
+      const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; b.className = 'item'; b.innerHTML = ITEM_ART[what]; t.innerHTML = '<b></b><small></small>'; t.firstElementChild!.textContent = ITEMS[what].name + (n > 1 ? ` \u00d7${n}` : ''); t.lastElementChild!.textContent = ITEMS[what].line; b.append(t);
+      b.addEventListener('click', () => { if (mode !== 'bag') return; const why = h.use(what); if (why) { fillBag(why); [...itemsEl.children].map(e => e as HTMLElement).find(e => e.textContent!.startsWith(ITEMS[what].name))?.focus({ preventScroll: true }); } else if (isShade(what) || what === 'bright' || what === 'wind') { fillBag(); closeBag.focus({ preventScroll: true }); } else shutBag(); }); return b;
+    }));
+    if (!items.length) itemsEl.textContent = 'Nothing in it yet. Houses, road snuffers and the ends of worlds all have something for it.';
+  }
+  const openBag = () => { if (mode !== 'map' || h.skipShow()) return; setMode('bag'); fillBag(); open(bagBox); (itemsEl.querySelector('button') ?? closeBag).focus({ preventScroll: true }); };
+  const shutBag = () => { if (mode !== 'bag') return; setMode('map'); stickWait = true; if (bagBox.open) bagBox.close(); focusStage(); };
   /** In a bonus house there is nothing to be gentle about. The hero can only be carried while there is a post ahead of him. */
   const showGentle = () => { $('.lp-gentle').hidden = !overMap && !!level.house && !guarded(); setSwitch(gentleSwitch, gentle); carryBtn.hidden = !gentle || overMap || !played || played.won || played.post + 1 >= level.posts.length; };
   const showMute = () => {
@@ -302,12 +341,14 @@ export function createUI(h: UIHandlers & Bell): UI {
     else if (act === 'erase') { if (mode === 'title') erase.press(); }
     else if (act === 'pause') pause();
     else if (act === 'resume') resume();
+    else if (act === 'shut') shutBag();
     else if (act === 'again') again();
     else if (act === 'onward') leave();
     else if (act === 'mute') { mute(); if (mode === 'play' || mode === 'map') focusStage(); }
     else if (act === 'skip') skip();
     else if (mode === 'paused') {
       if (act === 'restart') startOver.press(); else if (act === 'leave') goBack.press();
+      else if (act === 'two' && overMap) { h.two(!h.kit().two); setSwitch(twoSwitch, h.kit().two); }
       else if (act === 'gentle') { gentle = !gentle; h.gentle(gentle); showGentle(); }
       else if (act === 'carry' && gentle) { clearHints(); h.carry(); resume(); }
     }
@@ -318,6 +359,7 @@ export function createUI(h: UIHandlers & Bell): UI {
   // The browser may close a dialog itself (Esc, the Android back gesture).
   pauseBox.addEventListener('cancel', e => { e.preventDefault(); resume(); });
   pauseBox.addEventListener('close', () => { if (!pauseBox.open) resume(); });
+  bagBox.addEventListener('cancel', e => { e.preventDefault(); shutBag(); }); bagBox.addEventListener('close', () => { if (!bagBox.open) shutBag(); });
   endBox.addEventListener('cancel', e => e.preventDefault());
   endBox.addEventListener('close', () => { if (mode === 'end') open(endBox); });
 
@@ -330,6 +372,7 @@ export function createUI(h: UIHandlers & Bell): UI {
     if (button && press && e.repeat) { e.preventDefault(); return; }
     const letter = letterOf(e);
     if (letter === 'KeyM') { if (!e.repeat) mute(); return; }
+    if (mode === 'bag') { if (e.code === 'Escape' || letter === 'KeyB') { e.preventDefault(); if (!e.repeat) shutBag(); } else { const d = STEPS[e.code], items = [...bagBox.querySelectorAll<HTMLElement>('button')], at = items.indexOf(document.activeElement as HTMLElement); if (d) { e.preventDefault(); items[(at + (d === 'up' || d === 'left' ? -1 : 1) + items.length) % items.length]?.focus(); } } return; }
     if (e.code === 'Escape' || letter === 'KeyP') {
       // Never let the browser act on Esc: a second one closes a dialog whatever the page says.
       if (e.code === 'Escape' || mode === 'play' || mode === 'map' || mode === 'paused') e.preventDefault();
@@ -345,7 +388,7 @@ export function createUI(h: UIHandlers & Bell): UI {
     if (mode === 'end' && !button) { if (press) e.preventDefault(); if (press && e.code !== 'Space' && !e.repeat) leave(); return; }
     if (mode === 'map') {
       const d = STEPS[e.code]; if (e.code === 'Tab' || (button && press)) return; if (d || press || e.code === 'KeyZ') { e.preventDefault(); setDevice('key'); } if (e.repeat) return;
-      if (d) go(d); else if (press || e.code === 'KeyZ') goIn(); else if (KEYS[e.code] === 'dash') ringBell(); else if (letter === 'KeyV') h.wholeBoard(true); else if (letter === 'KeyH') hangUp(); else h.skipShow();
+      if (d) go(d); else if (press || e.code === 'KeyZ') goIn(); else if (KEYS[e.code] === 'dash') ringBell(); else if (letter === 'KeyV') h.wholeBoard(true); else if (letter === 'KeyH') hangUp(); else if (letter === 'KeyB') openBag(); else h.skipShow();
       return;
     }
     if (mode !== 'play' || (button && press)) return;
@@ -413,6 +456,8 @@ export function createUI(h: UIHandlers & Bell): UI {
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) el.addEventListener(t, e => { off(e); C[k].release('p' + e.pointerId); el.classList.remove('down'); });
   }
 
+  const actBtn = $('.lp-btn.act'); actBtn.addEventListener('pointerdown', e => { if (mode !== 'play') return; grab(actBtn, e); C.act.press('p' + e.pointerId); actBtn.classList.add('down'); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) actBtn.addEventListener(t, e => { C.act.release('p' + e.pointerId); actBtn.classList.remove('down'); });
+
   /* ---------- gamepad ---------- */
   const padWas: boolean[] = [];
   const pads = () => { try { return navigator.getGamepads?.() ?? []; } catch { return []; } };
@@ -423,7 +468,7 @@ export function createUI(h: UIHandlers & Bell): UI {
   /** Forget everything the pad was holding. */
   function dropPad() {
     padAt = -1; stick = 0; padWas.length = 0; stickDir = padDir = ''; if (held === 'pad') held = '';
-    for (const k of ['left', 'right', 'jump', 'dash', 'duck'] as const) for (const i of [0, 1, 2, 5, 7, 12, 14, 15]) C[k].release('g' + i);
+    for (const k of ['left', 'right', 'jump', 'dash', 'duck', 'act'] as const) for (const i of [0, 1, 2, 5, 7, 10, 12, 14, 15]) C[k].release('g' + i);
   }
   function pollPad() {
     let g: Gamepad | null = null, first: Gamepad | null = null, pressed: Gamepad | null = null;
@@ -442,18 +487,18 @@ export function createUI(h: UIHandlers & Bell): UI {
     padAt = g.index;
     const ax = g.axes[0] ?? 0, ay = g.axes[1] ?? 0, mag = Math.abs(ax);
     const up = padDown(g, 12) || ay < -0.6, dn = padDown(g, 13) || ay > 0.6, lt = padDown(g, 14) || ax < -0.6, rt = padDown(g, 15) || ax > 0.6;
-    const now = [padDown(g, 0), padDown(g, 1), padDown(g, 2), up || lt, dn || rt, padDown(g, 5), padDown(g, 4), padDown(g, 7), padDown(g, 3) || padDown(g, 8), padDown(g, 9), false, false, padDown(g, 13) || (ay > 0.6 && mag < 0.4), false, padDown(g, 14), padDown(g, 15)];
+    const now = [padDown(g, 0), padDown(g, 1), padDown(g, 2), up || lt, dn || rt, padDown(g, 5), padDown(g, 4), padDown(g, 7), padDown(g, 8), padDown(g, 9), padDown(g, 3), false, padDown(g, 13) || (ay > 0.6 && mag < 0.4), false, padDown(g, 14), padDown(g, 15)];
     let any = mag > 0.3; for (let i = 0; i < now.length; i++) if (now[i]) any = true;
     if (any) setDevice('pad');
     if (mag < 0.25 && !now[14] && !now[15] && Math.abs(ay) < 0.25) stickWait = false; if (mode !== 'map') { stickDir = ''; padDir = padDown(g, 12) ? 'up' : padDown(g, 13) ? 'down' : padDown(g, 14) ? 'left' : padDown(g, 15) ? 'right' : ''; }
     const hit = (i: number) => now[i] && !padWas[i];
     if (mode === 'play') {
       // After a menu the button that closed it must be let go before it counts as a jump.
-      if (padWait && !(now[0] || now[1] || now[2] || now[5] || now[7])) padWait = false;
+      if (padWait && !(now[0] || now[1] || now[2] || now[5] || now[7] || now[10])) padWait = false;
       stick = mag < 0.25 || stickWait ? 0 : Math.sign(ax) * Math.min(1, (mag - 0.25) / 0.6);
       const feed = (k: keyof typeof C, i: number, ok: boolean) => { if (now[i] && ok) C[k].press('g' + i); else if (!now[i]) C[k].release('g' + i); };
       feed('left', 14, !stickWait); feed('right', 15, !stickWait); feed('jump', 0, !padWait);
-      feed('dash', 1, !padWait); feed('dash', 2, !padWait); feed('dash', 5, !padWait); feed('dash', 7, !padWait); feed('duck', 12, !stickWait);
+      feed('dash', 1, !padWait); feed('dash', 2, !padWait); feed('dash', 5, !padWait); feed('dash', 7, !padWait); feed('duck', 12, !stickWait); feed('act', 10, !padWait);
       if (hit(9)) pause();
     } else if (mode === 'title') {
       if (hit(3) || hit(4)) { if (eraseBtn.hidden || document.activeElement === eraseBtn) playBtn.focus(); else eraseBtn.focus(); }
@@ -461,17 +506,18 @@ export function createUI(h: UIHandlers & Bell): UI {
       else if (hit(0) || hit(9)) play();
     } else if (mode === 'map') {
       const far = Math.max(mag, Math.abs(ay)), points: Dir | '' = far < 0.35 ? '' : far > 0.6 ? (mag > Math.abs(ay) ? (ax > 0 ? 'right' : 'left') : ay > 0 ? 'down' : 'up') : stickDir, cross: Dir | '' = padDown(g, 12) ? 'up' : padDown(g, 13) ? 'down' : padDown(g, 14) ? 'left' : padDown(g, 15) ? 'right' : '';
-      if (points && !stickDir && !stickWait) go(points); else if (cross && cross !== padDir) go(cross); else if (hit(9)) pause(); else if (hit(0)) goIn(); else if (hit(1) || hit(2)) ringBell(); else if (hit(5) || hit(7)) h.ring(); else if (hit(6)) hangUp(); else if (hit(8)) h.wholeBoard(true); stickDir = points; padDir = cross;
+      if (points && !stickDir && !stickWait) go(points); else if (cross && cross !== padDir) go(cross); else if (hit(9)) pause(); else if (hit(0)) goIn(); else if (hit(1) || hit(2)) ringBell(); else if (hit(5) || hit(7)) h.ring(); else if (hit(6)) hangUp(); else if (hit(8)) h.wholeBoard(true); else if (hit(10)) openBag(); stickDir = points; padDir = cross;
     }
     else if (mode === 'scene') {
       if (hit(0) || hit(1) || hit(2)) { pressScene(true); held = 'pad'; } else if (hit(9)) pressScene(false);
       if (held === 'pad' && !(now[0] || now[1] || now[2])) held = '';
     }
     else if (mode !== 'busy') {
-      const box = mode === 'paused' ? pauseBox : endBox, items = [...box.querySelectorAll<HTMLElement>('button, input')].filter(e => !e.closest('[hidden]'));
+      const box = mode === 'paused' ? pauseBox : mode === 'bag' ? bagBox : endBox, items = [...box.querySelectorAll<HTMLElement>('button, input')].filter(e => !e.closest('[hidden]'));
       const at = items.indexOf(document.activeElement as HTMLElement), dir = hit(4) ? 1 : hit(3) ? -1 : 0;
       if (dir) items[at < 0 ? 0 : (at + dir + items.length) % items.length].focus();
       else if (hit(0)) { if (at >= 0) items[at].click(); else if (mode === 'end') leave(); }
+      else if (mode === 'bag' && (hit(1) || hit(9) || hit(10))) shutBag();
       else if (hit(1) || hit(9)) resume();
     }
     for (let i = 0; i < now.length; i++) padWas[i] = now[i];
@@ -535,7 +581,7 @@ export function createUI(h: UIHandlers & Bell): UI {
     if (mode === 'busy') {
       mode = root.dataset.mode as Mode;
       // Back where he was, but the dialog may have been closed under the shade.
-      if (mode === 'paused') open(pauseBox); else if (mode === 'end') open(endBox);
+      if (mode === 'paused') open(pauseBox); else if (mode === 'bag') mode = 'map'; else if (mode === 'end') open(endBox);
     }
     if (shade === 'closing') finish();
     if (shade === 'opening') return;
@@ -557,7 +603,8 @@ export function createUI(h: UIHandlers & Bell): UI {
   requestAnimationFrame(loop);
 
   /* ---------- play display ---------- */
-  const lamps = all('.lp-health .lantern'), seen = { hp: -1, blooms: -1, motes: -1, relics: -1, dash: false, air: -1, boss: -1, dusk: -1 };
+  const lamps = all('.lp-health .lantern'), seen = { hp: -1, blooms: -1, motes: -1, relics: -1, dash: false, act: false, wicks: -2, clock: -2, wings: -2, air: -1, boss: -1, dusk: -1 };
+  const wickBox = $('.count.wicks'), clockBox = $('.count.clock'), wingBox = $('.lp-wings'), feathers = all('.lp-wings i');
   let flames: HTMLElement[] = [];
   const airBox = $('.lp-breath'), bubbles = all('.lp-breath .bubble'), bossBox = $('.lp-boss');
   let bossLamps: SVGElement[] = [];
@@ -570,21 +617,28 @@ export function createUI(h: UIHandlers & Bell): UI {
     dress((level.world ?? 1) - 1); const vigil = level.boss?.who === 'vigil', who = level.boss?.who;
     bossBox.classList.toggle('vigil', vigil); bossBox.firstElementChild!.textContent = vigil ? 'Old Vigil' : who === 'tallow' ? 'Captain Tallow' : who === 'folderol' ? 'Miss Folderol' : who === 'starch' ? 'Old Starch' : who === 'flatly' ? 'Mistress Flatly' : who === 'pip' ? 'Pip Rime' : who === 'bombard' ? 'Maestro Bombard' : who === 'douse' ? 'Father Douse' : 'Mother Hush'; bossBox.lastElementChild!.innerHTML = (vigil ? SUN : LANTERN).repeat(3); bossLamps = [...bossBox.querySelectorAll<SVGElement>('.lantern, .sun')];
     relicBox.innerHTML = RELIC.repeat(level.relics.length); relicBox.hidden = !level.relics.length; flames = [...relicBox.querySelectorAll<HTMLElement>('.relic')];
-    moteBox.hidden = !level.motes.length; seen.hp = seen.blooms = seen.motes = seen.relics = seen.air = seen.boss = seen.dusk = -1;
+    moteBox.hidden = !level.motes.length; seen.hp = seen.blooms = seen.motes = seen.relics = seen.air = seen.boss = seen.dusk = -1; seen.wicks = seen.clock = seen.wings = -2; clockBox.hidden = wickBox.hidden = actBtn.hidden = true; seen.act = false; wingBox.classList.remove('on');
     dashBtn.hidden = true; seen.dash = false; airBox.classList.remove('on'); bossBox.classList.remove('on'); bossBox.setAttribute('aria-hidden', 'true'); all('.lp-hud .bump').forEach(e => e.classList.remove('bump'));
   }
   recount();
+  /** Wicks, the clock, how far a run has come, and the button for what his shade does. */
+  function kitShows(k: NonNullable<State['kit']>) {
+    if (k.wicks !== seen.wicks) { wickBox.hidden = false; wickBox.lastElementChild!.textContent = String(k.wicks); wickBox.setAttribute('aria-label', `Wicks left: ${k.wicks}`); if (seen.wicks >= 0) bump(wickBox); seen.wicks = k.wicks; }
+    const t = Math.ceil(k.clock); if (t !== seen.clock) { clockBox.hidden = t < 0; clockBox.lastElementChild!.textContent = String(t); clockBox.classList.toggle('low', t <= KIT.press); clockBox.setAttribute('aria-label', `Time left: ${t}`); seen.clock = t; }
+    const w = k.shade !== 'moth' && k.shade !== 'stone' ? -1 : k.wind ? 7 : k.fly > 0 ? 8 + Math.ceil((k.fly / KIT.air) * 6) : Math.floor(k.meter * 6 + 0.01); if (w !== seen.wings) { wingBox.classList.toggle('on', w >= 0); wingBox.classList.toggle('full', w >= 6); const n = w > 7 ? w - 8 : w; feathers.forEach((f, i) => f.classList.toggle('lit', i < n)); seen.wings = w; }
+    const a = !!k.shade && k.shade !== 'carp'; if (a !== seen.act) { actBtn.hidden = !a; if (!a) C.act.clear(); seen.act = a; }
+  }
 
   setMode('title');
 
   return {
     input() {
       pollPad();
-      if (mode === 'scene') { out.x = 0; out.jump = skipping; out.dash = out.duck = false; return out; }
-      if (mode !== 'play') { out.x = 0; out.jump = out.dash = out.duck = false; return out; }
+      if (mode === 'scene') { out.x = 0; out.jump = skipping; out.dash = out.duck = out.act = false; return out; }
+      if (mode !== 'play') { out.x = 0; out.jump = out.dash = out.duck = out.act = false; return out; }
       const now = performance.now(), l = C.left.read(now), r = C.right.read(now);
       out.x = l && r ? (C.left.at > C.right.at ? -1 : 1) : l ? -1 : r ? 1 : stick;
-      out.jump = C.jump.read(now); out.dash = C.dash.read(now); out.duck = C.duck.read(now);
+      out.jump = C.jump.read(now); out.dash = C.dash.read(now); out.duck = C.duck.read(now); out.act = C.act.read(now);
       return out;
     },
     update(s) {
@@ -593,9 +647,10 @@ export function createUI(h: UIHandlers & Bell): UI {
         lamps.forEach((l, i) => l.classList.toggle('out', i >= s.hp));
         health.setAttribute('aria-label', `Health: ${s.hp} of 3`); seen.hp = s.hp;
       }
-      const b = count(s.blooms), m = count(s.motes);
+      const k = s.kit, b = count(s.blooms), m = k ? k.purse : count(s.motes);
       if (b !== seen.blooms) { bloomBox.lastElementChild!.textContent = `${b}/${nB}`; bloomBox.setAttribute('aria-label', `Flowers woken: ${b} of ${nB}`); seen.blooms = b; }
-      if (m !== seen.motes) { moteBox.lastElementChild!.textContent = String(m); moteBox.setAttribute('aria-label', `Motes: ${m}`); seen.motes = m; }
+      if (m !== seen.motes) { moteBox.lastElementChild!.textContent = String(m); moteBox.setAttribute('aria-label', k ? `Motes: ${m} of ${KIT.motes} for the next wick` : `Motes: ${m}`); seen.motes = m; }
+      if (k) kitShows(k);
       let key = 0; for (let i = 0; i < nR; i++) if (s.relics[i]) key |= 1 << i;
       if (key !== seen.relics) {
         flames.forEach((f, i) => f.classList.toggle('out', !s.relics[i]));
@@ -644,11 +699,12 @@ export function createUI(h: UIHandlers & Bell): UI {
       if (document.hidden) pause(); // left while the shade was down
     },
     showBoard(d, refused, quiet, now) {
-      closeBoxes(); clearHints(); hush(); dress(worldOf(d.at)); root.dataset.board = root.dataset.world; if (mode !== 'map') { setMode('map'); focusStage(); } words.show(d, refused, now); words.el.classList.toggle('quiet', !!quiet);
+      // News of the board that comes while he looks in his pocket does not shut it.
+      if (mode !== 'bag') closeBoxes(); clearHints(); hush(); dress(worldOf(d.at)); root.dataset.board = root.dataset.world; if (mode !== 'map' && mode !== 'bag') { setMode('map'); focusStage(); } words.show(d, refused, now); words.el.classList.toggle('quiet', !!quiet);
     },
     room: words.room, get thumbs() { return device === 'touch' ? 100 : 0; },
     get holding() { return mode === 'map' && (padDir !== '' || stickDir !== '' || Object.keys(STEPS).some(k => down.has(k) && !stale.has(k))); },
-    cover, uncover,
+    cover, uncover, tell(head, line) { words.say(head, line); },
     sorry() {
       if (mode === 'map') { const why = 'That place would not unfold. Try again, or walk to another.'; words.say('Not just now', why); return; }
       const why = 'The map would not unfold. Try once more.'; if (mode === 'play') { this.hint(why, 'now'); return; } if (mode === 'paused') { $('#lp-pause-h').textContent = why; return; }

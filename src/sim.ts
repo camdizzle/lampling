@@ -19,6 +19,7 @@ import { stepPipes } from './sim-organ';
 import { calmDusk, isDuskKind, stepDusk } from './sim-dusk';
 import { calmReed, isReed, stepReed } from './sim-reed';
 import { CREEP, beltOf, grip, heightOf, pressedDown } from './sim-frost';
+import { breathless, cloneKit, kitAct, kitAfter, kitAir, kitBack, kitBefore, newKit, paceOf, shaded, type Ground, type KitStart, type KitState } from './sim-kit';
 import { HONEY, dewMove, dewTop, inDew } from './sim-dew';
 import { TIDE, buoyed, call, isBud } from './sim-tide';
 export { TALLOW, bellDown, hatOn, waxHot, waxSet, type TallowMode, type TallowState } from './sim-tallow';
@@ -39,7 +40,7 @@ export const TUNE = {
 };
 /** Heights a mirror pool gives back, at least and at most. */
 export const MIRROR = { low: 1.6, high: 8 };
-export interface Input { x: number; jump: boolean; dash: boolean; /** he makes himself small: only on the ground, and then he does not walk */ duck?: boolean }
+export interface Input { x: number; jump: boolean; dash: boolean; /** he makes himself small: only on the ground, and then he does not walk */ duck?: boolean; /** what the shade he wears can do (sim-kit.ts) */ act?: boolean }
 export type GameEvent = { type: HouseEvent | 'jump' | 'land' | 'dash' | 'bloom' | 'mote' | 'relic' | 'post' | 'stomp' | 'burst' | 'hurt' | 'fall' | 'drum' | 'power' | 'win' | 'crumble' | 'respawn'
   | 'splash' | 'stroke' | 'gasp' | 'breathe' | 'boss-wake' | 'boss-aim' | 'boss-swoop' | 'boss-land' | 'boss-hit' | 'boss-calm' | 'dust'
   /** wake: a faded flower opens again. fade: it closes. cross: through the mirror. */ | 'wake' | 'fade' | 'cross' /** open: platform `i`, tied to a flower, has just opened */ | 'open' /** stir: sleepwalker `i` has noticed the hero */ | 'stir' /** the rolling night sets off, comes to rest at flower `i`; trestle `i` kneels, gets up */ | 'roll' | 'rest' | 'kneel' | 'rise'
@@ -69,7 +70,9 @@ export type GameEvent = { type: HouseEvent | 'jump' | 'land' | 'dash' | 'bloom' 
   /** World 7 (sim-organ.ts, sim-reed.ts). Pipe `i` takes him in, lets him out; a bright light: on, soon over, over; a stop is pulled, soon back, back; key `i` throws him; vane `i` sets off, turns, is home; block `i` is found; a reed comes out; ink flies, bursts */ | 'pipe-in' | 'pipe-out' | 'bright-on' | 'bright-fade' | 'bright-off' | 'stop-pull' | 'stop-tick' | 'stop-end' | 'organ-key' | 'vane-off' | 'vane-turn' | 'vane-home' | 'found' | 'reed-up' | 'ink' | 'ink-pop'
   /** Maestro Bombard: `n` the how-manieth landing, or how many notes */ | 'bombard-wake' | 'bombard-jump' | 'bombard-land' | 'bombard-aim' | 'bombard-note' | 'bombard-hit' | 'bombard-under' | 'bombard-rattle' | 'bombard-burst' | 'bombard-done' | 'note-pop'
   /** World 8 (sim-dusk.ts). A stone face draws breath, looks; a flame takes a step; a rocket sets off, bursts; something leaps out, falls back; the black sun wakes, dives, is left behind; he sinks into soot, he frees himself */ | 'glare-aim' | 'glare' | 'hotfoot-step' | 'rocket-off' | 'rocket-pop' | 'leap' | 'leap-back' | 'scowl-wake' | 'scowl-dive' | 'scowl-end' | 'soot-in' | 'soot-out'
-  /** Father Douse: tile `i` cracks, breaks; `n` which storey */ | 'douse-wake' | 'douse-jump' | 'douse-land' | 'douse-aim' | 'douse-puff' | 'douse-crack' | 'douse-break' | 'douse-fall' | 'douse-done' | 'puff-pop'; x: number; y: number; i?: number;
+  /** Father Douse: tile `i` cracks, breaks; `n` which storey */ | 'douse-wake' | 'douse-jump' | 'douse-land' | 'douse-aim' | 'douse-puff' | 'douse-crack' | 'douse-break' | 'douse-fall' | 'douse-done' | 'puff-pop'
+  /** What he wears and carries (sim-kit.ts). Shade `n` of `SHADES`: he puts it on (`i`: which of the level's), it is knocked off him; a spark, a hammer, either bursts (`n` 1: the hammer); he turns; he is stone, is himself again; a knock rings on his iron hat; he takes off, beats his wings, may fly no longer; `n` wicks: one more, one less, none left; the clock begins to press, is up; the brightness he came in with is over; what the road snuffers had */
+  | 'shade-on' | 'shade-off' | 'spark' | 'hammer' | 'spark-pop' | 'spin' | 'stone-on' | 'stone-off' | 'rang' | 'fly' | 'flap' | 'fly-end' | 'wick-up' | 'wick-out' | 'dark' | 'hurry' | 'time-up' | 'blaze-off' | 'prize'; x: number; y: number; i?: number;
   /** stomp: landed on, not dashed through or put to sleep by a flower; the how-manieth in a row without touching ground, from 1. */ n?: number };
 export interface Enemy { x: number; y: number; vx: number; alive: boolean; side: Side; /** sleepwalkers: 0 while dozing, then seconds since it noticed the hero */ roam: number; /** and how fast it is falling */ vy: number; /** stampers: seconds since a dash knocked it over, 0 or absent while it stands */ down?: number; /** the rolling night has put it to sleep */ nap?: boolean;
   /** shades: seconds it still holds still, seconds he has stood on its toes, the clock of its cart, and whether a pool of night has put it out */ held?: number; stood?: number; cart?: number; dark?: boolean;
@@ -93,11 +96,11 @@ export interface State {
   /** The rolling night: its middle now and one step ago, its speed, the stop it is at or has left, and whether it is on its way back. */ roll: { x: number; px: number; v: number; leg: number; back: boolean } | null;
   /** Per platform: seconds since a falling leaf that waits was stepped on, 0 while it waits. */ sunk: number[];
   /** What goes on in a bonus house (sim-house.ts); null in every level. */ house: HouseState | null;
-  /** World 2's moving things (sim-noon.ts), null in a level without them; Miss Folderol. */ noon: NoonState | null; folderol: FolderolState | null; /** A hidden door (sim-secret.ts), null in a level without one. */ secret: SecretState | null; /** he makes himself small */ duck: boolean;
+  /** World 2's moving things (sim-noon.ts), null in a level without them; Miss Folderol. */ noon: NoonState | null; folderol: FolderolState | null; /** A hidden door (sim-secret.ts), null in a level without one. */ secret: SecretState | null; /** he makes himself small */ duck: boolean; /** What he wears and carries; null where nobody asks for it. */ kit: KitState | null;
   events: GameEvent[];
 }
 
-export function create(gentle = false): State {
+export function create(gentle = false, kit: KitStart | null = null): State {
   return {
     t: 0, x: level.start.x, y: level.start.y, vx: 0, vy: 0, face: 1,
     grounded: true, ride: -1, foot: -1, hill: -1, coyote: 0, buffer: 0, jumping: false,
@@ -106,11 +109,11 @@ export function create(gentle = false): State {
     blooms: level.blooms.map(() => false), motes: level.motes.map(() => false), relics: level.relics.map(() => false),
     brambles: level.solids.map(() => false), crumble: level.solids.map(() => 0),
     enemies: level.spawns.map(s => ({ x: s.x, y: s.y + aloft(s, 0), vx: -1, alive: true, side: 0, roam: 0, vy: 0 })), wet: false, bob: 0, breath: TUNE.breath, boss: level.boss && !level.boss.who ? newBoss() : null, vigil: level.boss?.who === 'vigil' ? newVigil() : null, tallow: level.boss?.who === 'tallow' ? newTallow() : null,
-    glow: level.blooms.map(() => 0), woke: level.blooms.map(() => 0), side: 0, peak: level.start.y, gentle, untimed: gentle, chain: 0, roll: level.roll ? nightAtStop(0) : null, sunk: level.solids.map(() => 0), house: level.house ? newHouse() : null, noon: newNoon(), folderol: level.boss?.who === 'folderol' ? newFolderol() : null, secret: newSecret(), duck: false, events: [],
+    glow: level.blooms.map(() => 0), woke: level.blooms.map(() => 0), side: 0, peak: level.start.y, gentle, untimed: gentle, chain: 0, roll: level.roll ? nightAtStop(0) : null, sunk: level.solids.map(() => 0), house: level.house ? newHouse() : null, noon: newNoon(), folderol: level.boss?.who === 'folderol' ? newFolderol() : null, secret: newSecret(), duck: false, kit: kit && newKit(kit, gentle), events: [],
   };
 }
 export function clone(s: State): State {
-  return { ...s, blooms: s.blooms.slice(), motes: s.motes.slice(), relics: s.relics.slice(), brambles: s.brambles.slice(), crumble: s.crumble.slice(), enemies: s.enemies.map(e => ({ ...e })), boss: s.boss && cloneBoss(s.boss), vigil: s.vigil && { ...s.vigil }, tallow: s.tallow && cloneTallow(s.tallow), glow: s.glow.slice(), woke: s.woke.slice(), roll: s.roll && { ...s.roll }, sunk: s.sunk.slice(), house: s.house && cloneHouse(s.house), noon: s.noon && cloneNoon(s.noon), folderol: s.folderol && cloneFolderol(s.folderol), secret: s.secret && { ...s.secret }, events: [] };
+  return { ...s, blooms: s.blooms.slice(), motes: s.motes.slice(), relics: s.relics.slice(), brambles: s.brambles.slice(), crumble: s.crumble.slice(), enemies: s.enemies.map(e => ({ ...e })), boss: s.boss && cloneBoss(s.boss), vigil: s.vigil && { ...s.vigil }, tallow: s.tallow && cloneTallow(s.tallow), glow: s.glow.slice(), woke: s.woke.slice(), roll: s.roll && { ...s.roll }, sunk: s.sunk.slice(), house: s.house && cloneHouse(s.house), noon: s.noon && cloneNoon(s.noon), folderol: s.folderol && cloneFolderol(s.folderol), secret: s.secret && { ...s.secret }, kit: s.kit && cloneKit(s.kit), events: [] };
 }
 
 export const ROLL = { rise: 5.5, wake: [11, 6], stand: [7, 14], ahead: 1, pull: 1.2, extra: 6, tow: 4, haul: 24, room: 2.5, acc: 16, brake: 20, home: 16, far: 9 };
@@ -206,12 +209,15 @@ function respawn(s: State) {
   if (s.hp <= 0) { s.hp = 3; if (s.boss && s.boss.mode !== 'calm') s.boss = newBoss(); if (s.vigil && s.vigil.mode !== 'calm') s.vigil = { ...newVigil(), /** gentle: the suns already down stay down */ hp: s.gentle ? s.vigil.hp : 3 }; if (s.tallow && s.tallow.hp > 0) s.tallow = newTallow(s.gentle ? s.tallow.hp : 3); if (s.folderol && s.folderol.mode !== 'calm') s.folderol = newFolderol(s.gentle ? s.folderol.hp : 3); }
   s.sunk.fill(0); if (s.noon) noonBack(s, out);
   if (s.roll) s.roll = nightAtStop(Math.max(0, level.roll!.stops.findIndex(x => x > s.x)));
+  if (s.kit) kitBack(s, out, saying(s));
   emit(s, 'respawn');
 }
 function hurt(s: State, fromX: number) {
   if (s.safe > 0) return;
   // A thimble takes one knock for him.
   const th = s.noon?.thimble; if (th?.on) { th.on = false; s.safe = s.gentle ? 3 : 1.5; s.chain = 0; s.vy = 9; s.vx = (s.x < fromX ? -1 : 1) * 3; s.grounded = false; s.ride = -1; s.jumping = false; emit(s, 'thimble-off'); return; }
+  // So does a shade, whatever it is.
+  if (s.kit) { const k = shaded(s, saying(s)); if (k) { if (k === 'took') Object.assign(s, { dashT: 0, chain: 0, vx: (s.x < fromX ? -1 : 1) * 5, vy: 8, safe: s.gentle ? 3 : 1.5, stun: 0.16, grounded: false, ride: -1, jumping: false, bob: 0 }); return; } }
   s.hp--; s.dashT = 0; s.chain = 0; emit(s, 'hurt');
   if (s.hp <= 0) { s.falls++; respawn(s); return; }
   s.vx = (s.x < fromX ? -1 : 1) * 7; s.vy = 8; s.safe = s.gentle ? 3 : 1.5; s.stun = 0.22; s.grounded = false; s.ride = -1; s.jumping = false; s.bob = 0;
@@ -219,7 +225,7 @@ function hurt(s: State, fromX: number) {
 
 /** The long row has him: bruised, but not in gentle mode or while he is safe, and set down at its post. */
 function caught(s: State, post: number) {
-  emit(s, 'caught'); s.chain = 0; if (!s.gentle && s.safe <= 0 && --s.hp <= 0) s.falls++;
+  emit(s, 'caught'); s.chain = 0; if (!s.gentle && s.safe <= 0 && !shaded(s, saying(s)) && --s.hp <= 0) s.falls++;
   s.post = Math.max(-1, Math.min(level.posts.length - 1, post)); respawn(s);
 }
 
@@ -274,7 +280,8 @@ function roam(s: State, e: Enemy, sp: Spawn, i: number) {
 
 export function step(s: State, inp: Input) {
   const T = TUNE;
-  s.events.length = 0; survey();
+  s.events.length = 0; if (s.kit?.over) return; survey(); const raw = inp;
+  if (s.kit) { inp = kitBefore(s, inp, saying(s)); if (s.kit.late) { s.hp = 0; s.falls++; respawn(s); return; } }
   const t0 = s.t; s.t += DT;
   if (!s.won) s.playTime += DT;
   if (level.pipes && stepPipes(s, inp, saying(s))) return;
@@ -294,7 +301,7 @@ export function step(s: State, inp: Input) {
   if (s.wet !== wasWet && Math.abs(s.vy) > 3) emit(s, 'splash', s.x, pool ? brim : s.y);
   const under = !!pool && s.y + HERO.h * 0.85 < brim;
   if (pool && 'mx' in pool) { const [dx, dy] = dewMove(pool, t0, s.t); s.x += dx; s.y += dy; }
-  if (under && !level.tide && !level.calm && !level.bubbles.some(b => Math.abs(b.x - s.x) < 1 && s.y > b.y - 0.5 && s.y < b.y + 3.5)) {
+  if (under && !level.tide && !level.calm && !breathless(s) && !level.bubbles.some(b => Math.abs(b.x - s.x) < 1 && s.y > b.y - 0.5 && s.y < b.y + 3.5)) {
     const was = s.breath; s.breath -= DT; if (s.breath < 3 && Math.floor(s.breath) !== Math.floor(was)) emit(s, 'gasp');
     if (s.breath <= 0) { s.breath = 3; if (s.safe <= 0) { hurt(s, s.x); if (s.hp <= 0) return; } }
   } else { if (s.breath < TUNE.breath - 2) emit(s, 'breathe'); s.breath = TUNE.breath; }
@@ -330,7 +337,7 @@ export function step(s: State, inp: Input) {
     s.dashT -= DT; s.vx = s.dashDir * T.dashSpeed; s.vy = 0;
     if (s.dashT <= 0) s.vx = s.dashDir * T.speed;
   } else if (s.stun <= 0) {
-    const goal = move * (s.wet ? T.swimSpeed * (thick ? HONEY.speed : 1) : T.speed) + gustX * (s.grounded ? 0.45 : 1) + beltOf(s), a = (s.grounded ? grip(s, move, move ? T.accel : T.friction) : T.airAccel) * DT;
+    const goal = move * paceOf(s) * (s.wet ? T.swimSpeed * (thick ? HONEY.speed : 1) : T.speed) + gustX * (s.grounded ? 0.45 : 1) + beltOf(s), a = (s.grounded ? grip(s, move, move ? T.accel : T.friction) : T.airAccel) * DT;
     s.vx += Math.max(-a, Math.min(a, goal - s.vx));
   }
   if ((s.wet || (s.bob > 0 && !s.grounded)) && s.buffer > 0 && s.dashT <= 0 && s.stun <= 0) {
@@ -353,6 +360,7 @@ export function step(s: State, inp: Input) {
     else if (lift > 0) { s.jumping = false; s.canDash = true; s.vy = s.vy < lift ? Math.min(lift, s.vy + 46 * DT) : s.vy - g * 0.5 * DT; }
     else s.vy = Math.max(-T.maxFall, s.vy - g * DT);
   }
+  if (s.kit) kitAir(s, inp, jumpEdge, under, !!draw, saying(s));
 
   // Move and collide, one axis at a time.
   const hw = HERO.w / 2, tall = heightOf(s);
@@ -430,6 +438,7 @@ export function step(s: State, inp: Input) {
     // Two walkers may be in one place by now: a bounce off one must not end in the other.
     } else if (!nap && (!(isNoon() || isNight() || isTall() || isAiry() || isCold() || isPiped() || isDusk()) || !s.chain || s.vy <= 0 || dy < 0.3)) hurt(s, e.x);
   }
+  if (s.kit) kitAct(s, raw, groundFor(s), saying(s));
   if (s.boss) {
     const b = s.boss, a = level.boss!;
     const hit = stepBoss(s, b, DT, (type, x, y) => emit(s, type, x, y), HERO.h);
@@ -491,4 +500,14 @@ export function step(s: State, inp: Input) {
     emit(s, 'fall'); if (!s.gentle) s.hp--; if (s.hp <= 0) s.falls++;
     respawn(s);
   }
+  if (s.kit) kitAfter(s, saying(s));
+}
+/** What his sparks run along and break: every platform where it is now. */
+const HARD = new Set<Solid['kind']>(['ground', 'leaf', 'hill', 'hatch', 'sill', 'grow', 'frost', 'bramble', 'plug', 'tone', 'soot', 'tile', 'ferry', 'gear', 'trestle', 'hoist', 'crumble', 'shutter']), SOLID = new Set<Solid['kind']>(['ground', 'hill', 'hatch', 'sill', 'grow', 'plug']);
+function groundFor(s: State): Ground {
+  const place = (i: number): [number, number] => { const o = level.solids[i], [dx, dy] = s.noon && isNoonKind(o) ? noonAt(s, i) : solidOffset(o, s.t, s.roll?.x, sinceOf(s, i)); return [o.x + dx, o.y + dy]; };
+  return {
+    at(px, py) { let top: number | null = null; for (let i = 0; i < level.solids.length; i++) { const o = level.solids[i]; if (!HARD.has(o.kind) || o.x > px + 14 || o.x + o.w < px - 14 || isGone(s, i)) continue; const [x, y] = place(i); if (px <= x || px >= x + o.w || py >= y + o.h || py <= (SOLID.has(o.kind) ? y : Math.max(y, y + o.h - 0.42))) continue; top = Math.max(top ?? -Infinity, y + o.h); } return top; },
+    soft(px, py, r) { return level.solids.flatMap((o, i) => ((o.kind === 'bramble' || o.kind === 'frost') && !isGone(s, i) && px + r > o.x && px - r < o.x + o.w && py + r > o.y && py - r < o.y + o.h ? [i] : [])); },
+  };
 }

@@ -1,10 +1,11 @@
-/** The Lamplighter's Store: a narrow vault under a brick arch, shelves of lamps that burn by themselves, and one chest. In the third of them his two old snuffers stand before it. The room is in levels/house-chest.ts, the rule in sim-chest.ts. */
+/** The Lamplighter's Store: a narrow vault under a brick arch, shelves of lamps that burn by themselves, and one chest. In the third of them his two old snuffers stand before it, and so they do where he meets them on the road. The room is in levels/house-chest.ts, the rule in sim-chest.ts. */
 import * as THREE from 'three';
 import { halo } from '../art';
 import type { Look, Scenery } from '../contracts';
+import { prizeGeo } from '../actors-shade';
 import { hookGeo } from '../hook';
 import { level } from '../level';
-import { CHEST_AT } from '../levels/house-chest';
+import { CHEST_AT, guarded } from '../levels/house-chest';
 import { glowMat, mesh } from '../props-kit';
 import { CHEST, WICK, chestUp } from '../sim-chest';
 import { extras } from './house-kit';
@@ -59,8 +60,8 @@ function guard(mat: THREE.Material, k: number) {
 }
 
 export function createExtras() {
-  const group = new THREE.Group(), mat = material(lamps, 'chest'), s = new Stuff(), p = new Stuff(); vault(s); shelves(p); const way = door(mat, -1.3), box = chest(mat), brass = glowMat({ life: false }), hook = mesh(hookGeo(), brass), shine = halo(0xffb04a, 3, 0), rope = new Stuff(); group.add(s.mesh(mat), p.mesh(mat), way.group, box.group, hook, shine);
-  for (const x of [-0.6, 0.6]) rope.add(new THREE.CylinderGeometry(0.03, 0.03, 12, 5).translate(x, 6.9, 0), 0xe0c08a, CLOTH); const cords = rope.mesh(mat); group.add(cords); const men = level.turn === 2 ? [guard(mat, 0), guard(mat, 1)] : []; if (men.length) group.add(...men.map(m => m.group));
+  const group = new THREE.Group(), mat = material(lamps, 'chest'), s = new Stuff(), p = new Stuff(); vault(s); shelves(p); const way = door(mat, -1.3), box = chest(mat), brass = glowMat({ life: false }), hook = mesh(level.prize ? prizeGeo(level.prize) : hookGeo(), brass), shine = halo(0xffb04a, 3, 0), rope = new Stuff(); group.add(s.mesh(mat), p.mesh(mat), way.group, box.group, hook, shine);
+  for (const x of [-0.6, 0.6]) rope.add(new THREE.CylinderGeometry(0.03, 0.03, 12, 5).translate(x, 6.9, 0), 0xe0c08a, CLOTH); const cords = rope.mesh(mat); group.add(cords); const men = !guarded(level) ? [] : level.turn === 3 ? [guard(mat, 0)] : [guard(mat, 0), guard(mat, 1)]; if (men.length) group.add(...men.map(m => m.group));
   // What they throw: a few balls of glowing wick, each with its shine.
   const ball = new THREE.IcosahedronGeometry(WICK.r, 2), glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff9a3c).multiplyScalar(1.7), fog: false }), wicks = Array.from({ length: men.length ? 10 : 0 }, () => { const g = new THREE.Group(), h = halo(0xff8a3c, 1.5, 0.6); g.add(new THREE.Mesh(ball, glow), h); g.visible = false; group.add(g); return g; });
   SHELVES.forEach(([x0, x1, y], i) => lamps.set(i, (x0 + x1) / 2, y + 0.5, WALL + 1.7, 1.5, i % 2 ? pale : warm));
