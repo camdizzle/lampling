@@ -90,7 +90,7 @@ export function createScreen(turn: number) {
   // Shadows of the strings, which let go when it wakes.
   const lines = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.035, 1).translate(0, 0.5, 0), mat('varying vec2 p; void main(){ vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0); p = w.xy; gl_Position = projectionMatrix * viewMatrix * w; }', `void main(){ ${BOX} gl_FragColor = vec4(shade(p, 0.34), 1.0); }`), n); lines.frustumCulled = false; lines.position.z = Z + 0.008; group.add(lines); const M = new THREE.Matrix4(), tops = c.parts.map(q => { let x = 0, y = -9; for (const r of q.rings) for (const v of r) if (v[1] > y) [x, y] = v; return [x, y]; });
 
-  let b = newLife(), T = 0, blink = 0, up = 0;
+  let b = newLife(), T = 0, loud = 1,  blink = 0, up = 0;
   /** It lives: hops, swims or crawls about on the cloth. `dt` 0 when it only stands and stretches. */
   function live(t: number, dt: number, mid: Point, free: number) {
     const lo = x0 + 3.0, hi = x1 - 3.0, floor = y0 + 0.42 - FEET, air = turn === 2;
@@ -126,7 +126,7 @@ export function createScreen(turn: number) {
     group,
     /** `cheer`: 1 once the house has given its gift. */
     update(q: ShadowState, now: { at: Point[]; whole: number; mid: Point }, hung: Hung[], flame: Point, f: Frame, cheer: number) {
-      const { dt } = f, awake = q.awake >= 0, done = q.found >= finds, w = awake ? now.whole : 0, { mid } = now; L.uT.value = f.time; L.uAt.value.set(flame.x, flame.y); L.uWarm.value = damp(L.uWarm.value, awake ? 1 : q.warm * q.warm, 6, dt); L.uJoy.value = damp(L.uJoy.value, awake ? 1 : cheer * 0.7, 4, dt); L.uRing.value.z += dt; L.uRing.value.w = max(0, 0.5 - L.uRing.value.z * 0.42);
+      const { dt } = f, awake = q.awake >= 0, done = q.found >= finds, w = awake ? now.whole : 0, { mid } = now; L.uT.value = f.time; L.uAt.value.set(flame.x, flame.y); L.uWarm.value = damp(L.uWarm.value, awake ? 1 : q.warm * q.warm, 6, dt); L.uJoy.value = damp(L.uJoy.value, awake ? 1 : cheer * 0.7, 4, dt); L.uRing.value.z += dt; L.uRing.value.w = loud * max(0, 0.5 - L.uRing.value.z * 0.42);
       uFound.value += clamp(q.found - uFound.value, -4 * dt, 0.75 * dt); T = awake ? q.awake : 0; if (awake) live(T, dt, mid, done ? max(0, T - 1.8) : 0); else if (b.x || b.y || b.dir < 0 || b.turn < 1) b = newLife();
       const k = awake ? w : 0; puppet.position.x = mid.x + b.x * k; puppet.position.y = mid.y + (b.y + up) * k; puppet.scale.set(k ? (abs(b.turn) < 0.06 ? 0.06 : b.turn) : 1, 1, 1);
       // Turned and stretched round its feet, or round its middle if it has none.
@@ -139,7 +139,8 @@ export function createScreen(turn: number) {
       const top = max(0.02, puppet.position.y - up * k + (turn === 2 ? -1.15 : FEET + 0.1) - y0); mound.position.x = damp(mound.position.x, done && T > 1.8 ? 7 : mid.x, done && T > 1.8 ? 1.2 : 99, dt); mound.position.y = y0; mound.scale.set(done && T > 1.8 ? 1 + smooth(T, 1.8, 3.4) * 0.9 : 1, max(0.001, top * k), 1); mound.visible = k > 0.01;
       hung.forEach((_, i) => { const a = now.at[i], t = tops[i], y = min(y1, a.y + t[1] - 0.05); M.makeScale(1, max(0, y1 - y) * (1 - smooth(now.whole, 0.1, 0.8)), 1); M.setPosition(a.x + t[0], y, 0); lines.setMatrixAt(i, M); }); lines.instanceMatrix.needsUpdate = true; lines.visible = now.whole < 0.8;
     },
-    alive(x: number, y: number) { L.uRing.value.set(x, y, 0, 0.5); },
+    /** He has come a third nearer, `n` of 3: a faint ring runs out from the middle of the shadows. */ warmer(p: Point, n: number) { loud = 0.12 + 0.09 * n; L.uRing.value.set(p.x, p.y, 0, 0.5 * loud); },
+    alive(x: number, y: number) { loud = 1; L.uRing.value.set(x, y, 0, 0.5); },
     reset() { b = newLife(); uFound.value = 0; L.uJoy.value = L.uWarm.value = 0; L.uRing.value.set(7, 4, 99, 0); up = 0; mound.visible = false; },
   };
 }

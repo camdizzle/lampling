@@ -57,16 +57,16 @@ function flapGeo() {
   out.push(gp(box(0.93, 0.04, 0.03, 0.49, -0.066, D + 0.068), 0xffb860, 1.35), gp(box(0.03, 0.02, D * 2 - 0.3, 0.93, 0.0, 0), 0xffb860, 0.8));
   for (const x of [0.2, 0.5, 0.8]) { const b = new THREE.SphereGeometry(0.038, 8, 6); b.translate(x, -0.065, D + 0.03); out.push(gp(b, 0xffc870, 2.2)); } return merge(out);
 }
-/** Rail, hinge posts, chains and a dial that shows how long the flaps will hold. */
-function frameGeo(w: number, on: number, seed: number) {
+/** Rail, hinge posts, chains and a dial that shows how long the flaps will hold. `up`: how far the left and right chains may run before a floor stops them. */
+function frameGeo(w: number, on: number, seed: number, up: [number, number]) {
   const out: THREE.BufferGeometry[] = [], h = w / 2 + 0.1, y = -0.1, zB = -1.2;
   out.push(gp(box(w + 0.5, 0.2, 0.18, 0, y - 0.02, zB), 0x5f3640), gp(box(w + 0.5, 0.035, 0.2, 0, y + 0.1, zB), 0xc88d3c, METAL));
   for (const s of [-1, 1]) {
     out.push(gp(cyl(0.05, 0.05, 2.05, 10, s * h, y + 0.03, -0.18, true), 0xd99a42, METAL)); for (const z of [-0.66, 0.18, 0.82]) out.push(gp(cyl(0.085, 0.085, 0.16, 12, s * h, y + 0.03, z, true), 0xb37530, METAL));
     out.push(gp(taper([[s * (h + 0.02), y, zB], [s * (h + 0.34), y - 0.16, zB], [s * (h + 0.3), y - 0.5, zB], [s * (h + 0.02), y - 0.52, zB], [s * (h - 0.02), y - 0.32, zB]], u => 0.055 * (1 - u * 0.5), 18, 6), 0xd99a42, METAL)); const b = new THREE.SphereGeometry(0.075, 10, 8); b.translate(s * h, y + 0.03, 0.92); out.push(gp(b, 0xffa858, 1.7));
-    for (let i = 0; i < 31; i++) { const g = new THREE.TorusGeometry(0.1, 0.026, 3, 6); if (i % 2) g.rotateY(Math.PI / 2); g.scale(0.75, 1.15, 0.75); g.translate(s * (h + 0.02), y + 0.2 + i * 0.29, zB); out.push(gp(g, 0x7d5a58, METAL * 0.7)); }
+    for (let i = 0; i < 31 && 0.2 + i * 0.29 < up[s < 0 ? 0 : 1]; i++) { const g = new THREE.TorusGeometry(0.1, 0.026, 3, 6); if (i % 2) g.rotateY(Math.PI / 2); g.scale(0.75, 1.15, 0.75); g.translate(s * (h + 0.02), y + 0.2 + i * 0.29, zB); out.push(gp(g, 0x7d5a58, METAL * 0.7)); }
   }
-  for (const s of [-1, 1]) out.push(gp(cyl(0.03, 0.03, 12, 5, s * (h + 0.02), y + 15.1, zB), 0x7d5a58));
+  for (const s of [-1, 1]) { const L = Math.min(21.1, up[s < 0 ? 0 : 1]) - 9.1; if (L > 0) out.push(gp(cyl(0.03, 0.03, L, 5, s * (h + 0.02), y + 9.1 + L / 2, zB), 0x7d5a58)); }
   const cy = y - 0.62, R = 0.4, disc = cyl(R, R, 0.08, 30, 0, cy, zB + 0.02, true); out.push(gp(disc, 0x3a2038)); const rim = new THREE.TorusGeometry(R, 0.055, 7, 30); rim.translate(0, cy, zB + 0.08); out.push(gp(rim, 0xd99a42, METAL));
   const pie = new THREE.CircleGeometry(R * 0.86, 30, Math.PI / 2 - on * TAU, on * TAU); pie.translate(0, cy, zB + 0.075); out.push(gp(pie, 0xffbe6a, 0.75)); const no = new THREE.CircleGeometry(R * 0.86, 20, Math.PI / 2, (1 - on) * TAU); no.translate(0, cy, zB + 0.075); out.push(gp(no, 0x8d2f4c, 0.25));
   for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; out.push(gp(box(0.018, 0.06, 0.01, 0, R * 0.74, 0).rotateZ(a).translate(0, cy, zB + 0.082), 0x3a2038)); } void seed; return merge(out);
@@ -86,7 +86,8 @@ export function createExtras(): Extras {
   const group = new THREE.Group(), warm = glowMat({ min: 0.5, rim: 0.12 }, { roughness: 0.92 }), flapMat = glowMat({ min: 0.55, rim: 0.05 }, { roughness: 1 }), R = rng(12);
   const wheels: Wheel[] = [], trays: { m: THREE.InstancedMesh; ids: number[] }[] = [], byW = new Map<string, number[]>(), seen = new Set<string>(), shutters: number[] = [];
   level.solids.forEach((o, i) => {
-    if (o.kind === 'shutter') { shutters.push(i); const m = mesh(frameGeo(o.w, o.on!, i), warm); m.position.set(o.x + o.w / 2, o.y + o.h, 0); group.add(m); }
+    if (o.kind === 'shutter') { shutters.push(i); const top = o.y + o.h, up = [o.x - 0.12, o.x + o.w + 0.12].map(x => level.solids.reduce((t, q) => (q.kind === 'ground' && q.y > top && x > q.x && x < q.x + q.w ? Math.min(t, q.y + 0.1 - top) : t), 99)) as [number, number];
+      const m = mesh(frameGeo(o.w, o.on!, i, up), warm); m.position.set(o.x + o.w / 2, o.y + o.h, 0); group.add(m); }
     if (o.kind !== 'gear') return; const w = String(o.w); if (!byW.has(w)) byW.set(w, []); byW.get(w)!.push(i);
     const cx = o.x + o.w / 2, cy = o.y + o.h, key = `${cx.toFixed(2)},${cy.toFixed(2)}`; if (seen.has(key)) return; seen.add(key);
     const r = o.mx!, n = level.solids.filter(q => q.kind === 'gear' && Math.abs(q.x + q.w / 2 - cx) < 0.01 && Math.abs(q.y + q.h - cy) < 0.01).length;

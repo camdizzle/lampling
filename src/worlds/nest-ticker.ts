@@ -28,7 +28,7 @@ function keyGeo() {
 }
 const axleGeo = () => merge([1, -1].flatMap(s => { const g = cog(0.15, 11, { spokes: 4, thick: 0.07, rim: 0.035, hub: 0.045 }); g.rotateY(Math.PI / 2); g.translate(s * 0.43, 0, 0); return [paint(g, 0xb8762f), paint(at(new THREE.SphereGeometry(0.045, 8, 6), s * 0.48, 0, 0), 0xf0bd62)]; }).concat(paint(at(new THREE.CylinderGeometry(0.03, 0.03, 0.86, 8), 0, 0, 0, 1, 1, 1, 0, 0, Math.PI / 2), 0x5a3a3a)));
 
-interface Ticker { root: THREE.Group; tilt: THREE.Group; arm: THREE.Group; key: THREE.Group; axles: THREE.Mesh[]; eyes: THREE.Mesh; coil: THREE.Mesh; i: number; x: number; y: number; yaw: number; roll: number; turn: number; dead: number; mode: 0 | 1 | 2; dir: number; swing: number }
+interface Ticker { root: THREE.Group; tilt: THREE.Group; arm: THREE.Group; key: THREE.Group; tip: THREE.Mesh; axles: THREE.Mesh[]; eyes: THREE.Mesh; coil: THREE.Mesh; i: number; x: number; y: number; yaw: number; roll: number; turn: number; dead: number; mode: 0 | 1 | 2; dir: number; swing: number }
 export function createTickers() {
   const group = new THREE.Group(), wood = rimmed(std(0xffffff, { vertexColors: true, metalness: 0.4, roughness: 0.42, side: THREE.DoubleSide }), { rim: 0xffa85e, power: 2.4, fill: 0.14, edge: 0.6 }), lit = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd46a).multiplyScalar(1.6) }), hotTip = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff6a48).multiplyScalar(1.5) });
   const caseG = caseGeo(), keyG = keyGeo(), axleG = axleGeo(), eyeG = merge([1, -1].map(s => paint(at(new THREE.SphereGeometry(1, 14, 10), s * 0.105, 0, 0, 0.066, 0.075, 0.03, -0.32, 0, s * -0.25), 0xffffff)));
@@ -37,7 +37,7 @@ export function createTickers() {
   level.spawns.forEach((sp, i) => {
     if (sp.kind !== 'ticker') return; const root = new THREE.Group(), tilt = new THREE.Group(), arm = new THREE.Group(), key = new THREE.Group(), eyes = mesh(eyeG, lit, false), axles = [0.2, -0.2].map(z => { const a = mesh(axleG, wood); a.position.set(0, 0.15, z); return a; }), coil = mesh(coilG, wood); coil.visible = false; group.add(coil);
     arm.add(mesh(armG, wood)); const tip = mesh(tipG, hotTip, false); tip.position.y = 0.93; arm.add(tip); arm.position.set(0, 0.24, 0.31); arm.rotation.x = -0.2; key.add(mesh(keyG, wood)); key.position.set(0, 0.56, -0.2); key.rotation.x = 0.42; eyes.position.set(0, 0.5, 0.235); tilt.add(mesh(caseG, wood), arm, key, eyes); root.add(tilt, ...axles); group.add(root);
-    list.push({ root, tilt, arm, key, axles, eyes, coil, i, x: sp.x, y: sp.y, yaw: -1, roll: 0, turn: 0, dead: 0, mode: 0, dir: -1, swing: 0 });
+    list.push({ root, tilt, arm, key, tip, axles, eyes, coil, i, x: sp.x, y: sp.y, yaw: -1, roll: 0, turn: 0, dead: 0, mode: 0, dir: -1, swing: 0 });
   });
   let last: State | null = null, fresh = true; const kill = (a: Ticker, mode: 1 | 2, dir: number) => { if (!a.mode) { a.mode = mode; a.dead = 0; a.dir = dir; } };
   return {
@@ -51,13 +51,14 @@ export function createTickers() {
         const k = tickerPhase(s.t, a.i), wind = clamp(k / 0.55, 0, 1), run = k >= 0.55;
         if (!a.mode) {
           const ox = a.x; a.x = Math.abs(e.x - a.x) > 1 ? e.x : damp(a.x, e.x, 40, dt); a.y = e.y; if (e.vx) a.dir = e.vx; a.yaw = damp(a.yaw, a.dir * 0.98, 10, dt); a.root.position.set(a.x, a.y, 0); a.root.rotation.y = a.yaw; a.roll += Math.abs(a.x - ox) / 0.15;
+          // The red bead swells as the spring tightens, and stays big for the sprint.
           // Six clicks of the key while it winds; it flies back round while the spring drives the wheels.
           const c = wind * 6, step = Math.floor(c) + smooth(c - Math.floor(c), 0.1, 0.55); a.turn = run ? 6 * Math.PI * 0.5 * (1 - (k - 0.55) / 0.45) : step * Math.PI * 0.5; a.key.rotation.z = a.turn; a.key.position.z = -0.2 - 0.05 * (run ? 0 : wind);
           const tense = run ? 0 : wind * wind, shiver = tense > 0.45 ? Math.sin(f.time * 74) * 0.03 * tense : 0, go = run ? smooth(k, 0.55, 0.6) * (1 - smooth(k, 0.95, 1)) : 0;
           a.tilt.rotation.set(-0.2 * tense + 0.24 * go, 0, shiver + (run ? Math.sin(f.time * 31) * 0.03 : 0)); a.tilt.scale.set(1 + 0.07 * tense, 1 - 0.1 * tense + 0.04 * go, 1 + 0.07 * tense); a.tilt.position.y = go * Math.abs(Math.sin(f.time * 26)) * 0.035;
-          a.swing += dt * (5 + 15 * tense + 12 * go); a.arm.rotation.z = Math.sin(a.swing) * (0.5 - 0.22 * tense); a.arm.rotation.x = -0.2 - 0.12 * go; const bl = (f.time + a.i) % 3.1; a.eyes.scale.y = bl < 0.12 ? 0.15 : 1 - 0.45 * tense + 0.12 * go;
+          a.tip.scale.setScalar(1 + 1.3 * tense + 1.1 * go); a.swing += dt * (5 + 15 * tense + 12 * go); a.arm.rotation.z = Math.sin(a.swing) * (0.5 - 0.22 * tense); a.arm.rotation.x = -0.2 - 0.12 * go; const bl = (f.time + a.i) % 3.1; a.eyes.scale.y = bl < 0.12 ? 0.15 : 1 - 0.45 * tense + 0.12 * go;
         } else {
-          a.dead += dt; const t = a.dead, out = 1 - smooth(t, T - 0.2, T); a.eyes.scale.y = 0.14;
+          a.dead += dt; const t = a.dead, out = 1 - smooth(t, T - 0.2, T); a.eyes.scale.y = 0.14; a.tip.scale.setScalar(1);
           if (a.mode === 1) { // squashed flat, and the mainspring gets out
             const down = smooth(t, 0, 0.07), y = 0.2 + 0.8 * (1 - down) + Math.sin(t * 38) * Math.exp(-t * 8) * 0.14 * down, w = 1 + (1 - y) * 0.5; a.root.scale.set(w * out, Math.max(0.05, y) * out, w * out); a.root.rotation.z = Math.sin(t * 30) * 0.12 * Math.exp(-t * 5); a.root.position.set(a.x, a.y, 0); a.arm.rotation.z = 1.3 * down;
             a.coil.visible = true; const p = t * 1.6; a.coil.position.set(a.x + a.dir * t * 1.2, a.y + 0.15 + 5.5 * t - 9 * t * t, 0.35); a.coil.rotation.set(0, t * 9, -a.dir * t * 5); a.coil.scale.set(out, out * (0.6 + 0.6 * Math.abs(Math.sin(p * 9))), out);
