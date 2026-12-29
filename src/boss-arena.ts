@@ -49,7 +49,7 @@ function decal(kind: number, n: number, blending: THREE.Blending) {
     vertexShader: 'attribute float amt; varying vec2 vP; varying float vA; void main(){ vP = uv * 2.0 - 1.0; vA = amt; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform vec3 uCol; uniform float uTime; varying vec2 vP; varying float vA; void main(){ float r = length(vP), v = 0.0; vec3 tint = uCol; ${[
       'v = smoothstep(1.0, 0.2, r) * 0.45 + smoothstep(0.16, 0.0, abs(r - 0.74)) * 0.9;', 'v = smoothstep(1.0, 0.15, r);',
-      'float c = smoothstep(0.66, 0.58, r) * smoothstep(0.46, 0.56, length(vP - vec2(-0.32, 0.0))); v = max(c, 0.55 * smoothstep(0.95, 0.45, r)); tint = mix(vec3(0.03, 0.03, 0.12), uCol, c);', 'v = smoothstep(0.1, 0.0, abs(r - 0.86)) + 0.25 * smoothstep(1.0, 0.3, r);'][kind]}
+      'float c = smoothstep(0.66, 0.58, r) * smoothstep(0.46, 0.56, length(vP - vec2(-0.32, 0.0))); v = max(c, 0.72 * smoothstep(0.98, 0.55, r)); tint = mix(vec3(0.03, 0.03, 0.12), uCol, c);', 'v = smoothstep(0.1, 0.0, abs(r - 0.86)) + 0.25 * smoothstep(1.0, 0.3, r);'][kind]}
       gl_FragColor = vec4(tint, v * vA); }` }), n);
   m.frustumCulled = false; m.renderOrder = kind === 1 ? 1 : 2; for (let i = 0; i < n; i++) m.setMatrixAt(i, HIDE); return { m, amt: k, col: col.value };
 }
@@ -68,7 +68,7 @@ export class Arena {
       s.add(at(new THREE.SphereGeometry(r * 0.95, 12, 9), x, y, z), HUE.lilac, 0.6);
       for (let i = 0; i < N; i++) { const yy = 1 - (2 * (i + 0.5)) / N, a = i * 2.4, q = Math.sqrt(1 - yy * yy); n.set(Math.cos(a) * q, yy, Math.sin(a) * q); d.copy(n); d.x += R() * 0.8 - 0.4; d.y += R() * 0.8 - 0.4; s.tuft([x + n.x * r * 0.9, y + n.y * r * 0.9, z + n.z * r * 0.9], d, n, 0.16 + R() * 0.12, 0.05, 0, R() > 0.75 ? HUE.cream : R() > 0.4 ? HUE.lilac : HUE.mid, 0.2); }
     }
-    this.clumps = new THREE.InstancedMesh(s.build(), furMat(hushUniforms(), { rim: 0.55, fill: 0.2 }), CLUMPS); this.clumps.frustumCulled = false; this.clumps.castShadow = false;
+    this.clumps = new THREE.InstancedMesh(s.build(), furMat(hushUniforms(), { rim: 0.9, fill: 0.45 }), CLUMPS); this.clumps.frustumCulled = false; this.clumps.castShadow = false;
     const leaf = new THREE.CircleGeometry(0.5, 8), p = leaf.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i), p.getY(i) * 0.6, p.getX(i) ** 2 * 0.7);
     this.flakes = new THREE.InstancedMesh(leaf, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), FLAKES); this.flakes.frustumCulled = false; for (let i = 0; i < FLAKES; i++) { this.flakes.setMatrixAt(i, HIDE); this.flakes.setColorAt(i, this.col.set(0xffffff)); } this.flakes.instanceColor!.setUsage(THREE.DynamicDrawUsage); this.flakes.count = 0;
     this.marks.col.set(0xb9b4f0); this.shade.col.set(0x05030f); this.ring.col.set(0xffa040); this.path.col.set(0xa9c6ff).multiplyScalar(1.5); this.spark.visible = false; this.reset();
@@ -115,7 +115,7 @@ export class Arena {
     const aim = b.mode === 'aim', sw = b.mode === 'swoop'; if (aim) this.pathDir = b.dir; /* The second and third swoops give less time, so their path shows sooner. */ this.pathOn = damp(this.pathOn, aim ? 1 : 0, aim ? 9 + lit * 5 : 3.5, dt); this.path.m.visible = this.pathOn > 0.02;
     if (this.path.m.visible) {
       const mid = (a.x0 + a.x1) / 2, half = (a.x1 - a.x0) / 2 - 2, dir = this.pathDir;
-      for (let i = 0; i < MOONS; i++) { const u = (i + 0.5) / MOONS, q = 2 * u - 1, slope = Math.atan2((BOSS.high - 1.05) * 2 * q, half); D.position.set(mid + dir * half * q, a.y + 1.3 + (BOSS.high - 1.05) * q * q, 0.2); D.rotation.set(0, 0, dir > 0 ? slope : Math.PI - slope); const run = Math.pow(0.5 + 0.5 * Math.cos((u - (f.time * 1.6) % 1) * 6.283), 4), gone = sw ? smooth((D.position.x - v.x) * dir, 0.5, 2) : 1; D.scale.setScalar(0.52 + 0.26 * run); D.updateMatrix(); this.path.m.setMatrixAt(i, D.matrix); this.path.amt.setX(i, this.pathOn * gone * Math.min(1, 0.5 + 0.6 * run) * smooth(u, 0, 0.12)); }
+      for (let i = 0; i < MOONS; i++) { const u = (i + 0.5) / MOONS, q = 2 * u - 1, slope = Math.atan2((BOSS.high - 1.05) * 2 * q, half); D.position.set(mid + dir * half * q, a.y + 1.3 + (BOSS.high - 1.05) * q * q, 0.2); D.rotation.set(0, 0, dir > 0 ? slope : Math.PI - slope); const run = Math.pow(0.5 + 0.5 * Math.cos((u - (f.time * 1.6) % 1) * 6.283), 4), gone = sw ? smooth((D.position.x - v.x) * dir, 0.5, 2) : 1; D.scale.setScalar(0.72 + 0.3 * run); D.updateMatrix(); this.path.m.setMatrixAt(i, D.matrix); this.path.amt.setX(i, this.pathOn * gone * Math.min(1, 0.65 + 0.5 * run) * smooth(u, 0, 0.12)); }
       this.path.m.instanceMatrix.needsUpdate = this.path.amt.needsUpdate = true;
     }
     if (this.flakes.count) {
