@@ -6,7 +6,7 @@ import { arc, line } from './kit';
 const { solids, block, moss, leaf, vane, pipe, hang, brass, ferry } = pipeKit(), deck = (x0: number, x1: number, top: number, h = 3) => block(x0, x1, top, h, 'ship');
 moss(-14, 9, 0); deck(11.5, 28, 0.8); deck(20, 23, 2.8, 2);
 // 1. Low down, over the first vents.
-leaf(30.4, 33.6, 2.8); deck(36, 48, 1.6); deck(40, 43, 3.4, 1.8); vane(51.2, 2, 'ruru', [0, 11, 0, 4]); leaf(56.6, 60.2, 1.4); deck(66, 78, 4);
+leaf(30.4, 33.6, 2.8); deck(36, 48, 1.6); deck(40, 43, 3.4, 1.8); vane(51.2, 2, 'ruru', [0, 11, 0, 4]); leaf(55.6, 58.8, 1.4); leaf(61.6, 64.2, 2.2); deck(66, 78, 4);
 // 2. Between the bellows.
 ferry(80, 4, 4, 0, 2.6, 4.6); deck(86.6, 98, 5); deck(90, 94, 7.2, 2.2); leaf(100.4, 104, 7.2); deck(106.4, 118, 5.4); hang(112, 9, 6);
 // 3. The chain of boards and the last hatch.
