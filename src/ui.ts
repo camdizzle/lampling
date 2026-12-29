@@ -535,7 +535,7 @@ export function createUI(h: UIHandlers & Bell): UI {
   /** Forget what is shown: the next update writes all of it again, for the level that is playing now. */
   function recount() {
     dress((level.world ?? 1) - 1); const vigil = level.boss?.who === 'vigil', who = level.boss?.who;
-    bossBox.classList.toggle('vigil', vigil); bossBox.firstElementChild!.textContent = vigil ? 'Old Vigil' : who === 'tallow' ? 'Captain Tallow' : who === 'folderol' ? 'Miss Folderol' : who === 'starch' ? 'Old Starch' : who === 'flatly' ? 'Mistress Flatly' : who === 'pip' ? 'Pip Rime' : 'Mother Hush'; bossBox.lastElementChild!.innerHTML = (vigil ? SUN : LANTERN).repeat(3); bossLamps = [...bossBox.querySelectorAll<SVGElement>('.lantern, .sun')];
+    bossBox.classList.toggle('vigil', vigil); bossBox.firstElementChild!.textContent = vigil ? 'Old Vigil' : who === 'tallow' ? 'Captain Tallow' : who === 'folderol' ? 'Miss Folderol' : who === 'starch' ? 'Old Starch' : who === 'flatly' ? 'Mistress Flatly' : who === 'pip' ? 'Pip Rime' : who === 'bombard' ? 'Maestro Bombard' : 'Mother Hush'; bossBox.lastElementChild!.innerHTML = (vigil ? SUN : LANTERN).repeat(3); bossLamps = [...bossBox.querySelectorAll<SVGElement>('.lantern, .sun')];
     relicBox.innerHTML = RELIC.repeat(level.relics.length); relicBox.hidden = !level.relics.length; flames = [...relicBox.querySelectorAll<HTMLElement>('.relic')];
     moteBox.hidden = !level.motes.length; seen.hp = seen.blooms = seen.motes = seen.relics = seen.air = seen.boss = seen.dusk = -1;
     dashBtn.hidden = true; seen.dash = false; airBox.classList.remove('on'); bossBox.classList.remove('on'); bossBox.setAttribute('aria-hidden', 'true'); all('.lp-hud .bump').forEach(e => e.classList.remove('bump'));

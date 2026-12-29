@@ -14,6 +14,7 @@ export const SWEEPS: Rule = {
   start(n) { n.sweep = { x: level.sweep!.x0, on: false, done: false }; },
   step(s, _i, dt, emit) {
     const q = s.noon!.sweep!, w = level.sweep!; if (q.done || s.x < w.x0 - 1) return;
+    /** a pipe has taken him past the end before the picture got there */ if (s.x > w.x1 + 2) { q.x = w.x1 - SWEEP.wide; q.done = true; emit('sweep-end', w.x1, sweepFloor(q.x)); return; }
     if (!q.on) { if (s.x > q.x + SWEEP.start) { q.on = true; emit('sweep', q.x, sweepFloor(q.x)); } else if (q.x > w.x0) s.x = Math.max(q.x + 0.5, s.x); return; }
     let v = w.speed; for (const [x, k] of w.slow ?? []) if (q.x > x) v = k; q.x += v * (s.gentle ? SWEEP.gentle : 1) * dt; if (q.x >= w.x1 - SWEEP.wide) { q.x = w.x1 - SWEEP.wide; q.done = true; emit('sweep-end', w.x1, sweepFloor(q.x)); return; }
     s.x = clamp(s.x, q.x + 0.5, q.x + SWEEP.wide - 0.5);
