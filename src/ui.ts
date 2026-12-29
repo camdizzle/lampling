@@ -576,11 +576,11 @@ export function createUI(h: UIHandlers & Bell): UI {
         seen.air = air;
       }
       // -2: asleep, calm, or not here.
-      const b0 = s.boss ?? s.vigil ?? s.tallow ?? s.folderol ?? s.noon?.starch ?? s.noon?.flatly ?? s.noon?.pip, foe = b0 && b0.mode !== 'sleep' && b0.mode !== 'calm' && b0.mode !== 'done' ? b0.hp : -2;
+      const b0 = s.boss ?? s.vigil ?? s.tallow ?? s.folderol ?? s.noon?.starch ?? s.noon?.flatly ?? s.noon?.pip ?? s.noon?.bombard, foe = b0 && b0.mode !== 'sleep' && b0.mode !== 'calm' && b0.mode !== 'done' ? b0.hp : -2;
       if (foe !== seen.boss) {
         if (b0 && b0.mode !== 'sleep') {
           const n = 3 - b0.hp; bossLamps.forEach((l, i) => l.classList.toggle('out', s.vigil ? i < n : i >= n));
-          bossBox.setAttribute('aria-label', s.vigil ? `Old Vigil: ${n} of 3 suns set` : s.tallow ? `Captain Tallow: lit ${n} of 3 times` : s.folderol ? `Miss Folderol: ${n} of 3 nights set free` : s.noon?.starch ? `Old Starch: landed on ${n} of 3 times` : s.noon?.flatly ? `Mistress Flatly: landed on ${n} of 3 times` : s.noon?.pip ? `Pip Rime: landed on ${n} of 3 times` : `Mother Hush: ${n} of 3 lamps lit`);
+          bossBox.setAttribute('aria-label', s.vigil ? `Old Vigil: ${n} of 3 suns set` : s.tallow ? `Captain Tallow: lit ${n} of 3 times` : s.folderol ? `Miss Folderol: ${n} of 3 nights set free` : s.noon?.starch ? `Old Starch: landed on ${n} of 3 times` : s.noon?.flatly ? `Mistress Flatly: landed on ${n} of 3 times` : s.noon?.pip ? `Pip Rime: landed on ${n} of 3 times` : s.noon?.bombard ? `Maestro Bombard: landed on ${n} of 3 times` : `Mother Hush: ${n} of 3 lamps lit`);
         }
         bossBox.classList.toggle('on', foe >= 0); bossBox.setAttribute('aria-hidden', String(foe < 0)); if (foe >= 0 && foe < 3) bump(bossBox.lastElementChild!); seen.boss = foe; seen.dusk = -1;
       }

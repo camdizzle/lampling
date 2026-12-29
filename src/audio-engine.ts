@@ -7,6 +7,7 @@ import { LANDS_TWO, BOOK as SCORES } from './audio-noon';
 import { LANDS_THREE, NIGHT_SOUNDS, nightEffect } from './audio-three';
 import { AIRY_SOUNDS, LANDS_FIVE, airyEffect } from './audio-five';
 import { COLD_SOUNDS, LANDS_SIX, coldEffect } from './audio-six';
+import { LANDS_SEVEN, PIPED_SOUNDS, pipedEffect } from './audio-seven';
 import { LANDS_FOUR, TALL_SOUNDS, tallEffect } from './audio-four';
 import { BOARD_MUSIC } from './audio-boards';
 import type { BoardSound } from './board/def';
@@ -176,7 +177,7 @@ export class Engine {
       const p: Mood = { ...mood, progress: whole ? 1 : this.progress, ...(whole ? { places: BOARD_MUSIC[d.name]?.places } : null), ...m, bar };
       d.score.play(hands, s, 0, { ...p, chord: this.chords(d, p)[bar], bright: d.bright, step: d.len, on: whole ? all : now });
     }
-    if (whole && LANDS_TWO[d.name]) NOON_SOUNDS.forEach(add); if (whole && LANDS_THREE[d.name]) NIGHT_SOUNDS.forEach(add); if (whole && LANDS_FOUR[d.name]) TALL_SOUNDS.forEach(add); if (whole && LANDS_FIVE[d.name]) AIRY_SOUNDS.forEach(add); if (whole && LANDS_SIX[d.name]) COLD_SOUNDS.forEach(add);
+    if (whole && LANDS_TWO[d.name]) NOON_SOUNDS.forEach(add); if (whole && LANDS_THREE[d.name]) NIGHT_SOUNDS.forEach(add); if (whole && LANDS_FOUR[d.name]) TALL_SOUNDS.forEach(add); if (whole && LANDS_FIVE[d.name]) AIRY_SOUNDS.forEach(add); if (whole && LANDS_SIX[d.name]) COLD_SOUNDS.forEach(add); if (whole && LANDS_SEVEN[d.name]) PIPED_SOUNDS.forEach(add);
     if (whole && OWN[d.name]) OWN[d.name].sounds.forEach(add); else if (whole && BOARD_MUSIC[d.name]) BOARD_MUSIC[d.name].sounds.forEach(add); else if (whole && d.name in HOUSE_SCORES) [...HOUSE_SOUNDS, ...houseSounds(d.name)].forEach(add); else if (whole && d.score.live) { NOON_SOUNDS.forEach(add); if (d.name === 'hours') HOURS_SOUNDS.forEach(add); }
     return out;
   }
@@ -549,6 +550,7 @@ export class Engine {
     if (world === 3 && nightEffect(this.kit, type, t, row, index)) return;
     if (world === 4 && tallEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
     if (world === 5 && airyEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
+    if (world === 7 && pipedEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
     if (world === 6 && coldEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
     if (this.current.name in HOUSE_SCORES && houseEffect(this.kit, type, t, index, row)) return;
     const v = rnd(0.9, 1.08);

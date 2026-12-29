@@ -79,6 +79,9 @@ import { createExtras as airyExtras } from './airy-extras';
 import { airyPlace } from './airy-places';
 import { createExtras as coldExtras } from './cold-extras';
 import { coldPlace } from './cold-places';
+import { createExtras as pipedExtras } from './piped-extras';
+import { pipedPlace } from './piped-places';
+const piped = (id: string): World => ({ scenery: pipedPlace(id), extras: pipedExtras });
 const cold = (id: string): World => ({ scenery: coldPlace(id), extras: coldExtras });
 const airy = (id: string): World => ({ scenery: airyPlace(id), extras: airyExtras });
 const tall = (id: string): World => ({ scenery: place(id), extras: () => tallExtras(themeOf(id)) });
@@ -97,6 +100,8 @@ export const worlds: Record<string, World> = {
   ...Object.fromEntries(['green', 'chute', 'pins', 'mangle', 'winding', 'airers', 'suds', 'geese', 'linen', 'copper', 'burrs', 'skyline', 'flatiron'].map(id => [id, airy(id)])),
   // World 6.
   ...Object.fromEntries(['rink', 'flurry', 'panes', 'cellar', 'pillars', 'burrow', 'under', 'slope', 'breath', 'knolls', 'blue', 'still', 'works', 'sledge'].map(id => [id, cold(id)])),
+  // World 7.
+  ...Object.fromEntries(['mouths', 'twice', 'bright', 'deep', 'maze', 'reeds', 'windchest', 'contrary', 'thistles', 'choir', 'cracks', 'lowrank', 'last', 'bellows'].map(id => [id, piped(id)])),
   sail: { scenery: sail, extras: sailX }, cup: { scenery: cup, extras: cupX }, post: { scenery: post, extras: postX }, drawers: { scenery: drawers, extras: drawersX },
   lost: { scenery: lost, extras: lostX }, odd: { scenery: odd, extras: oddX }, stove: { scenery: stove, extras: stoveX }, globes: { scenery: globes, extras: globesX },
   // The hidden rooms, which no board knows.

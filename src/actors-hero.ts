@@ -1,4 +1,5 @@
 /** The Lampling: a walking paper lantern with boots, mittens and a long scarf. Model front is +z. */
+import { unblinking } from './sim-organ';
 import * as THREE from 'three';
 import { U, halo, lathe, merge, paint, std } from './art';
 import type { Frame } from './contracts';
@@ -361,7 +362,7 @@ export function createHero() {
       trail.count = n; trail.visible = n > 0; trail.instanceMatrix.needsUpdate = fade.needsUpdate = true;
     }
 
-    const shown = !(s.safe > 0 && !s.won && Math.sin(s.safe * 44) < -0.25); squash.visible = shown; scarf.m.visible = shown; if (limbs) limbs.visible = shown;
+    const shown = !(s.safe > 0 && !s.won && !unblinking(s) && Math.sin(s.safe * 44) < -0.25); squash.visible = shown; scarf.m.visible = shown; if (limbs) limbs.visible = shown;
     fresh = false;
   }
   const new_q = new THREE.Quaternion(), flip = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI);

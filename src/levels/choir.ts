@@ -24,5 +24,5 @@ export const choir: LevelData = {
     reed(12, 2, 1.7, 0.1), reed(18.6, 3, 1.7, 0.5), spitter(25.2, 4.4, 1.7, 0.2), reed(33, 2, 1.7, 0.7), reed(39.6, 3.2, 1.7, 0.3), reed(49.6, 2, 1.7, 0), spitter(55.6, 3.4, 1.7, 0.5), reed(61.6, 1.4, 1.7, 0.8), hanging(80.6, 6.8, 2.2, 0.2), spitter(87, 4, 1.7, 0.6),
     reed(84.4, -9, 1.7, 0.2), reed(92, -8.2, 1.7, 0.6), hanging(98, -6.2, 2, 0.1), hanging(109, 6.4, 2.4, 0.5), reed(121.6, 2.4, 1.7, 0.2), spitter(127.4, 4, 1.7, 0.6), reed(137, 4, 1.7, 0.1), reed(143, 2, 1.7, 0.5), reed(155, 3.6, 1.7, 0), spitter(161, 4.6, 1.7, 0.4), reed(167, 5.8, 1.7, 0.8), reed(175.4, 4, 1.7, 0.3), spitter(197, 4, 1.7, 0.2), reed(203.6, 3, 1.7, 0.6), { kind: 'seal', x: 183, y: 1.6, range: 0, over: 3.4 },
   ],
-  signs: [{ x: 8.6, y: 0, text: 'The ones with the round cheeks spit.' }, { x: 70.4, y: 0.8, text: 'There is always a way under a wall.' }],
+  signs: [{ x: 8.6, y: 0, text: 'The ones with a horn spit.' }, { x: 70.4, y: 0.8, text: 'There is always a way under a wall.' }],
 };

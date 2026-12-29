@@ -1,4 +1,4 @@
-/** World 7's keepers, drawn: Old Starch in a borrowed wig, and Maestro Bombard (sim-bombard.ts), who has never played a wrong note because he never plays. */
+/** World 7's keepers, drawn: Old Starch once more, and Maestro Bombard (sim-bombard.ts), who has never played a wrong note because he never plays. */
 import * as THREE from 'three';
 import { lathe, noise } from '../art';
 import { level } from '../level';
@@ -6,7 +6,7 @@ import { V, clamp, smoothstep, type Mesher } from '../scenery-kit';
 import { BOMBARD } from '../sim-bombard';
 import { eye, lint, starch, tools, type Bout } from './airy-bouts';
 import { metalOf } from './airy-stuff';
-import { CREAM, INK, METALS, WINE } from './piped-stuff';
+import { CREAM, INK, METALS } from './piped-stuff';
 import { box, mixc, sheet, stalk } from './tall-kit';
 
 const TAU = Math.PI * 2, damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -42,6 +42,6 @@ function maestro(): Bout {
     wave.visible = shock < 0.5; if (wave.visible) { const k = shock / 0.5; wave.position.set(sx, a.y + 0.08, 0); wave.scale.setScalar(0.6 + 6 * k); (wave.material as THREE.MeshBasicMaterial).opacity = 0.7 * (1 - k); } void clamp;
   }, onEvent(e) { if (e.type === 'bombard-land') { shock = 0; sx = e.x; } if (e.type === 'bombard-hit') bits.burst(e.x, e.y); if (e.type === 'bombard-done') bits.burst(e.x, e.y + 1.4); if (e.type === 'bombard-burst') bits.burst(e.x, e.y + 0.6); }, reset() { yaw = 0; sq = 1; shock = 9; home = 0; } };
 }
-/** Old Starch, who has found himself a wig. */
-function wigged(): Bout { const b = starch(); void WINE; return b; }
-export const createPipedBout = (): Bout | null => (level.boss?.who === 'starch' ? wigged() : level.boss?.who === 'bombard' ? maestro() : null);
+
+
+export const createPipedBout = (): Bout | null => (level.boss?.who === 'starch' ? starch() : level.boss?.who === 'bombard' ? maestro() : null);

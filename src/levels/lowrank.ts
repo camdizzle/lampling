@@ -18,7 +18,7 @@ export const lowrank: LevelData = {
   pipes: [way([101, 4, 'u'], [116.4, 2, 'l'], true), way([116.4, 2, 'l'], [125.6, -1, 'r'])], thorns: [bed(53, 55.6)],
   blooms: pts([[5, 0], [21.6, 0], [46, 0], [64, 0], [97, 2], [112.4, 2], [129, -1], [143.6, -1], [168, 1], [198, 1]]), posts: pts([[46.6, 0], [97.6, 2], [128, -1], [169, 1]]),
   motes: [...line(10, 16, 1.2, 3), ...line(28, 28, 4, 1), ...line(34, 34, 5.2, 1), ...line(40, 40, 4, 1), ...line(59, 61, 1.2, 2), ...line(75, 79, 5, 3), ...line(84, 88, 8, 3), ...line(107, 109, 3, 2), ...line(136, 137, 0.2, 2), ...line(149.6, 149.6, 3.4, 1), ...line(155.6, 155.6, 4.8, 1), ...line(161.6, 161.6, 3.4, 1)],
-  relics: pts([[37, 5.6], [108, 7.6], [139.6, 0.4]]), goal: { x: 202, y: 1 },
+  relics: pts([[37, 5.6], [110.2, 7.4], [139.6, 0.4]]), goal: { x: 202, y: 1 },
   spawns: [{ kind: 'press', x: 13, y: 5.6, range: 1.6, over: 5.4 }, { kind: 'flail', x: 34, y: 6.8, range: 2.4, every: 4.4 }, reed(28, 0.8, 1.6, 0.1), reed(40, 0.8, 1.6, 0.5), spitter(51, 2.2, 1.6, 0.2), { kind: 'press', x: 60, y: 6.2, range: 1.9, over: 6.1 }, { kind: 'steam', x: 81.6, y: -8, range: 0, over: 10, every: 3.4 }, { kind: 'shy', x: 104, y: 6.4, range: 8 }, reed(133, 1, 1.6, 0.3), hanging(139.6, 4.6, 2, 0.1), { kind: 'flail', x: 155.6, y: 5.4, range: 2.4, every: -4 }, reed(149.6, 0, 1.6, 0.3), reed(161.6, 0, 1.6, 0.7)],
   signs: [{ x: 8, y: 0, text: 'Look up before you walk under anything.' }, { x: 171, y: 1, text: 'Old Starch. He wrote himself a march for this. Three landings on his collar.' }],
   boss: { who: 'starch', x0: 175, x1: 194, y: 1, lamps: [] }, starch: 'walks',
