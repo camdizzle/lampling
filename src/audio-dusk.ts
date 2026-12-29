@@ -43,7 +43,7 @@ function moved(q: Score, k: number, stops = false): Score {
 }
 const early = { pad: 0.7, pluck: 0.9, bass: 1, melody: 0.95, perc: 0.9 };
 /** The wheels of an engine: a rod that goes round, and steam at the end of every fourth bar. */
-const wheels = (v: number): Score['play'] => (h, s, t, { bar }) => { if (s % 4 === 0) h.air('perc', 1, 'soft', t, 0.2 * v, 0.6); if (s % 4 === 3) h.tine('perc', s === 3 ? 0 : 2, 'wood', s === 3 ? 45 : 42, t, 0.22 * v, 0.3); if (bar % 4 === 3 && s > 4) h.air('perc', 1, 'brush', t, 0.16 * v, 1.6 - 0.1 * s); };
+const wheels = (v: number): Score['play'] => (h, s, t, { bar }) => { if (s % 4 === 0) h.air('perc', 1, 'soft', t, 0.06 * v, 0.4); if (s % 4 === 3) h.tine('perc', s === 3 ? 0 : 2, 'wood', s === 3 ? 45 : 42, t, 0.22 * v, 0.3); if (bar % 4 === 3 && s > 4) h.air('perc', 1, 'brush', t, 0.12 * v, 1.2 - 0.08 * s); };
 const nervous = { room: 0.6, short: 0.55 };
 
 export const DUSK_SCORES: Record<string, Score> = {

@@ -61,6 +61,6 @@ function effect(k: Kit, kind: BoardSound, t: number, n: number) {
   }
 }
 const at = (name: TineName, ...ms: number[]): Want[] => ms.map(m => [name, m + KEY] as const);
-const SOUNDS: readonly Want[] = [['tick'], ['brush'], ['soft'], ['drum', 33], ['drum', 38], ['drum', 45], ['drum', 57], ...[...new Set(VOICES)].flatMap(v => at(v, ...(v === 'bell' ? [50, 57, 62, 66, 69, 74, 78, 90, 97] : [62, 66, 69, 74, 76, 78, 81]))), ...at('harp', 86), ...at('glass', 86, 88, 90), ...at('kalimba', 86), ...at('wood', 45, 46, 48, 50), ...at('pizz', 50, 54, 57), ...at('box', 66, 68, 70, 72)];
+const SOUNDS: readonly Want[] = [['tick'], ['brush'], ['soft'], ['drum', 33], ['drum', 38], ['drum', 45], ['drum', 57], ...[...new Set(VOICES)].flatMap(v => at(v, ...(v === 'bell' ? [50, 57, 62, 66, 69, 74, 78, 90, 97] : [62, 66, 69, 74, 76, 78, 81]))), ...at('harp', 86), ...at('glass', 86, 88, 90, 93), ...at('kalimba', 86), ...at('wood', 45, 46, 48, 50), ...at('pizz', 50, 54, 57), ...at('box', 66, 68, 70, 72)];
 export const LAMPLESS: Land = { score, sounds: SOUNDS, effect: () => false };
 export const LAMPLESS_BOARD: BoardMusic = { places: PLACES, sounds: SOUNDS, effect, again: 'dawn' };
