@@ -16,7 +16,7 @@ brick(108, 150, 0, 12); duct(109.6, 0, 'r'); brick(108, 150, 24, 17.4); brick(13
 // 5. Up the back stairs. There are no stairs.
 brick(152.8, 158.4, 1.6, 14); plank(161, 2.6); plank(165.2, 3.8); shelf(168, 174.4, 5); brick(171, 173, 12, 2.6); plank(177, 6.2); plank(181, 7.6); ferry(183.6, 7.6, 3, 0, 2.4, 4); leaf(161.4, 164.4, 7);
 // 6. The landing with the window. Then his three floors, one under the other, and the bed.
-brick(188, 202, 10, 25); tiles(202, 220, 10); tiles(202, 220, 3); tiles(202, 220, -4); brick(202, 220, -11, 4); brick(220, 232, 24, 39); brick(202, 220, 24, 4);
+brick(188, 202, 10, 25); tiles(202, 220, 10); tiles(202, 220, 3); tiles(202, 220, -4); brick(202, 220, -11, 4); brick(220, 232, 24, 14); brick(202, 220, 24, 4); brick(220, 232, 10, 25);
 export const darkhouse: LevelData = {
   ...none8(), id: 'darkhouse', name: 'The Dark House', line: 'Somebody in there has been awake for a very long time.', start: { x: 0, y: 0 }, solids, floor: -16, floors: [{ x0: 22, x1: 66, y: -8 }, { x0: 150, x1: 188, y: -8 }],
   pipes: [way([102.4, 8, 'l'], [69.4, 14.4, 'd'], true), way([102.4, 11.4, 'l'], [109.6, 0, 'r'], true)], stops: pts([[118.6, 0]]), thorns: [bed(126.6, 128.8), bed(136.4, 138.8)],
