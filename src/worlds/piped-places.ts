@@ -71,7 +71,8 @@ function rushes(b: Bags, n: number, seed: number) { scatter(n, seed, (x, r, i) =
 
 export const pipedPlace = (id: string) => (): Scenery => {
   const p = PLACES[id], group = new THREE.Group(), horizon = HAZE.value; group.name = id; AIR.wake.value = AIR.rain.value = 0;
-  const b: Bags = { firm: new Chunks(26), thin: new Chunks(26), far: new Chunks(70), glow: new Chunks(50), glows: new Glows(), dew: [] }, S = level.solids;
+  /** By lengths; a place that goes up and is no wider than the picture is one piece. */ const by = (size: number) => { const c = new Chunks(size); if (level.goal.x < 60 && level.solids.every(o => o.x + o.w < 70)) { c.size = 400; const at = c.at; c.at = x => at.call(c, x + 200); } return c; };
+  const b: Bags = { firm: by(26), thin: by(26), far: by(70), glow: by(50), glows: new Glows(), dew: [] }, S = level.solids;
   const joins = (o: Solid, x: number) => S.some(q => q !== o && q.kind === 'ground' && q.skin === o.skin && Math.abs(q.y + q.h - o.y - o.h) < 0.05 && (Math.abs(q.x - x) < 0.05 || Math.abs(q.x + q.w - x) < 0.05));
   S.forEach((o, i) => { if (o.kind === 'ground') solid(b, o, i + 1.3, joins(o, o.x), joins(o, o.x + o.w)); else if (o.kind === 'leaf') thinFloor(b, o, i + 0.7); }); p.dress(b); const x1 = X1();
   if (p.grass) { const deep = (x: number) => { const y = floorAt(x, -14); return y > -8.9 ? y : -14; }; for (let x = -24; x < x1 + 6; x += 26) { meadow(b.thin.at(x + 13), x, x + 26, deep, [-5.6, -2.7], 0.5 / p.grass, [0.4, 1], LAND, 11 + x, 4, 0.15); meadow(b.thin.at(x + 13), x, x + 26, deep, [2.1, 2.8], 3.4 / p.grass, [0.4, 0.9], LAND, 15 + x, 4, 0.15); } }
@@ -81,6 +82,6 @@ export const pipedPlace = (id: string) => (): Scenery => {
   const r = rng(83), pools = level.waters, foam = p.bubbles ? bubbles(Array.from({ length: p.bubbles }, () => { const w = pools[Math.floor(r() * pools.length)], x = w.x + 2 + r() * (w.w - 4); return [x, w.y + 2 + r() * (w.h - 3), -2.4 - r() * 7, 0.08 + r() * r() * 0.3]; })) : null; if (foam) group.add(foam);
   const low = new THREE.Color(p.sky.low), mid = new THREE.Color(p.sky.mid);
   return { group, horizon, look: { key: [0xe0b0c0, 0xffe0b0], keyPower: [1.75, 2.4], back: [0x8a9aff, 0xff9a80], backPower: [2, 2.5], sky: [0x9a86b8, 0xffd8c0], ground: [0x5a3458, 0xc07a78], hemiPower: [1.35, 1.2], fog: [32, 108], bloom: 0.32, corners: 0.68, exposure: 0.95, ...p.look },
-    update(f) { const w = AIR.wake; w.value += (Math.max(lifeAt(f.hx, f.hy + 1), U.uDawn.value) - w.value) * (1 - Math.exp(-0.9 * f.dt)); dampen(horizon.copy(low).lerp(mid, clamp(0.45, 0, 1)), w.value); },
+    update(f) { const w = AIR.wake; w.value += (Math.max(lifeAt(f.hx, f.hy + 1), U.uDawn.value) - w.value) * (1 - Math.exp(-0.9 * f.dt)); dampen(horizon.copy(low).lerp(mid, clamp(0.45, 0, 1)), Math.max(w.value, 0.34)); },
     setQuality(q) { if (drops) (drops.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.floor(p.air![0] * [0.35, 0.65, 1][q]); if (foam) (foam.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.floor(p.bubbles! * [0.4, 0.7, 1][q]); if (light) light.visible = q > 0; } };
 };
