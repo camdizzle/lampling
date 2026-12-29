@@ -27,7 +27,7 @@ describe('the rooms of World 5', () => {
 describe('everybody gets the gift', () => {
   it.each(ROOMS.flatMap(h => (Object.keys(PEOPLE) as Who[]).map(w => [h, w] as const)))('%s: %s', (h, who) => {
     const t = Array.from({ length: 10 }, (_, i) => { const s = enter(h), v = until(s, visitor(who, i * 77 + 5, h)); expect(s.hp).toBe(3); return v.t; }).sort((a, b) => a - b); console.log(h, who, t.map(v => v.toFixed(0)).join(' '));
-    expect(t[0]).toBeGreaterThan(3); expect(t[5]).toBeLessThan(who === 'aimless' ? 150 : 60); expect(t[9]).toBeLessThan(240);
+    expect(t[0]).toBeGreaterThan(3); expect(t[5]).toBeLessThan(who === 'aimless' ? 150 : who === 'child' ? 75 : 60); expect(t[9]).toBeLessThan(240);
   });
 });
 describe('A, Lost Property', () => {

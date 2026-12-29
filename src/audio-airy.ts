@@ -23,7 +23,7 @@ import { GROWN, H, fifth, grown, late, on, rnd, root } from './audio-tall';
 
 /** One beat pattern: a letter for each step. k K: drums; w W: wood; b: brush; t: tick; s: shaker; d: a drop; c: two pegs, knocked together. */
 const KIT: Record<string, ['drum' | 'wood' | NoiseName, number, number, Pan]> = { k: ['drum', 38, 0.46, 1], K: ['drum', 45, 0.32, 1], w: ['wood', 50, 0.24, 0], W: ['wood', 57, 0.2, 2], c: ['wood', 66, 0.2, 2], b: ['brush', 1.1, 0.19, 0], t: ['tick', 0.9, 0.15, 2], s: ['shaker', 1, 0.13, 2], d: ['drop', 1.1, 0.18, 0] };
-interface Band {
+export interface Band {
   steps: number; step: number; beat: number; key: number; tune: string; chords: string; trim?: number; room?: number;
   /** who has the tune: a wind, and a string or bar with it; `then`: the wind of every second pass; `drop`: how many octaves down */ lead: [WindName, TineName]; then?: WindName; drop?: number; /** notes this much shorter than they are written */ short?: number;
   /** what walks: an instrument, from which note, and which chord note at each step ('.': none) */ pluck: [TineName, number, string, string?]; /** r: the chord's root, f: the fifth, o: the root an octave up */ bass: string; bow?: boolean; perc: string[]; /** who holds long notes under it */ under: WindName; echo: [TineName, number]; swing?: number;
@@ -31,7 +31,7 @@ interface Band {
 }
 /** Two long notes to a bar that move as little as they can. */
 function under(chords: Chord[], steps: number): Note[][] { let m = 62; const a = steps === 5 ? 3 : steps === 7 ? 3 : steps / 2, near = (c: Chord, not: number) => { let best = 62, d = 99; for (let q = 55; q < 69; q++) if (c.pcs.includes(q % 12) && q !== not && Math.abs(q - m) < d) { d = Math.abs(q - m); best = q; } return (m = best); }; return chords.map((c, i) => { const x = near(c, -1); return i % 2 ? [[0, x, steps]] : [[0, x, a], [a, near(c, x), steps - a]]; }); }
-function band(q: Band): Score {
+export function band(q: Band): Score {
   const melody = tune(q.tune, q.steps), dusk = line(q.chords, H), counter = under(dusk, q.steps), few = q.first ?? { pad: 0.5, pluck: 0.9, bass: 0.9, melody: 0.92, perc: 0.4 }, all = q.full ?? { pad: 0.85, pluck: 1, echo: 0.9, bass: 1, melody: 1, perc: 1, counter: 0.9, sparkle: 0.85 };
   return {
     bars: melody.length, steps: q.steps, step: q.step, beat: q.beat, key: q.key, trim: q.trim ?? 1, melody, counter, dusk,
@@ -77,7 +77,7 @@ export const AIRY_SCORES: Record<string, Score> = {
   skyline: band({ ...WIND, steps: 8, step: 0.236, beat: 2, key: 9, room: 0.95, tune: `${HUNG} | ${UP}`, chords: `${HUNG_CHORDS} ${UP_CHORDS}`, lead: ['strings', 'harp'], then: 'pipe', pluck: ['harp', 45, '01234321', '12345432'], bass: 'r...f...', perc: ['k.....K.', '..b...b.', 's.s.s.s.'], echo: ['glass', 74], first: { pad: 0.8, pluck: 0.9, bass: 0.9, melody: 0.9, perc: 0.35 }, trim: 0.96, also(h, s, t, { bar, chord, step, on: o }) { if (o.counter > 0.4 && bar >= 16 && s % 4 === 0) h.wind('counter', 0, 'horn', spread(chord, 45, 3)[s ? 2 : 1], t, step * 3.6, 0.4); } }),
   flatiron: band({ steps: 8, step: 0.216, beat: 2, key: -5, room: 0.8, tune: `B4:2 B4:1 B4:1 F#5:4 | G5:2 F#5:2 E5:4 | F#5:2 F#5:1 F#5:1 B5:4 | A5:2 G5:2 F#5:4 | E5:2 E5:1 E5:1 B5:4 | D6:2 C#6:2 B5:4 | A#5:2 C#6:2 F#5:4 | B5:6 -:2 | A5:3 F#5:1 D5:4 | E5:3 C#5:1 A4:4 | B4:2 D5:2 G5:4 | F#5:6 -:2 | B5:3 G5:1 D5:4 | G5:3 E5:1 B4:4 | C#5:2 E5:2 A#5:4 | B5:6 -:2`, chords: 'Bm Em Bm D Em G F#7 Bm D A G D G Em F#7 Bm', lead: ['horn', 'felt'], then: 'strings', pluck: ['bow', 47, '0.120.21', '0.130.31'], bass: 'r..rf...', bow: true, perc: ['k...k.k.', 'w..ww.W.', '..b...b.'], under: 'strings', echo: ['bell', 57], first: { pad: 0.7, pluck: 0.9, bass: 1, melody: 0.9, perc: 0.9 } }),
 };
-const fight = (p: Mood): Levels => { void p; return on({ pad: 0.6, pluck: 1, echo: 0.8, bass: 1, melody: 0.95, perc: 1, counter: 0.7, sparkle: 0.6 }); };
+export const fight = (p: Mood): Levels => { void p; return on({ pad: 0.6, pluck: 1, echo: 0.8, bass: 1, melody: 0.95, perc: 1, counter: 0.7, sparkle: 0.6 }); };
 export const KEEPER_SCORES: Record<string, Score> = {
   starch: band({ steps: 8, step: 0.158, beat: 2, key: 2, room: 0.5, short: 0.7, levels: fight, moods: [{}], tune: `D5:1 D5:1 F#5:1 D5:1 A5:2 F#5:2 | E5:1 E5:1 G5:1 E5:1 C#5:4 | D5:1 D5:1 F#5:1 D5:1 B5:2 G5:2 | A5:4 -:4 | B5:2 B5:1 A5:1 F#5:2 D5:2 | G5:2 G5:1 F#5:1 E5:2 B4:2 | C#5:1 E5:1 A5:1 G5:1 E5:2 C#5:2 | D5:4 -:4`, chords: 'D A7 G D Bm Em A7 D', lead: ['clarinet', 'block'], then: 'whistle', pluck: ['pizz', 57, '..2.1.2.'], bass: 'r.o.f.o.', perc: ['k.K.k.K.', 'cwc.cwcw', '.s.s.s.s'], under: 'horn', echo: ['marimba', 69] }),
   flatly: band({ steps: 8, step: 0.168, beat: 2, key: -5, room: 0.7, levels: fight, moods: [{}], tune: `F#5:1 G5:1 F#5:1 E5:1 D5:2 B4:2 | E5:1 F#5:1 E5:1 D5:1 C#5:4 | D5:1 E5:1 F#5:1 G5:1 B5:2 G5:2 | F#5:6 -:2 | B5:1 C#6:1 D6:1 B5:1 F#5:4 | G5:1 A5:1 B5:1 G5:1 E5:4 | A#4:1 C#5:1 E5:1 G5:1 F#5:2 E5:2 | B4:4 -:4 | D6:3 B5:1 G5:4 | C#6:3 A5:1 E5:4 | B5:3 F#5:1 D5:4 | A5:4 F#5:4 | G5:2 B5:2 E5:4 | F#5:2 B5:2 D5:4 | C#5:1 -:1 E5:1 -:1 A#5:1 -:1 F#5:2 | B5:4 -:4`, chords: 'Bm A G Bm Bm Em F#7 Bm G A Bm F#m Em Bm F#7 Bm', lead: ['strings', 'felt'], then: 'horn', pluck: ['bow', 47, '01210121', '02310231'], bass: 'r.r.f.f.', bow: true, perc: ['k...K...', 'wW.wwW.w', 't.t.t.t.'], under: 'horn', echo: ['bell', 57] }),

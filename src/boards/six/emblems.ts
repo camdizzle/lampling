@@ -1,0 +1,11 @@
+/** The signs on the lanterns of World 6's places without a number: icicles, a small ghost, a wheel with teeth, a sledge, a pot and a snow globe. */
+import type { Emblem } from '../../board/road';
+
+export const EMBLEMS: Record<string, Emblem> = {
+  D(g) { g.fillRect(-88, -78, 176, 34); for (const [x, l] of [[-66, 78], [-30, 122], [8, 96], [42, 146], [72, 70]]) { g.beginPath(); g.moveTo(x - 18, -46); g.lineTo(x + 18, -46); g.lineTo(x, -46 + l); g.fill(); } },
+  C(g) { g.beginPath(); g.moveTo(-70, 84); g.lineTo(-70, -14); g.bezierCurveTo(-70, -112, 70, -112, 70, -14); g.lineTo(70, 84); g.lineTo(35, 58); g.lineTo(0, 84); g.lineTo(-35, 58); g.fill(); g.fillStyle = '#000'; for (const e of [-1, 1]) { g.beginPath(); g.ellipse(e * 26, -22, 11, 19, 0, 0, 7); g.fill(); } },
+  W(g) { for (let i = 0; i < 8; i++) { g.save(); g.rotate((i * Math.PI) / 4); g.fillRect(-17, -94, 34, 40); g.restore(); } g.beginPath(); g.arc(0, 0, 68, 0, 7); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill(); },
+  K(g) { g.lineWidth = 16; g.beginPath(); g.moveTo(-92, 66); g.lineTo(52, 66); g.quadraticCurveTo(98, 62, 92, 6); g.stroke(); g.fillRect(-84, 14, 148, 20); for (const x of [-60, 34]) g.fillRect(x, 30, 14, 34); g.beginPath(); g.moveTo(-62, 14); g.lineTo(-62, -38); g.lineTo(-18, -78); g.lineTo(26, -38); g.lineTo(26, 14); g.fill(); g.fillStyle = '#000'; g.fillRect(-32, -30, 28, 30); },
+  A(g) { g.beginPath(); g.moveTo(-68, -18); g.lineTo(68, -18); g.quadraticCurveTo(66, 78, 0, 80); g.quadraticCurveTo(-66, 78, -68, -18); g.fill(); g.fillRect(-82, -36, 164, 18); for (const e of [-1, 1]) g.fillRect(e * 78 - 14, 0, 28, 14); g.lineWidth = 12; for (const x of [-32, 4, 40]) { g.beginPath(); g.moveTo(x, -48); g.quadraticCurveTo(x + 20, -64, x, -78); g.quadraticCurveTo(x - 14, -88, x, -100); g.stroke(); } },
+  B(g) { g.beginPath(); g.arc(0, -18, 68, 0, 7); g.fill(); g.beginPath(); g.moveTo(-58, 42); g.lineTo(58, 42); g.lineTo(74, 88); g.lineTo(-74, 88); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.moveTo(0, -58); g.lineTo(28, 14); g.lineTo(-28, 14); g.fill(); for (const [x, y] of [[-40, -30], [40, -36], [-34, 8], [44, 4]]) { g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); } },
+};

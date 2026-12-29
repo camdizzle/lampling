@@ -1,17 +1,17 @@
 /** Somebody with thumbs, on any place of any world: he knows the way (the recorded run), looks a second ahead, and then does it late, for too long or too short, and now and then not at all. For comparing how hard places are, not for proving anything.
  * npx tsx tools/rough.ts <id,id,...> [runs] [late] [sloppy]      falls and hurts per run, and where */
 import { readFileSync } from 'node:fs';
-import { airyPlaces, level, levels, nightPlaces, tallPlaces, useLevel } from '../src/level';
+import { airyPlaces, coldPlaces, level, levels, nightPlaces, tallPlaces, useLevel } from '../src/level';
 import { clone, create, step, type Input, type State } from '../src/sim';
 
-nightPlaces(true); tallPlaces(true); airyPlaces(true);
+nightPlaces(true); tallPlaces(true); airyPlaces(true); coldPlaces(true);
 const [, , ids = 'grass', runs = '4', late = '0.12', sloppy = '0.3'] = process.argv, LATE = +late, SLOP = +sloppy;
 interface Try { x: number; wait: number; hold: number; then: number }
 const TRIES: Try[] = []; for (const x of [1, 0, -1]) for (const [wait, hold] of [[0, 0], [0, 8], [0, 22], [0, 50], [18, 22], [18, 50], [36, 50]]) for (const then of hold ? [x, 0] : [x]) if (!(then === x && x === 0 && false)) TRIES.push({ x, wait, hold, then });
 /** In the water: stroke after stroke. */ for (const x of [1, 0, -1]) TRIES.push({ x, wait: 0, hold: -1, then: x });
 const act = (t: Try, n: number): Input => ({ x: n < t.wait + Math.max(t.hold, 14) + 24 ? t.x : t.then, jump: t.hold < 0 ? n % 26 < 8 : n >= t.wait && n < t.wait + t.hold, dash: false });
 for (const id of ids.split(',')) {
-  const at = levels.findIndex(l => l.id === id); useLevel(at); const rec = (JSON.parse(readFileSync(`tools/run-${id}.json`, 'utf8')).inputs as [number, number][]).flatMap(([a, n]) => Array<number>(n).fill(a)), P: [number, number][] = [], SHOT = new Map<number, State>(); { const s = create(); for (const a of rec) { step(s, { x: (a % 3) - 1, jump: a % 6 >= 3, dash: a >= 6 }); P.push([s.x, s.y]); if (s.grounded && P.length % 4 === 1) SHOT.set(P.length - 1, clone(s)); } }
+  const at = levels.findIndex(l => l.id === id); useLevel(at); const rec = (JSON.parse(readFileSync(`tools/run-${id}.json`, 'utf8')).inputs as [number, number][]).flatMap(([a, n]) => Array<number>(n).fill(a)), P: [number, number][] = [], SHOT = new Map<number, State>(); { const s = create(); for (const a of rec) { step(s, { x: (a % 3) - 1, jump: a % 6 >= 3, dash: a % 12 >= 6, duck: a >= 12 }); P.push([s.x, s.y]); if (s.grounded && P.length % 4 === 1) SHOT.set(P.length - 1, clone(s)); } }
   const stop = level.boss && !['orchard'].includes(id) ? P.findIndex(p => p[0] > level.boss!.x0 - 1) : -1, END = stop > 0 ? stop : P.length - 60, falls: number[] = [], hurts: number[] = [], times: number[] = [], where = new Map<number, number>(), gave = new Map<number, number>(), skips: number[] = []; let done = 0; const t0 = Date.now();
   for (let r = 0; r < +runs; r++) {
     let seed = r * 7919 + 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; let s = create(), lost = false, k = 0, best = 0, fell = 0, stuck = 0, hurt = 0, since = 0;

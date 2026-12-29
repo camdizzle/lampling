@@ -25,13 +25,13 @@
 //   node tools/audio-measure.cjs joins [ids]         world 3: board to place and back, place to encounter: the level on both sides, the deepest hole between
 //   node tools/audio-measure.cjs own [ids]           world 3: every sound of its places, found by their names in audio-<id>.ts
 //   node tools/audio-measure.cjs four [seconds] [ids] world 4: every piece in every state, as `three`; ownfour: every sound of its own
-//   node tools/audio-measure.cjs five, ownfive       the same for world 5
+//   node tools/audio-measure.cjs five, ownfive       the same for world 5; six, ownsix for world 6
 // Add --tree dir to measure another copy of the game with this tool, --wav dir to keep what was rendered.
 const { chromium } = require('playwright'), esbuild = require('esbuild'), fs = require('fs'), path = require('path');
 const argv = process.argv.slice(2), r = argv.indexOf('--tree'), root = r >= 0 ? path.resolve(argv.splice(r, 2)[1]) : path.join(__dirname, '..'), w = argv.indexOf('--wav'), wavDir = w >= 0 ? argv.splice(w, 2)[1] : null, [cmd = 'score', arg] = argv;
 const OLD = ['jump', 'land', 'dash', 'bloom', 'mote', 'relic', 'post', 'stomp', 'burst', 'hurt', 'fall', 'drum', 'power', 'win', 'crumble', 'respawn'];
 const NEW = ['splash', 'stroke', 'gasp', 'breathe', 'boss-wake', 'boss-aim', 'boss-swoop', 'boss-land', 'boss-hit', 'boss-calm', 'dust'], OWN = { sorting: [['burst'], ['burst', 0, 0, 3], ['bloom'], ['stir'], ['cock'], ['tread', 0, 0, 6], ['tread', 0, 6, 6], ['tread', 0, 12, 6], ['spring'], ['topple'], ['upright'], ['stomp'], ['jump'], ['land'], ['mote']], fall: [['raft', 0], ['raft', 0.5], ['raft', 1], ['great'], ['sigh'], ['sigh', 0.8], ['sigh great'], ['setoff'], ['touch'], ['creak', 0.55], ['creak', 1], ['jump'], ['land'], ['mote'], ['bloom']] }, NOON = ['open', 'wake', 'fade', 'cross', 'stomp', 'boss-wake', 'boss-aim', 'boss-swoop', 'boss-land', 'boss-hit', 'boss-calm', 'win'], HOURS = ['roll', 'rest', 'kneel', 'rise', 'stomp', 'win'], TYPES = [...OLD, ...NEW];
-const FIVE = ['green', 'chute', 'pins', 'mangle', 'winding', 'airers', 'suds', 'geese', 'linen', 'copper', 'burrs', 'skyline', 'flatiron', 'starch', 'flatly', 'line', 'lost', 'odd'], QUIET = ['bees', 'foulfair', 'nose', 'garden', 'starch', 'flatly', 'line', 'lost', 'odd'];
+const FIVE = ['green', 'chute', 'pins', 'mangle', 'winding', 'airers', 'suds', 'geese', 'linen', 'copper', 'burrs', 'skyline', 'flatiron', 'starch', 'flatly', 'line', 'lost', 'odd'], SIX = ['rink', 'flurry', 'panes', 'cellar', 'pillars', 'burrow', 'under', 'slope', 'breath', 'knolls', 'blue', 'still', 'works', 'sledge', 'pip', 'frost', 'stove', 'globes'], QUIET = ['pip', 'frost', 'stove', 'globes', 'bees', 'foulfair', 'nose', 'garden', 'starch', 'flatly', 'line', 'lost', 'odd'];
 const FOUR = ['grass', 'dew', 'pots', 'comb', 'roots', 'clocks', 'weather', 'sizes', 'tobias', 'bees', 'foulfair', 'nose'];
 const MOODS = [['low', 0, 0], ['mid', 0.5, 0], ['full', 1, 0], ['dawn', 1, 1]];
 // World 2: name, night, won, then what has happened (a crossing, a flower every eight seconds, touches).
@@ -192,12 +192,12 @@ const only = (all, list) => (list ? all.filter(id => list.split(',').includes(id
       for (const [a, b, x, y] of pairs) if (!arg || arg.split(',').includes(b)) await join(`${a} to ${b}`, a, b, x, y, []);
       for (const id of ['sail', 'cup']) if (!arg || arg.split(',').includes(id)) { await join(`board to ${id}`, 'swell', id, 0, 0, ['1', '2', '3', 'sea']); await join(`${id} to board`, id, 'swell', id === 'cup' ? 17 : 109, 0, ['1', '2', '3', 'sea']); }
     },
-    async five() { await this.four(FIVE); },
+    async five() { await this.four(FIVE); }, async six() { await this.four(SIX); },
     async four(all = FOUR) {
       const secs = Number(arg) || 20; for (const id of argv[2] ? argv[2].split(',') : all) { const moods = await page.evaluate(id => (G.BOOK[id].live?.moods ?? [{}]).map(m => ({ ...m })), id);
         for (const m of [...moods, ...(QUIET.includes(id) ? [] : [{ won: 1, progress: 1 }])]) { const name = m.won ? 'won' : `cue ${m.cue ?? 0} at ${m.progress ?? 0}`; const r = await page.evaluate(([id, st, secs]) => stateful(id, st, secs), [id, [name, m.progress ?? 0, m.won ? 1 : 0, 'cue', m.cue ?? 0, [60, 0]], secs]); show(`${id} ${name}`, { rms: r.rms, peak: r.peak, crest: +(r.loudest100ms - r.rms).toFixed(1), bite: await bite(), voices: r.voices, gap: r.gap, jump: r.jump, side: r.side }); await save(`four-${id}-${name}`.replace(/ /g, '-')); } }
     },
-    async ownfive() { await this.ownfour('five', 'green'); },
+    async ownfive() { await this.ownfour('five', 'green'); }, async ownsix() { await this.ownfour('six', 'rink'); },
     async ownfour(name = 'four', place = 'grass') {
       const text = fs.readFileSync(path.join(root, 'src', `audio-${name}.ts`), 'utf8'), names = [...text.matchAll(/case '([a-z-]+)'/g)].map(m => m[1]);
       for (const t of names) for (const n of [0, 1]) { const r = await page.evaluate(([t, n, place]) => { G.useLevel(0); return render(6, e => { e.setMood(0.5, 0); e.setSpot(0, 60, 0, 0); e.decks[0].out.gain.setValueAtTime(0, 0); e.schedule(5, 0); }, [[0.5, (e, now) => { e.tell(t, now, 0); e.effect(t, now + 0.005, n, 4, n); }]], place); }, [t, n, place]); show(`${t} ${n}`, { peak: r.peak, loudest100ms: r.loudest100ms, bite: await bite(), jump: r.jump, fxVoices: r.fxVoices, centroid: r.centroid }); await save(`four-${t}-${n}`); }
@@ -281,7 +281,7 @@ const only = (all, list) => (list ? all.filter(id => list.split(',').includes(id
         G.useLevel(G.levels.findIndex(l => l.id === 'hours')); const s = G.create(), pools = G.level.blooms.map(b => ({ x: b.x, y: b.y + 1, r: 0 })), seen = []; let life = 0, prev = 0, rest = 0;
         const stops = G.level.roll.stops, frames = Math.round(run.length * G.DT * 60) + 300; let k = 0, acc = 0, dawn = 0;
         for (let f = 0; f < frames; f++) {
-          const ev = []; acc += 1 / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a >= 6 }); ev.push(...s.events.map(e => ({ ...e }))); }
+          const ev = []; acc += 1 / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a % 12 >= 6, duck: a >= 12 }); ev.push(...s.events.map(e => ({ ...e }))); }
           if (s.won) dawn = Math.min(1, dawn + 1 / 270); G.updatePools(pools, s, s.x, s.y, s.x, 1 / 60, dawn, acc / G.DT); life += (G.nightAt(s.x, s.y + 0.6) - life) * (1 - Math.exp(-2 / 60)); let leg = 0; while (leg < 3 && G.wheel.x > stops[leg + 1] - 0.5) leg++;
           seen.push({ ev, x: G.wheel.x, r: G.wheel.r, leg, life, dawn });
         }
@@ -312,7 +312,7 @@ const only = (all, list) => (list ? all.filter(id => list.split(',').includes(id
         for (let f = 0; f < frames * (mode === 'slow' ? 1.4 : 1) + (mode === 'pause' ? 198 : 0); f++) {
           const ev = [], at = f / 60, still = mode === 'pause' && at > 9 && at < 12.3 || mode === 'late' && at < 2.6; if (mode === 'again' && f === 822) { s = G.create(); k = 0; acc = 0; dawn = 0; }
           if (still) { seen.push({ ev, still: true }); continue; }
-          if (freeze > 0) freeze -= 1 / 60; else { acc += (mode === 'slow' ? 0.7 : 1) / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a >= 6 }); for (const e of s.events) { ev.push({ ...e }); if (e.type === 'stomp' || e.type === 'burst') freeze = 0.05; if (e.type === 'hurt') freeze = 0.07; } } }
+          if (freeze > 0) freeze -= 1 / 60; else { acc += (mode === 'slow' ? 0.7 : 1) / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a % 12 >= 6, duck: a >= 12 }); for (const e of s.events) { ev.push({ ...e }); if (e.type === 'stomp' || e.type === 'burst') freeze = 0.05; if (e.type === 'hurt') freeze = 0.07; } } }
           if (s.won) dawn = Math.min(1, dawn + 1 / 270); seen.push({ ev, t: s.t + acc, x: s.x, p: s.blooms.filter(Boolean).length / s.blooms.length, dawn });
         }
         if (mode === 'stroll') { seen.length = 0; for (let f = 0; f < 75 * 60; f++) { const x = Math.min(225, f / 60 * 3.2); seen.push({ ev: [], t: f / 60, x, p: G.level.blooms.filter(b => b.x < x).length / 17, dawn: x < 225 ? 0 : Math.min(1, (f / 60 - 70.4) / 4.5) }); } }
@@ -332,7 +332,7 @@ const only = (all, list) => (list ? all.filter(id => list.split(',').includes(id
         for (let f = 0; f < frames; f++) {
           const ev = [], at = f / 60, still = mode === 'pause' && at > 9 && at < 12.3 || mode === 'late' && at < 2.6; if (mode === 'again' && f === 822) { s = G.create(); k = 0; acc = 0; dawn = 0; }
           if (still) { seen.push({ still: true }); continue; }
-          if (freeze > 0) freeze -= 1 / 60; else { acc += (stroll ? 1 / 3 : mode === 'slow' ? 0.7 : 1) / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a >= 6 }); for (const e of s.events) { ev.push([...G.soundOf(e), e]); if (['stomp', 'burst', 'topple'].includes(e.type)) freeze = 0.05; if (e.type === 'hurt') freeze = 0.07; } } }
+          if (freeze > 0) freeze -= 1 / 60; else { acc += (stroll ? 1 / 3 : mode === 'slow' ? 0.7 : 1) / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a % 12 >= 6, duck: a >= 12 }); for (const e of s.events) { ev.push([...G.soundOf(e), e]); if (['stomp', 'burst', 'topple'].includes(e.type)) freeze = 0.05; if (e.type === 'hurt') freeze = 0.07; } } }
           if (s.won) dawn = Math.min(1, dawn + 1 / 270); const calls = []; ear(s, s.t + acc, s.x, s.y, { sound: (kind, n, x) => calls.push([kind, n, x]), hold: make => calls.push([make]), cue: n => calls.push(['@cue', n]) });
           seen.push({ ev, calls, t: stroll ? at : s.t + acc, x: s.x, y: s.y, p: s.blooms.filter(Boolean).length / s.blooms.length, dawn }); for (const c of [...ev, ...calls]) said.push([at, typeof c[0] === 'string' ? c[0] : c[0] ? 'sigh' : 'let go']);
         }
@@ -353,9 +353,9 @@ const only = (all, list) => (list ? all.filter(id => list.split(',').includes(id
         for (let f = 0; f < 100 * 60 && after < 9 * 60; f++) {
           if (mode === 'restart' && f === 740) { s = G.create(); k = acc = 0; }
           const ev = [], calls = []; if (stillAt(f / 60)) { seen.push({ ev, calls, still: true }); continue; }
-          if (freeze > 0) freeze -= pace / 60; else { acc += pace / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a >= 6 }); for (const e of s.events) { ev.push({ ...e }); if (e.type === 'stomp' || e.type === 'burst') freeze = 0.05; if (e.type === 'hurt') freeze = 0.07; if (e.type === 'boss-hit') freeze = 0.14; if (e.type === 'boss-wake') calls.push('tallow'); if (e.type === 'boss-calm') calls.push('hauler'); } } }
+          if (freeze > 0) freeze -= pace / 60; else { acc += pace / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a % 12 >= 6, duck: a >= 12 }); for (const e of s.events) { ev.push({ ...e }); if (e.type === 'stomp' || e.type === 'burst') freeze = 0.05; if (e.type === 'hurt') freeze = 0.07; if (e.type === 'boss-hit') freeze = 0.14; if (e.type === 'boss-wake') calls.push('tallow'); if (e.type === 'boss-calm') calls.push('hauler'); } } }
           if (!fell && s.tallow.hp === 2 && s.tallow.mode === 'aim') { fell = true; // three hearts lost: back to the post, and he sleeps again
-            const back = { t: s.t, blooms: s.blooms.slice(), woke: s.woke.slice() }; ev.push({ type: 'hurt', x: s.x }, { type: 'respawn', x: 187 }); calls.push('hauler'); s = G.create(); k = 0; while (!s.blooms[8] || s.post < 2) { const a = run[k++]; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a >= 6 }); } s.t = back.t; }
+            const back = { t: s.t, blooms: s.blooms.slice(), woke: s.woke.slice() }; ev.push({ type: 'hurt', x: s.x }, { type: 'respawn', x: 187 }); calls.push('hauler'); s = G.create(); k = 0; while (!s.blooms[8] || s.post < 2) { const a = run[k++]; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a % 12 >= 6, duck: a >= 12 }); } s.t = back.t; }
           if (s.won) dawn = Math.min(1, dawn + 1 / 270); const p = { ev, calls, t: s.t + acc, x: s.x, sails: up(), lit: 3 - s.tallow.hp, p: s.blooms.filter(Boolean).length / 9, dawn };
           if (s.won && scene < END) { wait += 1 / 60; if (wait > 5.2) { p.scene = scene < 0 ? 0 : scene + 1 / 60; scene = p.scene; if (scene >= END) p.scene = -1; } } else if (s.won && ++after === 180) { if (mode === 'again') { s = G.create(); k = 0; dawn = 0; wait = 0; scene = 99; s.won = false; for (let i = 0; i < 1; i++); p.again = true; p.t = 0; p.sails = p.lit = p.p = p.dawn = 0; after = 180; } else calls.push('map'); }
           if (mode === 'again' && scene === 99) after++; seen.push(p);

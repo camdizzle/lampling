@@ -6,6 +6,7 @@ import { LAYERS, type Hands, type LayerName, type Levels, type Mood, type Score 
 import { LANDS_TWO, BOOK as SCORES } from './audio-noon';
 import { LANDS_THREE, NIGHT_SOUNDS, nightEffect } from './audio-three';
 import { AIRY_SOUNDS, LANDS_FIVE, airyEffect } from './audio-five';
+import { COLD_SOUNDS, LANDS_SIX, coldEffect } from './audio-six';
 import { LANDS_FOUR, TALL_SOUNDS, tallEffect } from './audio-four';
 import { BOARD_MUSIC } from './audio-boards';
 import type { BoardSound } from './board/def';
@@ -24,7 +25,7 @@ interface Voice { start: number; end: number; gain: AudioParam; entry?: [number,
 /** `pegs`: he landed on a washing line. A Stamper's step, and that it has noticed him. `raft`, `great`: he landed on a leaf; `setoff`, `touch`: the great leaf leaves, and lies down; `creak`: old wood. `turn`: the great face gets up; `murmur`: a sheep that is nearly asleep; `puff`: night puts a shadow out; `patter`: they all run off. */
 export type Effect = GameEvent['type'] | 'pegs' | 'tread' | 'cock' | 'raft' | 'great' | 'setoff' | 'touch' | 'creak' | 'turn' | 'murmur' | 'puff' | 'patter';
 /** Places with sounds of their own. */
-const SHIP = { sounds: HAULER_SOUNDS, effect: haulerEffect }, OWN: Record<string, { sounds: readonly Want[]; effect(k: Kit, type: string, t: number, row: number, far: number, i: number): boolean }> = { downs: { sounds: DOWNS_SOUNDS, effect: downsEffect }, sorting: { sounds: SORTING_SOUNDS, effect: sortingEffect }, fall: { sounds: FALL_SOUNDS, effect: fallEffect }, hauler: SHIP, tallow: SHIP, hats: SHIP, ...LANDS_TWO, ...LANDS_THREE, ...LANDS_FOUR, ...LANDS_FIVE };
+const SHIP = { sounds: HAULER_SOUNDS, effect: haulerEffect }, OWN: Record<string, { sounds: readonly Want[]; effect(k: Kit, type: string, t: number, row: number, far: number, i: number): boolean }> = { downs: { sounds: DOWNS_SOUNDS, effect: downsEffect }, sorting: { sounds: SORTING_SOUNDS, effect: sortingEffect }, fall: { sounds: FALL_SOUNDS, effect: fallEffect }, hauler: SHIP, tallow: SHIP, hats: SHIP, ...LANDS_TWO, ...LANDS_THREE, ...LANDS_FOUR, ...LANDS_FIVE, ...LANDS_SIX };
 /** One piece as it is being played. Two overlap for a moment while they crossfade. */
 interface Deck {
   name: string; score: Score; out: GainNode; layers: Record<LayerName, Layer>; on: Levels; hands: Hands;
@@ -175,7 +176,7 @@ export class Engine {
       const p: Mood = { ...mood, progress: whole ? 1 : this.progress, ...(whole ? { places: BOARD_MUSIC[d.name]?.places } : null), ...m, bar };
       d.score.play(hands, s, 0, { ...p, chord: this.chords(d, p)[bar], bright: d.bright, step: d.len, on: whole ? all : now });
     }
-    if (whole && LANDS_TWO[d.name]) NOON_SOUNDS.forEach(add); if (whole && LANDS_THREE[d.name]) NIGHT_SOUNDS.forEach(add); if (whole && LANDS_FOUR[d.name]) TALL_SOUNDS.forEach(add); if (whole && LANDS_FIVE[d.name]) AIRY_SOUNDS.forEach(add);
+    if (whole && LANDS_TWO[d.name]) NOON_SOUNDS.forEach(add); if (whole && LANDS_THREE[d.name]) NIGHT_SOUNDS.forEach(add); if (whole && LANDS_FOUR[d.name]) TALL_SOUNDS.forEach(add); if (whole && LANDS_FIVE[d.name]) AIRY_SOUNDS.forEach(add); if (whole && LANDS_SIX[d.name]) COLD_SOUNDS.forEach(add);
     if (whole && OWN[d.name]) OWN[d.name].sounds.forEach(add); else if (whole && BOARD_MUSIC[d.name]) BOARD_MUSIC[d.name].sounds.forEach(add); else if (whole && d.name in HOUSE_SCORES) [...HOUSE_SOUNDS, ...houseSounds(d.name)].forEach(add); else if (whole && d.score.live) { NOON_SOUNDS.forEach(add); if (d.name === 'hours') HOURS_SOUNDS.forEach(add); }
     return out;
   }
@@ -548,6 +549,7 @@ export class Engine {
     if (world === 3 && nightEffect(this.kit, type, t, row, index)) return;
     if (world === 4 && tallEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
     if (world === 5 && airyEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
+    if (world === 6 && coldEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
     if (this.current.name in HOUSE_SCORES && houseEffect(this.kit, type, t, index, row)) return;
     const v = rnd(0.9, 1.08);
     switch (type) {

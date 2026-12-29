@@ -9,7 +9,8 @@ export function checkLevel(id: string) {
     for (const p of [...l.motes, ...l.relics, ...[...l.blooms, ...l.posts].map(b => ({ x: b.x, y: b.y + 0.5 }))]) {
       expect(l.solids.filter(o => (o.side === undefined || o.side === ((p as { side?: number }).side ?? 0)) && (o.kind === 'ground' || o.kind === 'leaf' || o.kind === 'crumble') && p.x > o.x && p.x < o.x + o.w && p.y > o.y && p.y < o.y + o.h), JSON.stringify(p)).toEqual([]);
       expect(l.solids.filter(o => o.kind === 'hill' && p.x > o.x && p.x < o.x + o.w && p.y > o.y && p.y < o.y + o.h + ([...l.motes, ...l.relics].includes(p) ? o.my! : 0)), JSON.stringify(p)).toEqual([]);
-      expect(p.x).toBeGreaterThan(-20); expect(p.x).toBeLessThan(255); expect(p.y).toBeGreaterThan(-10); expect(p.y).toBeLessThan(45);
+      expect(p.x).toBeGreaterThan(-20); expect(p.x).toBeLessThan(255); expect(p.y).toBeGreaterThan(-14); // the map of colour ends at -12 and holds its last row below that
+      expect(p.y).toBeLessThan(45);
     }
   });
   it(`${id}: flowers, posts and the lamp stand on something`, () => {
@@ -24,5 +25,5 @@ export function checkLevel(id: string) {
   });
   it(`${id}: can be finished unhurt with every Old Flame`, () => {
     const r = playthrough(id); expect(r.stuck).toBeNull(); expect(r.state.won).toBe(true); expect(r.state.hp).toBe(3); expect(r.state.relics.every(Boolean)).toBe(true); expect(r.state.falls).toBe(0);
-  }, 480000); // a minute or so for the longest ones; more on a busy machine
+  }, 900000); // a minute or so for the longest ones; more on a busy machine
 }

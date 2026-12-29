@@ -2,6 +2,7 @@
 import type { BoardText, Tale } from '../board/tell';
 import * as five from './five/words';
 import * as four from './four/words';
+import * as six from './six/words';
 import * as one from './one/words';
 import * as three from './three/words';
 import * as two from './two/words';
@@ -16,4 +17,5 @@ export const LANDS: World[] = [
   { name: 'The Homing Sea', music: 'swell', tale: three.TALE, text: three.TEXT, ending: 'fathom' },
   { name: 'The Tall Morning', music: 'garden', tale: four.TALE, text: four.TEXT, ending: 'tobias' },
   { name: 'The Drying Sky', music: 'line', tale: five.TALE, text: five.TEXT, ending: 'flatiron' },
+  { name: 'The Kept Winter', music: 'frost', tale: six.TALE, text: six.TEXT, ending: 'sledge' },
 ];
