@@ -12,8 +12,8 @@ basket(13.6, 18.4, 0.6); basket(21, 25.4, 1.4); leaf(28, 32, 2.4); basket(34.8, 
 basket(46.4, 51, 2.4); leaf(53.6, 57.6, 3.8); basket(60.2, 68.4, 3); wicker(67.2, 68.4, 4.8, 1.8);
 // 3. Four boards that do not hold.
 plank(71.6, 3.6, 2.4); plank(75.2, 4.2, 2.4); plank(78.8, 4.8, 2.4); plank(82.4, 5.4, 2.4); basket(85.4, 93.6, 5);
-// 4. A lift, a basket with an upstairs, and two baskets that go up and down.
-vane(97.2, 5.2, 'ruru', [0, 9, 0, 2]); basket(109.4, 118, 5.6); leaf(112, 116.4, 8.4); ferry(120.4, 5.4, 4.2, 0, 1.8, 3.6); ferry(127, 5.4, 4.2, 0, 1.8, 3.6, 0.5); basket(133.6, 141.6, 6); wicker(140.4, 141.6, 7.8, 1.8);
+// 4. A lift with two boards under it for whoever misses it, a basket with an upstairs, and two baskets that go up and down.
+vane(97.2, 5.2, 'ruru', [0, 9, 0, 2]); leaf(95.8, 99.2, 4.2); leaf(102.6, 106.2, 4.6); basket(109.4, 118, 5.6); leaf(112, 116.4, 8.4); ferry(120.4, 5.4, 4.2, 0, 1.8, 3.6); ferry(127, 5.4, 4.2, 0, 1.8, 3.6, 0.5); basket(133.6, 141.6, 6); wicker(140.4, 141.6, 7.8, 1.8);
 // 5. The guard: flame, board, flame, boards.
 leaf(144.8, 148.6, 6.4); basket(151.8, 156, 5.4); plank(159, 5, 2.4); plank(162.6, 4.4, 2.4); basket(165.6, 184, 3.4);
 // 6. The way down, and the hall under it all.
