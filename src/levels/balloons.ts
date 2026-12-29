@@ -9,11 +9,11 @@ ash(-14, 11, 0);
 // 1. The beat, with nothing in the way.
 basket(13.6, 18.4, 0.6); basket(21, 25.4, 1.4); leaf(28, 32, 2.4); basket(34.8, 43, 1.6);
 // 2. One flame, then one gun.
-basket(46.4, 51, 2.4); leaf(53.6, 57.6, 3.8); basket(60.2, 68.4, 3);
+basket(46.4, 51, 2.4); leaf(53.6, 57.6, 3.8); basket(60.2, 68.4, 3); wicker(67.2, 68.4, 4.8, 1.8);
 // 3. Four boards that do not hold.
 plank(71.6, 3.6, 2.4); plank(75.2, 4.2, 2.4); plank(78.8, 4.8, 2.4); plank(82.4, 5.4, 2.4); basket(85.4, 93.6, 5);
 // 4. A lift, a basket with an upstairs, and two baskets that go up and down.
-vane(97.2, 5.2, 'ruru', [0, 9, 0, 2]); basket(109.4, 118, 5.6); leaf(112, 116.4, 8.4); ferry(120.4, 5.4, 4.2, 0, 1.8, 3.6); ferry(127, 5.4, 4.2, 0, 1.8, 3.6, 0.5); basket(133.6, 141.6, 6);
+vane(97.2, 5.2, 'ruru', [0, 9, 0, 2]); basket(109.4, 118, 5.6); leaf(112, 116.4, 8.4); ferry(120.4, 5.4, 4.2, 0, 1.8, 3.6); ferry(127, 5.4, 4.2, 0, 1.8, 3.6, 0.5); basket(133.6, 141.6, 6); wicker(140.4, 141.6, 7.8, 1.8);
 // 5. The guard: flame, board, flame, boards.
 leaf(144.8, 148.6, 6.4); basket(151.8, 156, 5.4); plank(159, 5, 2.4); plank(162.6, 4.4, 2.4); basket(165.6, 184, 3.4);
 // 6. The way down, and the hall under it all.
@@ -25,7 +25,7 @@ export const balloons: LevelData = {
   motes: [...arc(11, 14.6, 2.4, 0.5, 2), ...arc(18.6, 21, 3.2, 0.5, 2), ...arc(25.8, 28.4, 4, 0.5, 2), ...arc(32, 35, 4.2, 0.5, 2), ...line(40.6, 41.8, 2.8, 2), ...line(54.6, 56.6, 5, 2), ...line(71.6, 82.4, 6, 4).map((m, i) => ({ x: m.x, y: 5 + i * 0.6 })), ...line(90.8, 92.4, 6.2, 2), ...line(99, 105, 7.6, 3), ...line(122.5, 122.5, 9, 1), ...line(129.1, 129.1, 9, 1), ...line(146, 147.6, 7.6, 2), ...line(159, 162.6, 6.6, 2), ...line(173.4, 175.4, 4.6, 2)],
   relics: pts([[55.6, 6.8], [78.8, 7.9], [114.2, 11.4]]), goal: { x: 234, y: 0 },
   spawns: [
-    jet(44.7, 6.8, 5), { kind: 'gun', x: 68.6, y: 4.1, way: -1, range: 7, every: 3 }, { kind: 'moth', x: 96.6, y: 8.6, range: 1.2 }, { kind: 'snuffer', x: 116.6, y: 5.6, range: 1 }, rocket(141.8, 7.1, -1, 7, 4),
+    jet(44.7, 6.8, 5), { kind: 'gun', x: 67, y: 3.9, way: -1, range: 7, every: 3 }, { kind: 'moth', x: 96.6, y: 8.6, range: 1.2 }, { kind: 'snuffer', x: 115.2, y: 5.6, range: 1 }, rocket(140.2, 6.9, -1, 7, 4),
     jet(143.2, 11.4, 5.8, 0.3), jet(150.2, 11, 6, 0.7), { kind: 'tosser', x: 177.6, y: 3.4, range: 0 },
   ],
   signs: [{ x: 7, y: 0, text: 'They will not wait. Jump, breathe, jump.' }, { x: 175, y: 3.4, text: 'Down here. The wind stops at the door.' }, { x: 198.6, y: 0, text: 'Old Starch has got into the balloon room. He flies now. Three landings on his collar.' }],
