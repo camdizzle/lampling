@@ -1,5 +1,5 @@
 // The lamplighter's hooks on the real page, with real keys: the three hidden doors, the store, the line, and a hook used up. World 1 is unfinished all the while.
-// node tools/warp-check.cjs <port of a development build> <outdir> [w] [h] [part: sorting, nest, spare or line] [touch]
+// node tools/warp-check.cjs <port of a development build> <outdir> [w] [h] [part: sorting, nest, spare, line or last] [touch]
 const { chromium } = require('playwright'), fs = require('fs'), assert = require('assert'), KEY = 'lampling.world1';
 (async () => {
   const [port, out, w = 960, h = 540, part = 'sorting', touch] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
@@ -37,6 +37,11 @@ const { chromium } = require('playwright'), fs = require('fs'), assert = require
     // The second hook goes up from World 3, to the row of the later worlds: Worlds 5, 6 and 7 hang there.
     await p.click('.bd .hang'); await mode('play'); await p.waitForTimeout(1500); await shot('5-second-row'); await put(5.6, 0); await p.waitForTimeout(500); await p.keyboard.down('Space'); await until(() => game.mode === 'map'); await p.keyboard.up('Space'); await p.waitForTimeout(900); assert.strictEqual(await world(), 'World 5'); await shot('6-world-5');
     const d = await kept(); assert.strictEqual(d.open.filter(o => o.startsWith('used:')).length, 2); assert(!/Hang up/.test(await words())); console.log('the last hook is used up:', await words()); await open(); console.log('after a reload:', await words()); assert(!/Hang up/.test(await words()));
+  }
+  if (part === 'last') {
+    // A hook that goes up from World 7: one lantern, and in it the last world.
+    await save("d.open=['hook:nest'];"); await p.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.records = Object.fromEntries(['orchard', 'downs', 'legs', 'fathom', 'tobias', 'flatiron', 'sledge'].map(id => [id, { done: true, time: 60, blooms: 3, motes: 10, relics: [false, false, false] }])); d.place = 'mouths'; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
+    await open(); assert.strictEqual(await world(), 'World 7'); await p.click('.bd .hang'); await mode('play'); await p.waitForTimeout(1500); await shot('1-last-row'); await put(5.6, 0); await p.waitForTimeout(500); await p.keyboard.down('Space'); await until(() => game.mode === 'map'); await p.keyboard.up('Space'); await p.waitForTimeout(900); assert.strictEqual(await world(), 'World 8'); await shot('2-world-8'); console.log('world 8:', await words()); assert.strictEqual((await kept()).open.filter(o => o.startsWith('used:')).length, 1);
   }
   console.log(bad.length ? 'ERRORS ' + bad.join('\n') : 'no errors'); await b.close(); process.exit(bad.length ? 1 : 0);
 })().catch(async e => { console.error('FAILED', e.stack); process.exit(1); });
