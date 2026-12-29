@@ -5,7 +5,7 @@ import { DAWN, OWN } from './states';
 import { SIX } from './web';
 
 /** Where each place's model stands (column, row). */
-export const FOOT: Record<string, [number, number]> = { start: [-0.55, 7.85], '1': [1.55, 7.6], '2': [4.6, 7.75], '3': [7.75, 7.75], D: [10.2, 7.55], A: [12.35, 6.85], '4': [14.05, 7.35], '5': [15.35, 3.75], '6': [11.9, 3.7], '7': [8.3, 3.55], C: [4.55, 3.65], B: [2.75, 6.85], '8': [1.65, 3.7], '9': [2.5, -0.35], '10': [6.0, -0.4], W: [9.75, -0.4], K: [13.45, -0.55] };
+export const FOOT: Record<string, [number, number]> = { start: [-0.55, 7.85], '1': [1.55, 7.6], '2': [5.55, 7.8], '3': [7.75, 7.75], D: [9.75, 7.75], A: [12.35, 6.85], '4': [14.05, 7.35], '5': [15.35, 3.75], '6': [11.9, 3.7], '7': [8.3, 3.55], C: [4.55, 3.65], B: [2.75, 6.85], '8': [1.65, 3.7], '9': [2.5, -0.35], '10': [6.0, -0.4], W: [9.75, -0.4], K: [13.45, -0.55] };
 const space = createSpace(SIX, {
   own: OWN, foot: FOOT, land: (c, r) => land(c, r), day: { from: [13.4, -1.2], far: 24, wide: 6, takes: DAWN }, lamps: 2,
   // Before a lamp burns, a place lies in moonlight: blue, and as quiet as snow makes things.
@@ -33,7 +33,7 @@ export function land(c: number, r: number): number {
   return lerp(LAKE - 0.12, b + 0.035 * smoothstep(roadAway(c, r), 0.2, 0.5) + off * hills(c, r) * (r < 0 ? 1.3 : 1), Math.sqrt(clamp(e / 0.42, 0, 1)));
 }
 /** What lies round each place. */
-export const REGIONS = [{ id: '1', c: 1.75, r: 7.8, k: 1.05 }, { id: '2', c: 4.75, r: 8.2, k: 1.15 }, { id: '3', c: 7.8, r: 8.2, k: 1.15 }, { id: 'D', c: 10.4, r: 8.1, k: 1.0 }, { id: 'A', c: 12.1, r: 6.95, k: 0.8 }, { id: '4', c: 14.3, r: 7.9, k: 1.25 }, { id: '5', c: 15.2, r: 4.2, k: 1.1 }, { id: '6', c: 11.95, r: 4.0, k: 1.2 }, { id: '7', c: 8.25, r: 4.0, k: 1.25 }, { id: 'C', c: 4.5, r: 4.1, k: 1.1 }, { id: 'B', c: 3.05, r: 6.9, k: 0.8 }, { id: '8', c: 1.3, r: 4.15, k: 1.2 }, { id: '9', c: 2.4, r: 0.15, k: 1.2 }, { id: '10', c: 6.0, r: 0.15, k: 1.2 }, { id: 'W', c: 9.85, r: 0.15, k: 1.2 }, { id: 'K', c: 13.6, r: 0.0, k: 1.45 }];
+export const REGIONS = [{ id: '1', c: 1.75, r: 7.8, k: 1.05 }, { id: '2', c: 5.4, r: 8.2, k: 1.15 }, { id: '3', c: 7.8, r: 8.2, k: 1.15 }, { id: 'D', c: 10.0, r: 8.1, k: 1.0 }, { id: 'A', c: 12.1, r: 6.95, k: 0.8 }, { id: '4', c: 14.3, r: 7.9, k: 1.25 }, { id: '5', c: 15.2, r: 4.2, k: 1.1 }, { id: '6', c: 11.95, r: 4.0, k: 1.2 }, { id: '7', c: 8.25, r: 4.0, k: 1.25 }, { id: 'C', c: 4.5, r: 4.1, k: 1.1 }, { id: 'B', c: 3.05, r: 6.9, k: 0.8 }, { id: '8', c: 1.3, r: 4.15, k: 1.2 }, { id: '9', c: 2.4, r: 0.15, k: 1.2 }, { id: '10', c: 6.0, r: 0.15, k: 1.2 }, { id: 'W', c: 9.85, r: 0.15, k: 1.2 }, { id: 'K', c: 13.6, r: 0.0, k: 1.45 }];
 /** Whose land it is. */
 export const whose = (c: number, r: number) => { let b = 0, d = 99; REGIONS.forEach((g, j) => { const q = Math.hypot(c - g.c, r - g.r) - g.k; if (q < d) { d = q; b = j; } }); return REGIONS[b].id; };
 
