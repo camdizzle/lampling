@@ -23,7 +23,7 @@ describe('the web of World 8', () => {
   it('lies as it is drawn', () => {
     const map = new Map<string, string>(); for (const r of roads) for (const c of r.via) map.set(c.join(), '+'); for (const n of nodes) map.set(`${n.x},${n.y}`, n.id === 'start' ? 'O' : n.id);
     expect(Array.from({ length: EIGHT.rows }, (_, r) => Array.from({ length: EIGHT.cols }, (_, c) => map.get(`${c},${r}`) ?? '.').join(' ').trimEnd())).toEqual([
-      '. . . . . . . . . . . . . . . . .', '. . + + + + S + + + + + + K . . .', '. . + . . . . . . . . . . . . . .', '. . + . . . . . . . . . . . . . .', '. . + . . . . . . . . . . . . . .', '. . F + + + + 2 + + + 1 + + + A .',
+      '. . . . . . . . . . . . . . . . .', '. . + + + S + + + + K . . . . . .', '. . + . . . . . . . . . . . . . .', '. . + . . . . . . . . . . . . . .', '. . + . . . . . . . . . . . . . .', '. . F + + + + 2 + + + 1 + + + A .',
       '. . . . . . . . . . . . . . . + .', '. . . . . . . . . . . . . . . + .', '. . . . . . . . . . . . . . . + .', 'O + + T + + N + + H + I + J + + .', '. . . . . . . . . . . . . . . . .']);
   });
   it('walks by the keys its picture promises', () => {
