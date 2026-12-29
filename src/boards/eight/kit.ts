@@ -31,6 +31,7 @@ const feet = Object.entries(FOOT).filter(([id]) => id !== 'K').map(q => q[1]);
 /** Height of the land. Flat under every road and under every model, in low dunes of ash between them. */
 export function land(c: number, r: number): number {
   const e = bank(c, r), b = base(r), way = roadAway(c, r); let f = 9; for (const [x, y] of feet) f = Math.min(f, Math.hypot(c - x, r - y)); const off = smoothstep(way, 0.34, 0.9) * smoothstep(f, 0.8, 1.3);
+  if (e < 0.3 && Math.abs(r - 9) < 0.13 && c > 6.5 && c < 15) return b; // under the planks of the long bridge runs a narrow wall
   return lerp(RIVER - 0.30, b + off * 0.36 * Math.max(0, fbm(c * 0.55 + 3, r * 0.75) - 0.25) + hill(c, r) * smoothstep(way, 0.4, 0.85), Math.pow(clamp((e + 0.02) / 0.26, 0, 1), 0.6));
 }
 /** What lies round each place. */
