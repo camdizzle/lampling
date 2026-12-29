@@ -23,8 +23,8 @@ export const glowMat = (c: number, o = 1) => new THREE.MeshBasicMaterial({ color
 const halo = (() => { let t: THREE.Texture | undefined; return () => (t ??= (() => { const n = 64, d = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const x = (i % n) / (n - 1) * 2 - 1, y = Math.floor(i / n) / (n - 1) * 2 - 1, v = Math.max(0, 1 - Math.hypot(x, y)); d.set([255, 255, 255, 255 * v * v], i * 4); } const q = new THREE.DataTexture(d, n, n); q.needsUpdate = true; q.magFilter = THREE.LinearFilter; return q; })()); })();
 export const shine = (c: number, s: number, o = 1) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ color: c, map: halo(), transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending })); m.renderOrder = 8; return m; };
 
-/** What a later world draws in its own way: kinds that are left out here (a solid's kind, or 'thorns', 'brights', 'stops'), the encounter, the water. */
-export interface Own { skip?: string[]; bout?: () => Bout | null; water?: [tint: number, deep: number] }
+/** What a later world draws in its own way: kinds that are left out here (a solid's kind, or 'thorns', 'brights', 'stops', 'waters'), and the encounter. */
+export interface Own { skip?: string[]; bout?: () => Bout | null }
 export function createExtras(own: Own = {}): Extras {
   const group = new THREE.Group(), parts: Part[] = [], firm = sceneMat({ roughness: 0.62 }, { rim: 0.35 });
   const mk = (f: (m: Mesher) => void) => { const m = new Mesher(); f(m); return m.build(); }, made = (f: (m: Mesher) => void, mat: THREE.Material = firm, cast = true, into: THREE.Object3D = group) => { const o = new THREE.Mesh(mk(f), mat); o.castShadow = cast; o.receiveShadow = true; into.add(o); return o; };
@@ -33,7 +33,7 @@ export function createExtras(own: Own = {}): Extras {
   const not = (k: string) => !!own.skip?.includes(k);
   level.solids.forEach((o, i) => { if (not(o.kind)) return; const cx = o.x + o.w / 2, top = o.y + o.h; if (o.kind === 'ferry') lift(o, i, cx, top); else if (o.kind === 'plug') plug(o, i, cx); else if (o.kind === 'tone') tone(o, cx, top); else if (o.kind === 'key') key(o, i, cx, top); else if (o.kind === 'unseen') unseen(o, i, cx); else if (o.kind === 'vane') vane(o, i, cx, top); });
   if (!not('thorns')) thorns(); if (!not('brights')) level.brights?.forEach(bright); if (!not('stops')) level.stops?.forEach(stop); level.pipes?.forEach(p => { mouth(p.a); if (!p.one) mouth(p.b); });
-  for (const w of level.winds) { const o = w.vx ? currentMesh(w.x, w.y, w.w, w.h, w.vx) : draughtMesh(w.x, w.y, w.w, w.h); group.add(o); add(o, w.x + w.w / 2, () => {}, FAR + w.w / 2); } for (const w of level.waters) water(w.x, w.y, w.w, w.h);
+  for (const w of level.winds) { const o = w.vx ? currentMesh(w.x, w.y, w.w, w.h, w.vx) : draughtMesh(w.x, w.y, w.w, w.h); group.add(o); add(o, w.x + w.w / 2, () => {}, FAR + w.w / 2); } if (!not('waters')) for (const w of level.waters) water(w.x, w.y, w.w, w.h);
 
   /** A board that breathes: a pair of bellows under it takes it along. */
   function lift(o: Solid, i: number, cx: number, top: number) {
@@ -90,7 +90,7 @@ export function createExtras(own: Own = {}): Extras {
     const g = hub(), a = d === 'u' ? -Math.PI / 2 : d === 'd' ? Math.PI / 2 : d === 'l' ? 0 : Math.PI, ox = d === 'l' ? -0.1 : d === 'r' ? 0.1 : 0, oy = d === 'l' || d === 'r' ? 1.05 : d === 'u' ? 0.05 : -0.05, sh = shine(0xffd890, d === 'l' || d === 'r' ? 2.6 : 3, 0.45), hand = made(m => { for (const e of [-1, 1]) m.add(new THREE.BoxGeometry(0.42, 0.12, 0.08).translate(-0.18, 0, 0).rotateZ(-e * 0.75), 0xffe8b0); }, new THREE.MeshBasicMaterial({ color: 0xffe8b0, transparent: true }), false, g); g.add(sh); sh.position.z = 0.5; if (d === 'u' || d === 'd') sh.scale.y = 0.5; g.position.set(x + ox, y + oy, 1.1); hand.rotation.z = a; const [ux, uy] = [Math.cos(a), Math.sin(a)];
     add(g, x, (s, f) => { const near = Math.hypot(s.x - x, s.y - y) < 7, u = (f.time * 0.9) % 1, k = near ? Math.sin(u * Math.PI) : 0; hand.position.set(-ux * (1.5 - u * 0.8), -uy * (1.5 - u * 0.8), 0.2); (hand.material as THREE.MeshBasicMaterial).opacity = 0.85 * k; hand.visible = k > 0.02; (sh.material as THREE.MeshBasicMaterial).opacity = 0.32 + 0.14 * Math.sin(f.time * 2.4 + x); });
   }
-  function water(x: number, y: number, w: number, h: number) { const o = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, h, 3.1, Math.min(420, Math.ceil(w * 2)), 1, 5), pool(...(own.water ?? [0x6ac8c8, 0x1c3a70] as const))); (o.geometry as THREE.BufferGeometry).scale(1 / (w + 0.1), 1 / h, 1); o.scale.set(w + 0.1, h, 1); o.position.set(x + w / 2, y + h / 2, -0.15); o.renderOrder = 6; group.add(o); add(o, x + w / 2, () => {}, FAR + w / 2); }
+  function water(x: number, y: number, w: number, h: number) { const o = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, h, 3.1, Math.min(420, Math.ceil(w * 2)), 1, 5), pool(0x6ac8c8, 0x1c3a70)); (o.geometry as THREE.BufferGeometry).scale(1 / (w + 0.1), 1 / h, 1); o.scale.set(w + 0.1, h, 1); o.position.set(x + w / 2, y + h / 2, -0.15); o.renderOrder = 6; group.add(o); add(o, x + w / 2, () => {}, FAR + w / 2); }
 
   // He himself: a light that runs along inside the brass, with sparks after it, and the shine of a bright light round him.
   const run = shine(0xffd080, 4.2, 0.95), core = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff0c0 })), tail = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.16), new THREE.MeshBasicMaterial({ color: 0xffc860 }), 9), gone: [number, number][] = []; tail.frustumCulled = false; group.add(run, core, tail);
