@@ -31,7 +31,7 @@ export function pipedEffect(k: Kit, type: string, t: number, n: number, i: numbe
     case 'vane-turn': k.air('tick', t, 0.34 * v, 0.9); k.note('wood', 66, t, 0.32 * v, 0.3); k.note('desk', 78, t + 0.05, 0.2 * v, 0.6); return true;
     case 'vane-home': run(k, 'pizz', [66, 62, 57], t, 0.07, 0.24 * v, 0.4); return true;
     // ---- reeds and ink
-    case 'reed-up': k.tone(50, 59, t, 0.02, 0.26, 0.13 * v, 'triangle', 900); k.tone(52, 58, t, 0.02, 0.2, 0.07 * v, 'sawtooth', 700); k.air('shaker', t, 0.2 * v, 0.8); return true;
+    case 'reed-up': k.tone(50, 59, t, 0.02, 0.26, 0.13 * v, 'triangle', 900); k.tone(52, 58, t, 0.02, 0.2, 0.07 * v, 'sawtooth', 700); k.air('shaker', t, 0.15 * v, 0.8); return true;
     case 'ink': k.tone(69, 50, t, 0.01, 0.2, 0.13 * v, 'triangle', 1400); k.drop(62, t + 0.03, 0.26 * v); return true;
     case 'ink-pop': case 'note-pop': for (let j = 0; j < 4; j++) k.drop(57 + j * 4, t + j * 0.03, 0.2 * v); return true;
     // ---- the Maestro: he taps his desk, he clears his throat, he is offended
