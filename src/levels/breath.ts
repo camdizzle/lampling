@@ -22,6 +22,10 @@ export const breath: LevelData = {
     { kind: 'slab', x: 35, y: 0, range: 1.1, over: 14, way: -1 }, { kind: 'slab', x: 49, y: 0, range: 1.1, over: 10, way: -1 }, { kind: 'slab', x: 63.8 - 1, y: 0, range: 0.9, over: 10, way: -1 }, { kind: 'flail', x: 33, y: 5.6, range: 2, every: 4 },
     { kind: 'shy', x: 80, y: 8, range: 11 }, { kind: 'flail', x: 86.9, y: 6.6, range: 1.9, every: -4.2 }, { kind: 'slab', x: 112.4, y: 1.8, range: 1.1, over: 7, way: -1 }, { kind: 'slab', x: 123, y: 1.8, range: 1.1, over: 8, way: -1 }, { kind: 'slab', x: 144.6, y: 4.6, range: 1, over: 14, way: -1, every: 4.2 }, { kind: 'slab', x: 139, y: 1.8, range: 1.1, over: 13, way: -1 },
     { kind: 'flail', x: 118, y: 8, range: 1.9, every: 4 }, { kind: 'shy', x: 126, y: 11, range: 10 }, { kind: 'flail', x: 170.4, y: 8.6, range: 2, every: 4.4 },
+    // A light round the relic; a second ghost behind his back; a light in the last gap; a slab in the hall before the stair.
+    { kind: 'flail', x: 47, y: 5.8, range: 1.9, every: -4.4 }, { kind: 'shy', x: 91, y: 8.4, range: 5.5 }, { kind: 'flail', x: 128, y: 6.8, range: 1.7, every: -4 }, { kind: 'slab', x: 164.4, y: 3.8, range: 1.1, over: 8, way: -1 },
+    // Old Starch has a slab of his own here. It goes by the clock and stops half way: the left half of the ice is always free of it.
+    { kind: 'slab', x: 204.6, y: 7, range: 1.1, over: 9, way: -1, every: 7 },
   ],
   signs: [{ x: 2.5, y: 0, text: 'What lies flat on the ice may be off at any moment.' }, { x: 67.6, y: 1.8, text: 'They are shy. As long as you look at them they would never.' }],
   boss: { who: 'starch', x0: 184, x1: 203, y: 7, lamps: [] }, starch: 'walks',

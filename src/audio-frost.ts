@@ -79,8 +79,8 @@ const room = (kind: 'stove' | 'globes'): Score => ({
 const INSIDES = [62, 66, 69];
 function inside(k: Kit, type: string, t: number, n: number, _far: number, i: number): boolean {
   if (type === 'puff') { k.whoosh(220, 1000, 340, t, 0.42, 0.4, 0.6); k.air('brush', t + 0.05, 0.24, 0.7); k.drum(38, t + 0.1, 0.16 + 0.04 * n, 0.8, 0.4); k.note('kalimba', [62, 64, 66, 69, 71, 74, 78][Math.min(6, n)], t + 0.08, 0.36, 1); return true; }
-  if (type === 'soup') { for (let j = 0; j < 6; j++) k.drop(57 + (j % 3) * 4, t + j * 0.1, 0.2); k.note('desk', 74, t + 0.5, 0.3, 1.2); [62, 66, 69, 74, 78, 81].forEach((m, j) => k.note('felt', m, t + 0.6 + j * 0.09, 0.32, 1.8)); return true; }
-  if (type === 'globe') { k.note('desk', 74, t, 0.2, 0.8); k.note('box', INSIDES[n % 3], t + 0.05, 0.36, 1.4); k.note('box', INSIDES[n % 3] + 12, t + 0.17, 0.26, 1.4); k.note('glass', 81 + i, t, 0.08, 1); return true; }
+  if (type === 'soup') { for (let j = 0; j < 6; j++) k.drop([57, 62, 66][j % 3], t + j * 0.1, 0.2); k.note('desk', 74, t + 0.5, 0.3, 1.2); [62, 66, 69, 74, 78, 81].forEach((m, j) => k.note('felt', m, t + 0.6 + j * 0.09, 0.32, 1.8)); return true; }
+  if (type === 'globe') { k.note('desk', 74, t, 0.2, 0.8); k.note('box', INSIDES[n % 3], t + 0.05, 0.36, 1.4); k.note('box', INSIDES[n % 3] + 12, t + 0.17, 0.26, 1.4); k.note('glass', [74, 78, 81, 86, 90, 93][i] ?? 81, t, 0.08, 1); return true; }
   if (type === 'pair') { [62, 66, 69, 74, 78, 81].forEach((m, j) => { k.note('box', m, t + 0.2 + j * 0.08, 0.3, 1); k.note('glass', m + 12, t + 0.22 + j * 0.08, 0.1, 1.4); }); return true; }
   if (type === 'cloud') { [66, 62, 57].forEach((m, j) => k.note('pizz', m, t + j * 0.14, 0.24, 0.4)); k.whoosh(260, 900, 400, t + 0.1, 0.6, 0.18, 0.7); return true; }
   return false;

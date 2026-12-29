@@ -6,7 +6,7 @@ import type { State } from './sim';
 
 export type PipMode = 'sleep' | 'wake' | 'roll' | 'call' | 'tumble' | 'done';
 declare module './sim-base' { interface NoonState { pip?: { mode: PipMode; t: number; x: number; y: number; vx: number; face: number; hp: number; turn: number; /** seconds until he whistles again */ next: number; /** x, y (the middle), vx, vy, age */ balls: number[][] } } }
-export const PIP = { r: 0.8, feet: 1.5, tall: 2.65, wide: 0.75, wake: 1.5, roll: [3.1, 3.9, 4.7], acc: 9, call: 0.85, calls: [4.2, 3.4, 2.8], most: [1, 2, 3], ball: 0.55, hop: 8.6, g: 21, runs: [2.6, 3, 3.4], tumble: 1.5, tumbles: 7.4 };
+export const PIP = { r: 0.8, feet: 1.5, tall: 2.65, wide: 0.75, wake: 1.5, roll: [3.1, 3.9, 4.7], acc: 9, call: 0.85, calls: [4.2, 3.4, 2.8], most: [1, 2, 3], ball: 0.55, hop: 8.6, g: 21, runs: [2.6, 3, 3.4], tumble: 1.5, tumbles: 7.4, /** in a tumble he turns this far from the wall: room for one */ room: 2, /** how high a knock against the wall throws the other balls, at the last */ knock: 11 };
 type P = NonNullable<NonNullable<State['noon']>['pip']>;
 const set = (q: P, mode: PipMode) => { q.mode = mode; q.t = 0; };
 export const PIPS: Rule = {
@@ -17,15 +17,17 @@ export const PIPS: Rule = {
     s.x = clamp(s.x, a.x0 + 0.5, a.x1 - 0.5); const x0 = a.x0 + K.r, x1 = a.x1 - K.r;
     q.balls = q.balls.map(([x, y, vx, vy, t]) => { let nx = x + vx * slow * dt, ny = y + vy * dt, v = vx, w = vy - K.g * dt; if (nx < a.x0 + K.ball) { nx = a.x0 + K.ball; v = Math.abs(vx); } if (nx > a.x1 - K.ball) { nx = a.x1 - K.ball; v = -Math.abs(vx); } if (ny < a.y + K.ball) { ny = a.y + K.ball; w = K.hop; } return [nx, ny, v, w, t + dt]; });
     if (q.mode === 'wake') { if (q.t > K.wake) set(q, 'roll'); return; }
-    const move = (top: number, acc: number) => { q.vx += clamp(q.face * top - q.vx, -acc * dt, acc * dt); q.x += q.vx * dt; if (q.x < x0) { q.x = x0; q.face = 1; q.vx = Math.abs(q.vx) * 0.6; q.turn++; } else if (q.x > x1) { q.x = x1; q.face = -1; q.vx = -Math.abs(q.vx) * 0.6; q.turn++; } };
+    const move = (top: number, acc: number, x0 = a.x0 + K.r, x1 = a.x1 - K.r) => { const turns = q.turn; q.vx += clamp(q.face * top - q.vx, -acc * dt, acc * dt); q.x += q.vx * dt; if (q.x < x0 && q.vx < 0) { q.x = Math.max(q.x, a.x0 + K.r); q.face = 1; q.vx = Math.abs(q.vx) * 0.6; q.turn++; } else if (q.x > x1 && q.vx > 0) { q.x = Math.min(q.x, a.x1 - K.r); q.face = -1; q.vx = -Math.abs(q.vx) * 0.6; q.turn++; }
+      // At the last he knocks against the wall so hard that the balls jump, and comes back as fast as he went.
+      if (lv === 2 && q.mode === 'roll' && q.turn !== turns) { q.vx /= 0.6; for (const b of q.balls) b[3] = K.knock; emit('pip-ball', q.x, a.y); } };
     if (q.mode === 'roll') {
       q.next -= dt; move(K.roll[lv] * slow, K.acc);
       // Now and then he thinks better of it, but only away from the walls.
       if (q.t > 1.7 + 0.5 * ((q.turn * 7) % 4)) { q.t = 0; q.turn++; if (q.x > x0 + 4 && q.x < x1 - 4) q.face = s.x < q.x ? -1 : 1; }
       if (q.next <= 0 && q.balls.length < K.most[lv]) { set(q, 'call'); emit('pip-call', q.x, q.y + K.tall); } return;
     }
-    if (q.mode === 'call') { q.vx *= 1 - 5 * dt; q.x = clamp(q.x + q.vx * dt, x0, x1); if (q.t > K.call) { const to = s.x < q.x ? -1 : 1; q.balls = [...q.balls, [clamp(q.x + to * 1.2, a.x0 + 1, a.x1 - 1), a.y + 3.4, to * K.runs[lv], 2, 0]]; q.next = K.calls[lv] / slow; set(q, 'roll'); emit('pip-ball', q.x + to * 1.2, a.y + 3.4); } return; }
-    if (q.mode === 'tumble') { move(K.tumbles * slow, 30); if (q.t > K.tumble && q.x > x0 + 1 && q.x < x1 - 1) { set(q, 'roll'); q.next = 0.9; emit('pip-up', q.x, q.y); } }
+    if (q.mode === 'call') { q.vx *= 1 - 5 * dt; q.x = clamp(q.x + q.vx * dt, x0, x1); if (q.t > K.call) { const near = Math.abs(s.x - q.x) < 2.6, /* never on to somebody's head */ to = (s.x < q.x ? -1 : 1) * (near ? -1 : 1); q.balls = [...q.balls, [clamp(q.x + to * 1.2, a.x0 + 1, a.x1 - 1), a.y + 3.4, to * K.runs[lv], 2, 0]]; q.next = K.calls[lv] / slow; set(q, 'roll'); emit('pip-ball', q.x + to * 1.2, a.y + 3.4); } return; }
+    if (q.mode === 'tumble') { move(K.tumbles * slow, 30, a.x0 + K.room, a.x1 - K.room); if (q.t > K.tumble && q.x > x0 + 1 && q.x < x1 - 1) { set(q, 'roll'); q.next = 0.9; emit('pip-up', q.x, q.y); } }
   },
   touch(s, _i, emit): Touch | null {
     const q = s.noon!.pip!, K = PIP; if (q.mode === 'sleep' || q.mode === 'done' || q.mode === 'wake') return null;
