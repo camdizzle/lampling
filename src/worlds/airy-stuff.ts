@@ -36,7 +36,7 @@ export function washing(b: Bags, x0: number, x1: number, y: number, z: number, s
   for (let x = x0 + 1.6 * s; x < x1 - 1.4 * s;) { const q = r(), what = q < 0.3 ? 'sheet' : q < 0.55 ? 'shirt' : q < 0.7 ? 'towel' : q < 0.85 ? 'trousers' : 'sock', w = (what === 'sheet' ? 3.5 : what === 'shirt' ? 2.6 : 1.7) * s; if (x + w > x1 - 0.4) break; if (r() < full) hung(b, x + w / 2, at(x + w / 2) + 0.03, z, what, s * (0.9 + 0.2 * r()), Math.floor(r() * 97), r() * 9); x += w + 0.25 + r() * 0.9 * s; }
 }
 /** The front of a wall: a plain body, a cap to walk on, and bricks that stand out of it here and there. */
-function wallOf(m: Mesher, o: Solid, seed: number, a: number, b: number, cap: [number, number], every = 0.3, zF = 1.55) {
+export function wallOf(m: Mesher, o: Solid, seed: number, a: number, b: number, cap: [number, number], every = 0.3, zF = 1.55) {
   const top = o.y + o.h, x0 = o.x, x1 = o.x + o.w, y0 = o.y, thick = Math.min(0.45, o.h * 0.4), nx = Math.max(1, Math.round(o.w / 3)), ny = Math.max(1, Math.round((o.h - thick) / 3)), body: ColFn = (x, y, z, q) => { mixc(q, a, b, noise(x * 0.5, y * 0.5, z)); q.multiplyScalar(0.8 + 0.25 * noise(x * 3, y * 3, z * 3)); };
   const g = new THREE.BoxGeometry(o.w - 0.04, o.h - thick, zF + 3.8, nx, ny, 1).translate(x0 + o.w / 2, y0 + (o.h - thick) / 2, (zF - 3.8) / 2); m.add(g, body);
   lump(m, { ...o, y: top - thick, h: thick }, (c, _n, q) => { mixc(q, cap[0], cap[1], noise(c.x * 0.9, c.y * 2, c.z * 0.9)); if (Math.abs(((c.x * 0.5 + 90) % 1) - 0.5) < 0.05) q.multiplyScalar(0.7); }, { round: 0.12, roll: Math.min(0.12, thick * 0.3), zF: zF + 0.22, zB: -3.95, step: 0.5 });
@@ -58,9 +58,9 @@ function stackOf(m: Mesher, o: Solid, seed: number) {
   const top = o.y + o.h, L = 0.62, n = Math.min(7, Math.max(1, Math.round(o.h / L))), l = n < 7 ? o.h / n : L; for (let j = 0; j < n; j++) { const k = Math.floor(h1(seed + j * 3.3) * 40), dx = j ? 0.06 + 0.16 * h1(seed + j) : 0, y = top - (j + 1) * l; lump(m, { ...o, x: o.x + dx, w: o.w - 2 * dx, y, h: l - 0.02 }, (c, nn, q) => { cloth(q, k, c.x * 0.8 + 90, c.z * 0.8 + 90); if (nn.z > 0.6 && Math.abs(c.y - y - l * 0.5) < 0.09) q.multiplyScalar(0.72); q.multiplyScalar(1 - 0.05 * j); }, { round: 0.35, roll: Math.min(0.24, l * 0.4), zF: 1.7 - 0.12 * h1(seed + j * 2), zB: -3.8, step: 0.62 }); }
   if (n === 7) box(m, o.x + 0.1, o.x + o.w - 0.1, o.y, top - n * l + 0.1, -3.6, 1.5, (x, y, _z, q) => { cloth(q, 1, y * 0.9 + 50, x + 50); q.multiplyScalar(0.7); });
 }
-const metalOf = (a: number, b: number): ColFn => (x, y, z, q) => mixc(q, a, b, 0.5 + 0.5 * Math.sin(x * 1.3 + y * 3 + z * 2 + noise(x, y, z) * 5));
+export const metalOf = (a: number, b: number): ColFn => (x, y, z, q) => mixc(q, a, b, 0.5 + 0.5 * Math.sin(x * 1.3 + y * 3 + z * 2 + noise(x, y, z) * 5));
 /** Plates with rivets. */
-function platesOf(m: Mesher, o: Solid, seed: number, a: number, b: number, rim: number, rivet: number) {
+export function platesOf(m: Mesher, o: Solid, seed: number, a: number, b: number, rim: number, rivet: number) {
   const top = o.y + o.h, h = Math.min(o.h, 14), x0 = o.x, x1 = o.x + o.w; lump(m, o, (c, n, q, d) => { metalOf(a, b)(c.x, c.y, c.z, q); if (d > 1.2) q.multiplyScalar(lerp(1, 0.55, clamp(d / 10, 0, 1))); if (n.y > 0.6) q.lerp(Q.set(rim), 0.35); }, { round: 0.35, roll: 0.14, step: 0.7, zF: 1.55, zB: -3.8 });
   box(m, x0 - 0.02, x1 + 0.02, top - 0.42, top - 0.14, 1.4, 1.74, metalOf(rim, 0xffe2a0)); const N = Math.max(1, Math.round(o.w / 3.4)); for (let i = 0; i <= N; i++) { const x = lerp(x0 + 0.12, x1 - 0.12, i / N); box(m, x - 0.12, x + 0.12, top - h + 0.1, top - 0.45, 1.5, 1.66, metalOf(a, rim)); for (let y = top - 0.9; y > top - Math.min(h, 7); y -= 0.75) m.add(new THREE.SphereGeometry(0.075, 6, 4).translate(x, y, 1.68), rivet); }
   for (let x = x0 + 0.5; x < x1 - 0.2; x += 0.85) m.add(new THREE.SphereGeometry(0.065, 6, 4).translate(x, top - 0.28, 1.75), rivet); void seed;

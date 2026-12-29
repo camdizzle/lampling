@@ -8,7 +8,7 @@ const { chromium } = require('playwright'), STEP = Number(process.env.STEP) || 6
     const [width, height] = size.split('x').map(Number), run = require(`./run-${id}.json`), p = await b.newPage({ viewport: { width, height } }), errs = []; p.setDefaultTimeout(180000); p.on('console', m => m.type() === 'error' && !/ERR_|Failed to load/.test(m.text()) && errs.push(m.text().slice(0, 300))); p.on('pageerror', e => errs.push(e.message));
     await p.goto(`http://localhost:${port}/index.html#manual-${id}`); await p.waitForFunction(() => window.game);
     await p.evaluate(run => {
-      game.start(); window.at = 0; window.acts = run.inputs.flatMap(([c, n]) => Array.from({ length: n }, () => ({ x: (c % 3) - 1, jump: c % 6 > 2, dash: c > 5 }))); const R = game.stage.renderer, old = R.renderBufferDirect; window.seen = null;
+      game.start(); window.at = 0; window.acts = run.inputs.flatMap(([c, n]) => Array.from({ length: n }, () => ({ x: (c % 3) - 1, jump: c % 6 > 2, dash: c % 12 > 5, duck: c > 11 }))); const R = game.stage.renderer, old = R.renderBufferDirect; window.seen = null;
       R.renderBufferDirect = (c, s, g, m, o, r) => { if (window.seen) { const n = Math.min((g.index ?? g.attributes.position)?.count ?? 0, g.drawRange.count) / 3 * (o.isInstancedMesh ? o.count : g.isInstancedBufferGeometry ? g.instanceCount : 1), k = window.seen.get(o) ?? [0, 0]; k[m.isMeshDepthMaterial || m.isMeshDistanceMaterial ? 1 : 0] += Math.round(n); window.seen.set(o, k); } return old.call(R, c, s, g, m, o, r); };
     }, run);
     const most = { calls: 0, tris: 0 }; let sum = 0, n = 0, dear = [];
