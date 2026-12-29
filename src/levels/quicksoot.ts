@@ -5,17 +5,17 @@ import { arc, line } from './kit';
 // World 8, 2. Hills of soot under a black sun. The ground gives way, the sky comes down, and under the hills it is quiet.
 const { solids, ash, brick, soot, pipe, hang, duct, leaf } = duskKit();
 // 1. A shallow bed with ground in it; then one without.
-ash(-14, 18, 0); ash(18, 26, -1, 8); soot(18, 26, 0, 1); ash(26, 36, 0); soot(36, 43, 0, 3);
-ash(43, 52, 0); pipe(48.6, 0, 1.6); ash(52, 56, 1.6, 10.6); ash(56, 64, 3.2, 12.2); soot(64, 73, 3.2, 3); ash(73, 80, 2);
+ash(-14, 18, 0); ash(18, 26, -1, 8); soot(18, 26, 0, 1); ash(26, 36, 0); soot(36, 43, 0, 2.2);
+ash(43, 52, 0); pipe(48.6, 0, 1.6); ash(52, 56, 1.6, 10.6); ash(56, 64, 3.2, 12.2); soot(64, 73, 3.2, 2); ash(73, 80, 2);
 // 2. The hills under the black sun.
-soot(80, 87, 2, 3); ash(87, 93, 3.4, 11); ash(93, 146, 2, 4); pipe(99, 2, 1.6); ash(105, 111, 3.6, 1.6); ash(107, 109.6, 5.2, 1.6); pipe(118, 2, 2.2); ash(124, 130, 3.6, 1.6); pipe(141, 2, 1.6);
-soot(146, 154, 2, 3); ash(154, 166, 2);
+soot(80, 87, 2, 2); ash(87, 93, 3.4, 11); ash(93, 146, 2, 4); pipe(99, 2, 1.6); ash(105, 111, 3.6, 1.6); ash(107, 109.6, 5.2, 1.6); pipe(118, 2, 2.2); ash(124, 130, 3.6, 1.6); pipe(141, 2, 1.6);
+soot(146, 154, 2, 1.8); ash(154, 166, 2);
 // Under the hills: a hall, and two ways out of it. The nearer one leads back.
 brick(93, 95, -2, 16); brick(95, 143, -11, 7); brick(143, 146, -2, 16); hang(99, -5.4, 3.4); pipe(107, -11, 2); soot(112, 118, -9.2, 1.8); brick(118, 121, -9.2, 1.8); leaf(122.4, 125.4, -7); pipe(129, -11, 2.4); hang(134, -5.6, 3.6); duct(141.4, -11, 'l');
 // 3. Long beds, with something to stand on here and there.
-soot(166, 174, 2, 3); ash(174, 177, 2.8, 11); soot(177, 186, 2.8, 3); leaf(180, 183, 5.6); ash(186, 200, 1.6); pipe(193, 1.6, 2.2); soot(200, 207, 1.6, 3); ash(207, 238, 1.6);
+soot(166, 174, 2, 1.6); ash(174, 177, 2.8, 11); soot(177, 186, 2.8, 1.6); leaf(180, 183, 5.6); ash(186, 200, 1.6); pipe(193, 1.6, 2.2); soot(200, 207, 1.6, 1.6); ash(207, 238, 1.6);
 export const quicksoot: LevelData = {
-  ...none8(), id: 'quicksoot', name: 'The Soft Soot', line: 'Do not stand still. It takes that for an answer.', start: { x: 0, y: 0 }, solids, floor: -17,
+  ...none8(), id: 'quicksoot', name: 'The Soft Soot', line: 'Do not stand still. It takes that for an answer.', start: { x: 0, y: 0 }, solids, floor: -17, floors: [{ x0: -20, x1: 92.8, y: -7 }, { x0: 146.2, x1: 255, y: -7 }],
   scowl: { x0: 74, x1: 152, y: 10.5 },
   pipes: [way([99, 3.6, 'u'], [99, -5.4, 'd']), way([134, -5.6, 'd'], [118, 4.2, 'u'], true), way([141.4, -11, 'l'], [141, 3.6, 'u'])],
   blooms: pts([[5, 0], [15.6, 0], [28, 0], [45, 0], [60, 3.2], [75, 2], [90, 3.4], [103, -11], [119.4, -9.2], [138, -11], [113.4, 2], [133, 2], [157, 2], [175.4, 2.8], [188, 1.6], [209.6, 1.6]]), posts: pts([[31, 0], [77.6, 2], [160, 2], [190, 1.6]]),
