@@ -5,11 +5,11 @@ import { line } from './kit';
 // World 7, 8. A choir of pipes, tall ones and small ones, and in every one of them somebody who sings at him. Three voices: quick low ones, slow tall ones, and those with a horn, who spit, and only where he has ground under his feet. Over the pits they sing a round: each goes in about a second after the one before.
 const { solids, moss, pipe, hang, leaf, post, duct, stone } = pipeKit();
 moss(-14, 46, 0); pipe(12, 0, 2); pipe(18.6, 0, 3); pipe(25.2, 0, 4.4); pipe(33, 0, 2); pipe(39.6, 0, 3.2);
-pipe(49.6, -9, 11); pipe(55.6, -9, 12.4); pipe(61.6, -9, 10.4);
+pipe(49.6, -9, 11, 2.9); pipe(55.6, -9, 12.4, 2.9); pipe(61.6, -9, 10.4, 2.9);
 moss(65, 118, 0.8, 5); pipe(74, 0.8, 2.4); hang(80.6, 6.8, 6); pipe(87, 0.8, 3.2); post(94, 97, 8.8, 8); leaf(89.6, 92.6, 6.6); pipe(103, 0.8, 1.6); hang(109, 6.4, 6.4); 
 // Under the wall there is a short room, for whoever does not want to go over it.
 stone(65, 73, -4.2, 12); stone(73, 112, -11, 6); stone(112, 118, -4.2, 12); hang(76, -6, 1.8); pipe(84.4, -11, 2); pipe(92, -11, 2.8); hang(98, -6.2, 2); duct(110.4, -11, 'l');
-pipe(121.6, -9, 11.4); pipe(127.4, -9, 13); leaf(130.6, 133.6, 6.2); pipe(137, -9, 13); pipe(143, -9, 11);
+pipe(121.6, -9, 11.4, 2.9); pipe(127.4, -9, 13, 2.9); leaf(130.6, 133.6, 6.2); pipe(137, -9, 13, 2.9); pipe(143, -9, 11, 2.9);
 moss(146.6, 184, 1.6); pipe(155, 1.6, 2); pipe(161, 1.6, 3); pipe(167, 1.6, 4.2); pipe(175.4, 1.6, 2.4);
 leaf(170, 173, 8.6);
 moss(187.6, 238, 1); pipe(197, 1, 3); pipe(203.6, 1, 2);

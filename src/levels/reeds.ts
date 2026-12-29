@@ -6,7 +6,7 @@ import { line } from './kit';
 // Nobody with a horn reaches the pit. There the reeds go in one after the other, about a second apart, and stay in a little longer: whoever sets off with the first has the whole way.
 const { solids, moss, pipe, leaf, key } = pipeKit();
 moss(-14, 40, 0); pipe(12, 0, 1.8); pipe(20, 0, 2.6); pipe(28, 0, 1.8); pipe(34.4, 0, 3);
-pipe(43.6, -9, 9.6); pipe(49, -9, 11); pipe(54.4, -9, 9.6);
+pipe(43.6, -9, 9.6, 2.9); pipe(49, -9, 11, 2.9); pipe(54.4, -9, 9.6, 2.9);
 moss(57.6, 90, 0.6); pipe(66, 0.6, 2); pipe(72.4, 0.6, 3.2); leaf(75.6, 79, 5.4); pipe(82, 0.6, 2.4);
 key(93, 0.6); key(97.6, 1.4); moss(100.4, 142, 0.6); pipe(108, 0.6, 2); pipe(114.6, 0.6, 3);
 export const reeds: LevelData = {
