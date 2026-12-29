@@ -62,7 +62,8 @@ export function pipeSky(l: PipeSky) {
           float ring = mod(x + 4.0, 13.0) - 6.5; c *= 1.0 - 0.4 * smoothstep(0.9, 0.3, abs(ring)); c += uPipe * 0.22 * smoothstep(0.34, 0.1, abs(ring - 0.42)); float seam = smoothstep(0.12, 0.0, abs(mod(y, 6.0) - 3.0)); c += uPipe * seam * 0.08; c = mix(c, c * mix(vec3(1.0), uPipe * 1.8, 0.5), 0.5 * smoothstep(0.55, 0.8, fbm(vec2(x * 0.3, y * 0.24))));
           vec2 p = vec2(x * 0.55, y * 0.75); float w = 1.0 - abs(2.0 * vn(p + 0.3 * vec2(sin(uTime * 0.4 + p.y), uTime * 0.25)) - 1.0); w *= 1.0 - abs(2.0 * vn(p * 1.7 - uTime * 0.12) - 1.0); c += uGlow * pow(w, 5.0) * 0.55 * (0.35 + 0.65 * uWake); float ray = vn(vec2(x * 0.5 + y * 0.28, uTime * 0.12)); c += uGlow * 0.24 * smoothstep(0.5, 0.95, ray) * smoothstep(-0.25, 0.5, e); }
       #endif
-        gl_FragColor = vec4(damp(max(c, vec3(0.0)), uWake), 1.0); ${TAIL} }`,
+        // Even asleep each place keeps something of its own colour.
+        gl_FragColor = vec4(damp(max(c, vec3(0.0)), max(uWake, 0.34)), 1.0); ${TAIL} }`,
   });
   const o = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), m); o.frustumCulled = false; o.renderOrder = 100; o.name = 'sky'; return o;
 }
