@@ -1,6 +1,7 @@
 /** The windy sky over Kite Harbor: torn clouds, a low sun, a combed sea of cloud and everything that blows past. */
 import * as THREE from 'three';
 import { U, LIFE_GLSL, rng } from '../art';
+import { level } from '../level';
 import { HAZE } from '../scenery-kit';
 
 export const NOISE = /* glsl */ `
@@ -80,22 +81,24 @@ export function scud() {
         vec3 c = mix(mix(vec3(0.36, 0.17, 0.42), vec3(0.98, 0.50, 0.38), smoothstep(-0.4, 0.7, vU.y + n - 0.5)), mix(vec3(0.66, 0.60, 0.62), vec3(1.05, 0.92, 0.74), n), day); gl_FragColor = vec4(mix(c, uHor, smoothstep(26.0, 140.0, vZ)), a); ${TAIL} }` }), 3);
 }
 
-/** Paper scraps, petals and sparks streaming past in the wind; the box wraps round the camera. */
+/** Paper scraps, petals and sparks streaming past in the wind; the box wraps round the camera. They all drift one way, so they keep out of the streams that push: there only the stream's own leaves tell which way it blows. */
 export function blown() {
+  const N = Math.max(1, level.winds.length), un = { ...base(), uBox: { value: Array.from({ length: N }, (_, i) => { const w = level.winds[i]; return w ? new THREE.Vector4(w.x, w.y, w.x + w.w, w.y + w.h) : new THREE.Vector4(); }) } };
+  const CALM = `uniform vec4 uBox[${N}]; float calm(vec2 p){ float k = 1.0; for (int i = 0; i < ${N}; i++) { vec2 q = max(uBox[i].xy - p, p - uBox[i].zw); k = min(k, smoothstep(0.0, 1.2, max(q.x, q.y))); } return k; }`;
   const g = card(), R = rng(31); inst(g, 'aR', Array.from({ length: 220 * 4 }, R), 4);
-  const paper = fixed(g, new THREE.ShaderMaterial({ uniforms: base(), side: THREE.DoubleSide, transparent: true, depthWrite: false,
-    vertexShader: `attribute vec4 aR; uniform float uTime; ${LIFE_GLSL} varying vec2 vU; varying vec3 vC; varying float vA;
+  const paper = fixed(g, new THREE.ShaderMaterial({ uniforms: un, side: THREE.DoubleSide, transparent: true, depthWrite: false,
+    vertexShader: `attribute vec4 aR; uniform float uTime; ${LIFE_GLSL} ${CALM} varying vec2 vU; varying vec3 vC; varying float vA;
       void main(){ vU = position.xy; vec3 s = vec3(36.0, 19.0, 12.0), c = vec3(cameraPosition.x, cameraPosition.y - 1.5, -4.6); float t = uTime * (1.1 + aR.w * 0.8) + aR.y * 50.0;
         vec3 p = aR.xyz * s + vec3(uTime * (2.6 + aR.x * 2.6) + sin(t * 0.6) * 1.2, sin(t) * 0.7 + sin(t * 0.31) * 1.3 - uTime * 0.25, sin(t * 0.7) * 0.6); p = c + mod(p - c, s) - 0.5 * s;
         float l = lifeAt(p.xy), a = t * 2.1, b = t * 1.7; vec2 q = position.xy * mix(vec2(0.10, 0.075), vec2(0.13, 0.05), step(0.5, aR.w)) * (0.7 + aR.z * 0.6); vec2 k = vec2(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a));
-        vec3 warm = aR.w < 0.25 ? vec3(0.95, 0.20, 0.12) : aR.w < 0.5 ? vec3(1.0, 0.62, 0.16) : aR.w < 0.72 ? vec3(0.14, 0.62, 0.48) : vec3(1.0, 0.86, 0.66); vC = mix(vec3(0.36, 0.40, 0.66), warm, l) * (0.62 + 0.45 * abs(cos(b))); vA = 0.3 + 0.7 * l; if (aR.z * 1.3 > 0.45 + l) vA = 0.0;
+        vec3 warm = aR.w < 0.25 ? vec3(0.95, 0.20, 0.12) : aR.w < 0.5 ? vec3(1.0, 0.62, 0.16) : aR.w < 0.72 ? vec3(0.14, 0.62, 0.48) : vec3(1.0, 0.86, 0.66); vC = mix(vec3(0.36, 0.40, 0.66), warm, l) * (0.62 + 0.45 * abs(cos(b))); vA = (0.3 + 0.7 * l) * calm(p.xy); if (aR.z * 1.3 > 0.45 + l) vA = 0.0;
         gl_Position = vA < 0.01 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(p + vec3(k.x, k.y * cos(b), k.y * sin(b)), 1.0); }`,
     fragmentShader: `varying vec2 vU; varying vec3 vC; varying float vA; void main(){ gl_FragColor = vec4(vC * (0.85 + 0.2 * vU.x), vA * 0.92); ${TAIL} }` }), 7);
   const h = card(); inst(h, 'aR', Array.from({ length: 90 * 4 }, R), 4);
-  const sparks = fixed(h, new THREE.ShaderMaterial({ uniforms: base(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `attribute vec4 aR; uniform float uTime; ${LIFE_GLSL} varying vec2 vU; varying vec3 vC;
+  const sparks = fixed(h, new THREE.ShaderMaterial({ uniforms: un, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute vec4 aR; uniform float uTime; ${LIFE_GLSL} ${CALM} varying vec2 vU; varying vec3 vC;
       void main(){ vU = position.xy; vec3 s = vec3(34.0, 18.0, 11.0), c = vec3(cameraPosition.x, cameraPosition.y - 1.5, -4.0); float t = uTime * 0.8 + aR.y * 40.0; vec3 p = aR.xyz * s + vec3(uTime * (1.2 + aR.x), sin(t) * 0.9, cos(t * 0.6)); p = c + mod(p - c, s) - 0.5 * s;
-        float l = lifeAt(p.xy), b = pow(0.5 + 0.5 * sin(t * 2.3 + aR.y * 40.0), 3.0) * mix(0.22, 0.9, l) * (1.0 - uDawn * 0.7); vC = mix(vec3(0.5, 0.6, 1.0), vec3(1.0, 0.70, 0.30), l) * b * 2.2; vec4 mv = viewMatrix * vec4(p, 1.0); mv.xy += position.xy * vec2(1.5, 0.8) * (0.08 + aR.z * 0.09); gl_Position = projectionMatrix * mv; }`,
+        float l = lifeAt(p.xy), b = pow(0.5 + 0.5 * sin(t * 2.3 + aR.y * 40.0), 3.0) * mix(0.22, 0.9, l) * (1.0 - uDawn * 0.7) * calm(p.xy); vC = mix(vec3(0.5, 0.6, 1.0), vec3(1.0, 0.70, 0.30), l) * b * 2.2; vec4 mv = viewMatrix * vec4(p, 1.0); mv.xy += position.xy * vec2(1.5, 0.8) * (0.08 + aR.z * 0.09); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `varying vec2 vU; varying vec3 vC; void main(){ float a = max(0.0, 1.0 - length(vU)); gl_FragColor = vec4(vC * (a * a * 0.4 + smoothstep(0.62, 0.8, a)), 1.0); ${TAIL} }` }), 7);
   return { paper, sparks };
 }
