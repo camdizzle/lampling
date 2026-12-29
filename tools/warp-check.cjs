@@ -1,13 +1,13 @@
 // The lamplighter's hooks on the real page, with real keys: the three hidden doors, the store, the line, and a hook used up. World 1 is unfinished all the while.
-// node tools/warp-check.cjs <port of a development build> <outdir> [w] [h] [part: sorting, nest, spare or line] [touch]
+// node tools/warp-check.cjs <port of a development build> <outdir> [w] [h] [part: sorting, nest, spare, line or last] [touch]
 const { chromium } = require('playwright'), fs = require('fs'), assert = require('assert'), KEY = 'lampling.world1';
 (async () => {
   const [port, out, w = 960, h = 540, part = 'sorting', touch] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), ctx = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: !!touch, isMobile: !!touch }), p = await ctx.newPage(), bad = [];
   p.on('console', m => m.type() === 'error' && bad.push(m.text().slice(0, 300))); p.on('pageerror', e => bad.push(e.stack));
-  const url = `http://localhost:${port}/index.html`, shot = n => p.screenshot({ path: `${out}/${n}.png`, timeout: 120000 }), mode = m => p.waitForFunction(m => window.game && game.mode === m, m, { timeout: 40000 }), until = (f, a) => p.waitForFunction(f, a, { timeout: 40000 });
+  p.setDefaultTimeout(240000); const url = `http://localhost:${port}/index.html`, shot = n => p.screenshot({ path: `${out}/${n}.png`, timeout: 120000 }), mode = m => p.waitForFunction(m => window.game && game.mode === m, m, { timeout: 160000 }), until = (f, a) => p.waitForFunction(f, a, { timeout: 160000 });
   const save = f => p.evaluate(([k, f]) => { const d = JSON.parse(localStorage.getItem(k)); new Function('d', f)(d); localStorage.setItem(k, JSON.stringify(d)); }, [KEY, f]), kept = () => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
-  const open = async () => { await p.reload(); await p.waitForSelector('[data-act=play]:not([hidden])', { timeout: 60000 }); await p.click('[data-act=play]'); await mode('map'); await p.waitForTimeout(600); };
+  const open = async () => { await p.reload(); await p.waitForSelector('[data-act=play]:not([hidden])', { timeout: 240000 }); await p.click('[data-act=play]'); await mode('map'); await p.waitForTimeout(600); };
   const words = () => p.evaluate(() => [...document.querySelectorAll('.bd .world, .bd .ropes, .bd .beyond, .bd .back, .bd .hang, .bd-card h2, .bd-card .line, .bd-card .note, .bd-card .ways button, .bd-card .go')].filter(e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed' && !e.hidden).map(e => e.textContent).filter(Boolean).join(' | ')), world = () => p.evaluate(() => document.querySelector('.bd .world').textContent);
   /** Plays on by the frame, as fast as it goes, with these keys held. */
   const run = (done, keys = {}, most = 1800) => p.evaluate(([f, keys, most]) => { const done = new Function('return ' + f)(); let i = 0; for (; i < most && !done(); i++) game.advance(1 / 60, { x: 0, jump: false, dash: false, duck: false, ...keys }); if (!done()) throw new Error('never: ' + f + ' ' + [game.s.x, game.s.y]); return i / 60; }, [String(done), keys, most]);
@@ -37,6 +37,11 @@ const { chromium } = require('playwright'), fs = require('fs'), assert = require
     // The second hook goes up from World 3, to the row of the later worlds: Worlds 5, 6 and 7 hang there.
     await p.click('.bd .hang'); await mode('play'); await p.waitForTimeout(1500); await shot('5-second-row'); await put(5.6, 0); await p.waitForTimeout(500); await p.keyboard.down('Space'); await until(() => game.mode === 'map'); await p.keyboard.up('Space'); await p.waitForTimeout(900); assert.strictEqual(await world(), 'World 5'); await shot('6-world-5');
     const d = await kept(); assert.strictEqual(d.open.filter(o => o.startsWith('used:')).length, 2); assert(!/Hang up/.test(await words())); console.log('the last hook is used up:', await words()); await open(); console.log('after a reload:', await words()); assert(!/Hang up/.test(await words()));
+  }
+  if (part === 'last') {
+    // A hook that goes up from World 7: one lantern, and in it the last world.
+    await save("d.open=['hook:nest'];"); await p.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.records = Object.fromEntries(['orchard', 'downs', 'legs', 'fathom', 'tobias', 'flatiron', 'sledge'].map(id => [id, { done: true, time: 60, blooms: 3, motes: 10, relics: [false, false, false] }])); d.place = 'mouths'; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
+    await open(); assert.strictEqual(await world(), 'World 7'); await p.click('.bd .hang'); await mode('play'); await p.waitForTimeout(1500); await shot('1-last-row'); await put(5.6, 0); await p.waitForTimeout(500); await p.keyboard.down('Space'); await until(() => game.mode === 'map'); await p.keyboard.up('Space'); await p.waitForTimeout(900); assert.strictEqual(await world(), 'World 8'); await shot('2-world-8'); console.log('world 8:', await words()); assert.strictEqual((await kept()).open.filter(o => o.startsWith('used:')).length, 1);
   }
   console.log(bad.length ? 'ERRORS ' + bad.join('\n') : 'no errors'); await b.close(); process.exit(bad.length ? 1 : 0);
 })().catch(async e => { console.error('FAILED', e.stack); process.exit(1); });

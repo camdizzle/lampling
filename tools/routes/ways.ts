@@ -2,7 +2,7 @@
 import { level } from '../../src/level';
 import { BOSS, VIGIL, besideVigil, isOpen, type State } from '../../src/sim';
 
-export interface Way { name: string; done: (s: State) => boolean; x: number; y: number; /** lower is better; default is distance to (x, y) */ score?: (s: State) => number; beam?: number; steps?: number }
+export interface Way { name: string; done: (s: State) => boolean; x: number; y: number; /** lower is better; default is distance to (x, y) */ score?: (s: State) => number; beam?: number; steps?: number; /** how many of the others are kept beside the best, 120 if absent */ spread?: number }
 export const at = (name: string, x: number, y: number, r = 0.9): Way => ({ name, x, y, done: s => s.grounded && Math.abs(s.x - x) < r && Math.abs(s.y - y) < 0.3 });
 /** Stand on the breathing hill that covers x, wherever in its breath it is. */
 export const hill = (x: number): Way => { const i = level.solids.findIndex(o => o.kind === 'hill' && x > o.x && x < o.x + o.w), o = level.solids[i]; return { name: `hill at ${x}`, x, y: o.y + o.h + o.my! / 2, done: s => s.ride === i && Math.abs(s.x - x) < 1.4 }; };

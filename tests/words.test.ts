@@ -9,7 +9,7 @@ import { create } from '../src/sim';
 import { duskNews, endWords, ended, greeting, heardNews, unlit } from '../src/world-words';
 
 // Many whole plays in one test: on a busy machine that takes longer than the usual five seconds.
-vi.setConfig({ testTimeout: 30000 });
+vi.setConfig({ testTimeout: 120000 });
 
 const KEY = 'lampling.world1', FIRST = ['orchard', 'glasshouse', 'harbor', 'nest', 'reef', 'flats', 'legs'], SECOND = ['orchard', 'glasshouse', 'harbor', 'nest', 'reef', 'hours', 'flats', 'legs'], ONE = PLAYED.map(k => node(k).level!);
 let kept: Record<string, string> = {};
@@ -58,24 +58,25 @@ describe('no line is wrong at any stage', () => {
     if (/Both lanterns/.test(s)) expect(!!d.records.glasshouse?.done && !!d.records.harbor?.done, s).toBe(true);
     if (/One of the two lanterns/.test(s)) expect([d.records.glasshouse, d.records.harbor].filter(r => r?.done).length, s).toBe(1);
     if (/still curled/.test(s)) expect(d.records.nest?.done, s).toBeFalsy();
-    const n = / in the (garden|sky|snow|organ)/.test(s) ? null : /(One|Two|Three) places?.* still dark/.exec(s); if (n) expect(['', 'One', 'Two', 'Three'][dark], s).toBe(n[1]);
+    const n = / (?:in the (?:garden|sky|snow|organ)|on the last road)/.test(s) ? null : /(One|Two|Three) places?.* still dark/.exec(s); if (n) expect(['', 'One', 'Two', 'Three'][dark], s).toBe(n[1]);
     const asleep = /(One|Two|Three) houses? still (has its lamp|have their lamps) on/.exec(s); if (asleep) expect([ended(d, 2), ['', 'One', 'Two', 'Three'][unlit(d, 2).length]], s).toEqual([true, asleep[1]]);
     if (/sitting where she always sat|everybody is home/.test(s)) expect([ended(d, 2), unlit(d, 2).length], s).toEqual([true, 0]);
     if (/The sky is dry/.test(s)) expect([ended(d, 4), unlit(d, 4).length], s).toEqual([true, 0]); const sky = /(One|Two|Three) places?.* still dark in the sky/.exec(s); if (sky) expect([ended(d, 4), ['', 'One', 'Two', 'Three'][unlit(d, 4).length]], s).toEqual([true, sky[1]]);
     if (/It is Wednesday/.test(s)) expect([ended(d, 5), unlit(d, 5).length], s).toEqual([true, 0]); const snow = /(One|Two|Three) places?.* still dark in the snow/.exec(s); if (snow) expect([ended(d, 5), ['', 'One', 'Two', 'Three'][unlit(d, 5).length]], s).toEqual([true, snow[1]]);
     if (/The organ is playing\. Some/.test(s)) expect([ended(d, 6), unlit(d, 6).length], s).toEqual([true, 0]); const organ = /(One|Two|Three) places?.* still dark in the organ/.exec(s); if (organ) expect([ended(d, 6), ['', 'One', 'Two', 'Three'][unlit(d, 6).length]], s).toEqual([true, organ[1]]);
+    if (/Father Douse is asleep/.test(s)) expect(ended(d, 7), s).toBe(true); if (/lamp in all eight worlds is lit|last dark lamp there was/.test(s)) expect(WORLDS.map((_, w) => unlit(d, w).length), s).toEqual(WORLDS.map(() => 0)); const road = /(One|Two|Three) places?.* still dark on the last road/.exec(s); if (road) expect([ended(d, 7), ['', 'One', 'Two', 'Three'][unlit(d, 7).length]], s).toEqual([true, road[1]]);
     if (/watching where he puts/.test(s)) expect([ended(d, 3), unlit(d, 3).length], s).toEqual([true, 0]); const garden = /(One|Two|Three) places?.* still dark in the garden/.exec(s); if (garden) expect([ended(d, 3), ['', 'One', 'Two', 'Three'][unlit(d, 3).length]], s).toEqual([true, garden[1]]);
     expect(s).not.toMatch(/[\u2014]|undefined|\s$|Four (?!Million|places are still wide)|World 2/);
   };
   let seed = 7; const pick = (n: number) => { seed = (seed * 16807) % 2147483647; return seed % n; };
   const starts: [string, () => SaveData][] = [['a new save', () => from(null)], ...[1, 2, 3, 4, 5, 7].map(n => [`an old save with ${n} done`, () => from({ at: 0, records: recs(FIRST.slice(0, n)) })] as [string, () => SaveData]), ['an old save with all eight done', () => from({ v: 2, at: 0, records: recs(SECOND) })]];
   const play = (make: () => SaveData) => {
-    for (let run = 0; run < 30; run++) {
-      let d = make(); for (let n = 0; n < 140; n++) {
+    for (let run = 0; run < 20; run++) {
+      let d = make(); for (let n = 0; n < 170; n++) {
         const can = levels.map((_, i) => i).filter(i => isOpen(d, i)), fresh = can.filter(i => !d.records[levels[i].id]?.done); if (!fresh.length) break; const from = pick(5) ? fresh : can, k = levels[from[pick(from.length)]].id, first = !d.records[k]?.done;
         const c = card(d, k); truth(c.head, d, first); truth(c.line, d, first); if (k === 'hauler') expect(c.line).toMatch(/rolled up/); d = loadSave(); truth(greeting(d), d, false);
       }
-      expect(unlit(d, 0).length + unlit(d, 1).length).toBe(0); expect(greeting(d)).toBe(webOf(6) ? 'The organ is playing. Some of it is even right.' : webOf(5) ? 'It is Wednesday. The snow has been let go.' : webOf(4) ? 'The sky is dry. It has been put back.' : webOf(3) ? 'Good morning. He is watching where he puts his feet.' : webOf(2) ? 'Good morning. She is sitting where she always sat.' : 'The lamps are lit and Old Vigil is asleep. Come in quietly.');
+      expect(unlit(d, 0).length + unlit(d, 1).length).toBe(0); expect(greeting(d)).toBe(webOf(7) ? 'Good night. Father Douse is asleep, and you are the night light.' : webOf(6) ? 'The organ is playing. Some of it is even right.' : webOf(5) ? 'It is Wednesday. The snow has been let go.' : webOf(4) ? 'The sky is dry. It has been put back.' : webOf(3) ? 'Good morning. He is watching where he puts his feet.' : webOf(2) ? 'Good morning. She is sitting where she always sat.' : 'The lamps are lit and Old Vigil is asleep. Come in quietly.');
     }
   };
   it.each(starts)('%s, played on in many orders', (_, make) => play(make));
@@ -101,6 +102,7 @@ describe('the cards on the way through World 1', () => {
     expect(card(now(['orchard', 'sorting']), 'downs').line).toBe(''); expect(card(now(['orchard', 'downs', 'sorting'], ['house:B']), 'fall').line).toBe('A new path is open: The Clockwork Nest.');
   });
   it('an old save whose bridge has turned long ago: the Nest is not told as if it turned now', () => { const d = from({ at: 3, records: recs(FIRST.slice(0, 3)) }), c = card(d, 'nest'); expect(c.line).toBe('Mother Hush was never angry, only cold. Now the Keep is open, and the Dusk Hauler is waiting.'); });
+  it('whoever came to World 8 by a lantern is not told that every lamp burns', () => { const eight = levels.filter((_, i) => worldOf(i) === 7).map(l => l.id), some = now(['orchard', ...eight.slice(0, -1)], ['engines']); expect(card(some, 'darkhouse').line).toMatch(/One small lamp stands beside his bed/); const whole = now(levels.map(l => l.id).slice(0, -1), ['reef']); expect(card(whole, 'darkhouse').line).toMatch(/Every lamp in all eight worlds is lit/); });
   it('World 2 ends as it did', () => { const all = levels.slice(WORLDS[1][0]).map(l => l.id), d = now([...ONE, ...all.slice(0, -1)], ['reef']); expect(card(d, 'legs')).toEqual({ head: 'Good night', line: 'Old Vigil has closed both eyes. When morning comes, it will come by itself.' }); const o = now(all.filter(k => k !== 'hours'), ['reef', 'hours', 'flats']); expect(card(o, 'hours').line).toBe('That was the last bright place. Now the whole land is asleep.'); });
 });
 

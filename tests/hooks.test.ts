@@ -70,6 +70,7 @@ describe('the line', () => {
   it('from World 1 it goes to 2, 3 and 4; from 2 to 6 to 5, 6 and 7; from there only to 8', () => { expect([0, 1, 2, 3, 4, 5, 6, 7].map(w => ROWS[rowFrom(w)].map(k => k + 1).join())).toEqual(['2,3,4', '5,6,7', '5,6,7', '5,6,7', '5,6,7', '5,6,7', '8', '8']); });
   it('each lantern takes him to its world', () => { HANGS.forEach((l, i) => expect(into(0, l.x)).toEqual([`warp${i + 1}`])); });
   it('only worlds of the game hang there', () => { ROWS.forEach((r, turn) => expect(lanterns(turn).map(l => l.world)).toEqual(r.filter(w => w < WORLDS.length))); });
+  it('from World 7 one lantern hangs there, and it goes to World 8', () => { expect(lineOpen(6)).toBe(true); expect(lanterns(2).map(l => l.world)).toEqual([7]); expect(into(2, HANGS[0].x)).toEqual(['warp7']); for (const l of HANGS.slice(1)) expect(into(2, l.x)).toEqual([]); });
   it('walking under them does nothing, and there is no door', () => { const s = house('row'), all = [...play(s, 2.4, () => ({ x: 1 })), ...play(s, 4, () => ({ x: -1 }))]; expect(all.some(e => e.startsWith('warp') || e === 'lantern' || e === 'leave')).toBe(false); });
   it('is dark where it leads to no world of the game', () => { expect(WORLDS.map((_, w) => lineOpen(w))).toEqual(WORLDS.map((_, w) => ROWS[rowFrom(w)].some(k => k < WORLDS.length))); expect(lineOpen(0)).toBe(true); });
 });
@@ -82,8 +83,8 @@ describe('the save', () => {
   });
   it('hooks from the version before hold once each', () => { const d = loadSave(); d.open = ['hook:downs', 'hook:nest', 'hook:spare']; store(d); let e = loadSave(); expect(hooks(e)).toBe(3); for (const left of [2, 1, 0]) { warp(e, 1); e = loadSave(); expect(hooks(e)).toBe(left); } });
   it('a lantern opens its world at the beginning, and nothing else', () => {
-    for (const w of [1, 2, 3, 4, 5, 6]) {
-      kept.clear(); const d = loadSave(); keepHook(d, 'nest'); warp(d, w); const e = loadSave(); expect(worldOf(e.at), `${w}`).toBe(w); expect(spotOf(e, w)).toBe('start'); expect([1, 2, 3, 4, 5, 6].filter(k => worldOpen(e, k))).toEqual([w]);
+    for (const w of [1, 2, 3, 4, 5, 6, 7]) {
+      kept.clear(); const d = loadSave(); keepHook(d, 'nest'); warp(d, w); const e = loadSave(); expect(worldOf(e.at), `${w}`).toBe(w); expect(spotOf(e, w)).toBe('start'); expect([1, 2, 3, 4, 5, 6, 7].filter(k => worldOpen(e, k))).toEqual([w]);
       // Inside, only the first place is open.
       expect(levels.map((_, i) => i).filter(i => worldOf(i) === w && isOpen(e, i)).map(i => i - WORLDS[w][0])).toEqual([0]); expect(before(e, w)).toBe(0); expect(webOf(w)!.islandsOf(progressOf(e, w))).toEqual([]);
     }

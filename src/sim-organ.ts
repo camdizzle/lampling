@@ -55,7 +55,7 @@ export function stepPipes(s: State, inp: Input, emit: Emit): boolean {
 }
 
 /** Who a bright light does not put out. */
-const FIRM = ['flail', 'press', 'steam', 'gun', 'shy', 'slab', 'jet', 'shade'];
+const FIRM = ['flail', 'press', 'steam', 'gun', 'glare', 'rocket', 'shy', 'slab', 'jet', 'shade'];
 /** The clocks of the whole level. */
 export const ORGANS: Rule = {
   start(n) { memory(n); },

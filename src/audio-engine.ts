@@ -8,6 +8,7 @@ import { LANDS_THREE, NIGHT_SOUNDS, nightEffect } from './audio-three';
 import { AIRY_SOUNDS, LANDS_FIVE, airyEffect } from './audio-five';
 import { COLD_SOUNDS, LANDS_SIX, coldEffect } from './audio-six';
 import { LANDS_SEVEN, PIPED_SOUNDS, pipedEffect } from './audio-seven';
+import { LANDS_EIGHT, duskEffect } from './audio-eight';
 import { LANDS_FOUR, TALL_SOUNDS, tallEffect } from './audio-four';
 import { BOARD_MUSIC } from './audio-boards';
 import type { BoardSound } from './board/def';
@@ -26,7 +27,7 @@ interface Voice { start: number; end: number; gain: AudioParam; entry?: [number,
 /** `pegs`: he landed on a washing line. A Stamper's step, and that it has noticed him. `raft`, `great`: he landed on a leaf; `setoff`, `touch`: the great leaf leaves, and lies down; `creak`: old wood. `turn`: the great face gets up; `murmur`: a sheep that is nearly asleep; `puff`: night puts a shadow out; `patter`: they all run off. */
 export type Effect = GameEvent['type'] | 'pegs' | 'tread' | 'cock' | 'raft' | 'great' | 'setoff' | 'touch' | 'creak' | 'turn' | 'murmur' | 'puff' | 'patter';
 /** Places with sounds of their own. */
-const SHIP = { sounds: HAULER_SOUNDS, effect: haulerEffect }, OWN: Record<string, { sounds: readonly Want[]; effect(k: Kit, type: string, t: number, row: number, far: number, i: number): boolean }> = { downs: { sounds: DOWNS_SOUNDS, effect: downsEffect }, sorting: { sounds: SORTING_SOUNDS, effect: sortingEffect }, fall: { sounds: FALL_SOUNDS, effect: fallEffect }, hauler: SHIP, tallow: SHIP, hats: SHIP, ...LANDS_TWO, ...LANDS_THREE, ...LANDS_FOUR, ...LANDS_FIVE, ...LANDS_SIX, ...LANDS_SEVEN };
+const SHIP = { sounds: HAULER_SOUNDS, effect: haulerEffect }, OWN: Record<string, { sounds: readonly Want[]; effect(k: Kit, type: string, t: number, row: number, far: number, i: number): boolean }> = { downs: { sounds: DOWNS_SOUNDS, effect: downsEffect }, sorting: { sounds: SORTING_SOUNDS, effect: sortingEffect }, fall: { sounds: FALL_SOUNDS, effect: fallEffect }, hauler: SHIP, tallow: SHIP, hats: SHIP, ...LANDS_TWO, ...LANDS_THREE, ...LANDS_FOUR, ...LANDS_FIVE, ...LANDS_SIX, ...LANDS_SEVEN, ...LANDS_EIGHT };
 /** One piece as it is being played. Two overlap for a moment while they crossfade. */
 interface Deck {
   name: string; score: Score; out: GainNode; layers: Record<LayerName, Layer>; on: Levels; hands: Hands;
@@ -550,6 +551,7 @@ export class Engine {
     if (world === 3 && nightEffect(this.kit, type, t, row, index)) return;
     if (world === 4 && tallEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
     if (world === 5 && airyEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
+    if (world === 8 && duskEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
     if (world === 7 && pipedEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
     if (world === 6 && coldEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
     if (this.current.name in HOUSE_SCORES && houseEffect(this.kit, type, t, index, row)) return;

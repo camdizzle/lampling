@@ -1,5 +1,6 @@
 /** What the game knows of each world besides its levels: name, music and words. Pure; the boards' rules are in webs.ts, and what is drawn is in scenes.ts. */
 import type { BoardText, Tale } from '../board/tell';
+import * as eight from './eight/words';
 import * as five from './five/words';
 import * as four from './four/words';
 import * as six from './six/words';
@@ -20,4 +21,5 @@ export const LANDS: World[] = [
   { name: 'The Drying Sky', music: 'line', tale: five.TALE, text: five.TEXT, ending: 'flatiron' },
   { name: 'The Kept Winter', music: 'frost', tale: six.TALE, text: six.TEXT, ending: 'sledge' },
   { name: 'The Unplayed Organ', music: 'organ', tale: seven.TALE, text: seven.TEXT, ending: 'bellows' },
+  { name: 'The Lampless Land', music: 'dusk', tale: eight.TALE, text: eight.TEXT, ending: 'darkhouse' },
 ];
