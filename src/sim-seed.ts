@@ -3,7 +3,7 @@ import { level } from './level';
 import { ease, every, type Rule } from './sim-base';
 
 declare module './sim-base' { interface NoonState { seed?: { /** per platform: seconds since it set off, 0 while it waits */ t: number[] } } }
-export const SEEDS = { stay: 1.1, back: 1.6, wait: 0.25 };
+export const SEEDS = { stay: 1.9, back: 1, wait: 0.25 };
 export const SEED: Rule = {
   start(n) { n.seed = { t: n.x.map(() => 0) }; },
   step(s, i, dt, emit) {
