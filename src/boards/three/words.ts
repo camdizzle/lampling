@@ -3,7 +3,7 @@ import { count, unlit, type BoardText, type Tale } from '../../board/tell';
 import { WORLDS } from '../../level';
 import { ended } from '../../save';
 
-/** One cup is left over in the morning, and there is no world yet for whoever has a hand of that size. */
+/** One cup is left over in the morning, for a hand that nobody here has. Said until World 4 is open; from then on `onward` speaks. */
 const CUP = 'One cup is left over. Nobody here has a hand that size.';
 const asleep = (n: number) => (n === 1 ? 'One house still has its lamp on.' : `${count(n)[0].toUpperCase()}${count(n).slice(1)} houses still have their lamps on.`);
 /** The same, short enough for one line over the board on an upright phone. */

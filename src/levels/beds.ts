@@ -45,10 +45,11 @@ export const beds: LevelData = {
   // On the lamp post of the footbridge; in the house for beds, for whoever stands at the pillow; high over the arch, for whoever leaps from the piano.
   relics: pts([[24, 5.6], [49.8, 1.7], [147.2, 6.9]]),
   frames: [{ x0: -14, x1: 240, y0: -2.4, y1: 9.6 }],
+  // The first umbrella leaves room to swim under it, and the last pillow walks behind the bell: nobody is hit on his last steps.
   spawns: [
-    one('brolly', 43.5, 2.2, 1.7, { phase: 0.3 }), one('spoon', 62.4, 0, 1.8, { phase: 0 }), one('spoon', 77.2, 0, 1.8, { phase: 0.4 }), one('spoon', 91.8, 0, 1.6, { phase: 0.75 }),
+    one('brolly', 43.5, 3.6, 1, { phase: 0.3 }), one('spoon', 62.4, 0, 1.8, { phase: 0 }), one('spoon', 77.2, 0, 1.8, { phase: 0.4 }), one('spoon', 91.8, 0, 1.6, { phase: 0.75 }),
     one('spoon', 138.2, 0, 1.6, { phase: 0.1 }), one('spoon', 140.8, 0, 1.6, { phase: 0.1 }), one('spoon', 153.8, 0, 1.5, { phase: 0.55 }), one('spoon', 156.2, 0, 1.5, { phase: 0.55 }),
-    one('bolster', 171.4, SHORE, 2.2), one('bolster', 222.6, SHORE, 1.4),
+    one('bolster', 171.4, SHORE, 2.2), one('bolster', 231.4, SHORE, 1.4),
   ],
   signs: [{ x: 7, y: SHORE, text: 'Stand at the foot and it sails.' }, { x: 40.2, y: SHORE, text: 'It will wait for you. Beds do.' }, { x: 111.6, y: 5.2, text: 'Somebody was in the middle of a tune.' }],
 };
