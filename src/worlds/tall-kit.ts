@@ -7,7 +7,7 @@ import type { Solid } from '../level';
 export type P3 = [number, number, number];
 export interface Bags { /** what casts shadows */ firm: Chunks; /** thin things the light comes through; they sway */ thin: Chunks; /** behind everything, in the haze */ far: Chunks; /** shines by itself */ glow: Chunks; glows: Glows; /** where dew sits: x, y, z, radius */ dew: number[][] }
 /** The colours of a place. */
-export interface Theme { /** blades of grass, from the foot up */ blade: [number, number][]; soil: number[]; moss: [number, number]; pebble: number[]; stem: number; vein: number; petal: number[]; heart: number }
+export interface Theme { /** colours of the leaves he stands on, where they are not those of the grass */ leaf?: [number, number][]; /** blades of grass, from the foot up */ blade: [number, number][]; soil: number[]; moss: [number, number]; pebble: number[]; stem: number; vein: number; petal: number[]; heart: number }
 const T0 = V(0, 0, 0), T1 = V(0, 0, 0), T2 = V(0, 0, 0), Q = new THREE.Color(), Q2 = new THREE.Color();
 export const mixc = (out: THREE.Color, a: THREE.ColorRepresentation, b: THREE.ColorRepresentation, k: number) => out.set(a).lerp(Q2.set(b), clamp(k, 0, 1));
 
@@ -34,10 +34,10 @@ export function meadow(m: Mesher, x0: number, x1: number, y: (x: number) => numb
 
 /** A leaf one can stand on: dead flat over the span, its stalk going back into the thicket. */
 export function broadLeaf(m: Mesher, firm: Mesher, o: Solid, th: Theme, seed: number, to?: P3) {
-  const w = o.w, top = o.y + o.h, cx = o.x + w / 2, dir = h1(seed) < 0.5 ? -1 : 1, L = w / 2 + 0.55, c = th.blade[Math.floor(h1(seed + 2) * th.blade.length)];
+  const w = o.w, top = o.y + o.h, cx = o.x + w / 2, dir = h1(seed) < 0.5 ? -1 : 1, L = w / 2 + 0.55, set = th.leaf ?? th.blade, c = set[Math.floor(h1(seed + 2) * set.length)];
   const half = (t: number) => (0.5 + Math.min(1.5, 0.35 + w * 0.2) * Math.pow(Math.sin(Math.PI * clamp(0.1 + t * 0.86, 0, 1)), 0.7)) * smoothstep(1.04 - t, 0, 0.22);
   sheet(m, 22, 10, (t, v) => { const s = v * 2 - 1, k = half(t), e = Math.max(0, Math.abs(s) - 0.35) / 0.65, over = Math.max(0, Math.abs((t * 2 - 1) * L) - w / 2), wave = 0.05 * Math.sin(t * 40) * e; return [cx + dir * (t * 2 - 1) * L, top + 0.01 - (s > 0 ? 0.32 : 0.1) * e * e - over * over * 0.5 + wave * (s > 0 ? 1 : 0), -0.25 + s * k]; },
-    (t, v, o2) => { const s = v * 2 - 1, rib = Math.abs(((t * 9 + Math.abs(s) * 1.6) % 1) - 0.5) * 2; mixc(o2, c[0], c[1], 0.45 + 0.4 * Math.abs(s)); if (rib > 0.78 || Math.abs(s) < 0.09) o2.lerp(Q2.set(th.vein), 0.6); }, undefined, dir > 0);
+    (t, v, o2) => { const s = v * 2 - 1, rib = Math.abs(((t * 9 + Math.abs(s) * 1.6) % 1) - 0.5) * 2; mixc(o2, c[0], c[1], 0.45 + 0.4 * Math.abs(s)); if (rib > 0.78 || Math.abs(s) < 0.09) o2.lerp(Q2.set(th.vein), 0.6); /* a darker hem, so that its edge shows against the light */ if (Math.abs(s) > 0.8) o2.multiplyScalar(0.62); }, undefined, dir > 0);
   const e: P3 = to ?? [cx - dir * (L + 1.2 + h1(seed + 5) * 2), top - 3.5 - h1(seed + 6) * 3, -4.5]; stalk(firm, [[cx + dir * w * 0.36, top - 0.13, -0.25], [cx - dir * w * 0.3, top - 0.16, -0.28], [cx - dir * L, top - 0.3, -0.5], [lerp(cx - dir * L, e[0], 0.6), lerp(top, e[1], 0.35), e[2] * 0.55], e], 0.05, 0.17, th.stem, 18);
 }
 /** A round stalk through points; thickness from first to last. */

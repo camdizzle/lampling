@@ -16,14 +16,16 @@ soft(89, -3.4, 3); leaf(92.5, 97, -3.4); soft(100.5, -3, 3); leaf(104, 107.5, -3
 // 4. The worm's gallery: a floor over a floor.
 leaf(122.6, 126, 0.7); block(127, 150, 3.2, 1.4, 'root'); soft(133, -2, 3.8); ground(138, 160, -4, 6); soft(146, -4, 5.8, 2); soft(141, 3.2, 3);
 // 5. Drips that come and go, then up to the light.
-shutter(162.5, 166, -3, 4, 0.72, 0); shutter(169, 172.5, -2, 4, 0.72, 0.7); soft(176, -2, 3.2); ground(174.4, 188, -2, 8); block(188, 194, 0.4, 9, 'earth'); ground(194, 230, 2.4, 11);
+shutter(162.5, 166, -3, 4, 0.72, 0); shutter(169, 172.5, -2, 4, 0.72, 0.7); soft(176, -2, 3.2); ground(174.4, 188, -2, 8); block(188, 194, 0.4, 9, 'earth'); ground(194, 204, 2.4, 11);
+// 6. The last dig: two walls in one leap over the dark, a clod to stand on, and one more, thicker.
+soft(207.5, 2, 3.8); soft(211.5, 2, 3.8); leaf(214, 219, 2.4); soft(223, 2.4, 3.4, 2); ground(226.5, 250, 2.4, 11);
 export const roots: LevelData = {
   ...none4(), id: 'roots', name: 'Under the Lawn', line: 'It is just as tall on the other side.', start: { x: 0, y: 0 }, solids, waters, floor: -14,
-  blooms: pts([[5, 0], [21, -4], [40, -4], [70, -4], [94.5, -3.4], [125, -2], [142, -4], [156, -4], [181, -2], [200, 2.4], [211, 2.4]]), posts: pts([[42.4, -4], [81, -4], [124, -2], [158, -4]].map(p => p as [number, number])),
-  motes: [...line(27.5, 32, -3, 3), ...line(48, 62, -6.4, 6), ...arc(50.8, 53.8, 0, 0.8, 3), ...line(87, 92, -1.8, 3), ...line(98.8, 104, -1.4, 3), ...arc(109, 119, 2.8, 1, 5), ...line(129, 139, 4.2, 4), ...arc(166.2, 169, -0.8, 0.8, 3), ...line(202, 208, 3.4, 4)],
-  relics: pts([[55, -7], [146.8, 4.4], [114, 4.6]]), goal: { x: 220, y: 2.4 },
+  blooms: pts([[5, 0], [21, -4], [40, -4], [70, -4], [94.5, -3.4], [125, -2], [142, -4], [156, -4], [181, -2], [197.5, 2.4], [217, 2.4], [233, 2.4]]), posts: pts([[42.4, -4], [81, -4], [124, -2], [158, -4], [200.5, 2.4]].map(p => p as [number, number])),
+  motes: [...line(27.5, 32, -3, 3), ...line(48, 62, -6.4, 6), ...arc(50.8, 53.8, 0, 0.8, 3), ...line(87, 92, -1.8, 3), ...line(98.8, 104, -1.4, 3), ...arc(109, 119, 2.8, 1, 5), ...line(129, 139, 4.2, 4), ...arc(166.2, 169, -0.8, 0.8, 3), ...line(206, 213.4, 4, 4), ...line(221.4, 226, 4, 3)],
+  relics: pts([[55, -7], [146.8, 4.4], [114, 4.6]]), goal: { x: 241, y: 2.4 },
   spawns: [
-    { kind: 'snuffer', x: 31, y: -4, range: 1.6 }, { kind: 'snuffer', x: 73, y: -4, range: 1.6 }, { kind: 'moth', x: 105.8, y: 0.8, range: 0.8 }, { kind: 'ticker', x: 130, y: -2, range: 1.8 }, { kind: 'snuffer', x: 151.8, y: -4, range: 2, big: 2 }, { kind: 'snuffer', x: 185.5, y: -2, range: 1.6 }, { kind: 'snuffer', x: 205, y: 2.4, range: 2.6, big: 2 },
+    { kind: 'snuffer', x: 31, y: -4, range: 1.6 }, { kind: 'snuffer', x: 73, y: -4, range: 1.6 }, { kind: 'moth', x: 105.8, y: 0.8, range: 0.8 }, { kind: 'ticker', x: 130, y: -2, range: 1.8 }, { kind: 'snuffer', x: 151.8, y: -4, range: 2, big: 2 }, { kind: 'snuffer', x: 185.5, y: -2, range: 1.6 }, { kind: 'snuffer', x: 236, y: 2.4, range: 1.6, big: 2 },
   ],
   signs: [{ x: 19.2, y: -4, text: 'Soft earth. Dash right through it.' }, { x: 83, y: -4, text: 'Digging gives you your dash back, also in the air.' }],
 };
