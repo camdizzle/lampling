@@ -7,11 +7,11 @@ const { solids, leaf, block, cloud } = airyKit();
 const deck = (x0: number, x1: number, top: number, h: number) => block(x0, x1, top, h, 'iron'), gun = (x: number, y: number, way: 1 | -1, range: number, every = 3.4, phase = 0, over = 0) => ({ kind: 'gun' as const, x, y, way, range, every, phase, over });
 cloud(-14, 14, 0, 4);
 // 1. The bow.
-deck(17.5, 34, 1, 3); deck(34, 38, 3, 5); deck(41.5, 56, 1.6, 3.6); leaf(44, 48, 4.8);
+deck(17.5, 34, 1, 3); deck(34, 38, 3, 5); deck(41.5, 56.8, 1.6, 3.6); leaf(44, 48, 4.8);
 // 2. Between the funnels.
-deck(59.5, 64, 3, 4); deck(67.5, 72, 4.6, 5); deck(75.5, 90, 3.4, 5); deck(82, 85, 5.6, 2.2); leaf(92.5, 96, 5.4); leaf(98.5, 102, 7);
+deck(59.5, 64, 3, 4); deck(67.5, 72, 4.6, 5); deck(75.5, 90, 3.4, 5); deck(82, 85, 5.6, 2.2); leaf(92.5, 96, 5.4); leaf(98.2, 102.5, 7);
 // 3. The long deck, under fire from both ends.
-deck(104.5, 128, 5, 6); deck(113, 116, 7.2, 2.2); leaf(118, 122, 8.4); leaf(131, 134.5, 6); leaf(137.5, 141, 7);
+deck(104.5, 128, 5, 6); deck(113, 116, 7.2, 2.2); leaf(118, 122, 8.4); leaf(130.8, 134.9, 6); leaf(137.3, 141.4, 7);
 // 4. The stern, and the hatch to her cabin.
 deck(143.5, 166, 5.4, 6); deck(156, 159, 7.6, 2.2); deck(166, 216, 5.4, 8);
 export const flatiron: LevelData = {
