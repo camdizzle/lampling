@@ -20,9 +20,9 @@ beforeEach(() => useLevel(index));
 
 describe('downs: the data', () => {
   it('has what the level needs', () => {
-    expect(L.own).toBe(true); expect([L.world, L.dashFromStart, L.relics.length, L.posts.length]).toEqual([undefined, true, 3, 3]); expect(L.spawns.filter(s => s.kind === 'snuffer')).toHaveLength(9); expect(L.spawns.filter(s => s.kind === 'moth')).toHaveLength(2);
+    expect(L.own).toBe(true); expect([L.world, L.dashFromStart, L.relics.length, L.posts.length]).toEqual([undefined, true, 3, 4]); expect(L.spawns.filter(s => s.kind === 'snuffer')).toHaveLength(9); expect(L.spawns.filter(s => s.kind === 'moth')).toHaveLength(2);
     expect(L.signs.length).toBeLessThanOrEqual(4); for (const s of [...L.signs.map(k => k.text), L.line]) { expect(s.length).toBeLessThanOrEqual(70); expect(s).not.toMatch(/[\u2013\u2014]/); }
-    expect(L.goal.x - L.start.x).toBeLessThan(230);
+    expect(L.goal.x - L.start.x).toBeLessThan(255);
   });
   it('breathes in 4 seconds, and once in 6, always on a whole second', () => { for (const o of HILLS) { expect([4, 6]).toContain(o.period); expect(o.phase! * o.period! % 1).toBe(0); expect(o.my).toBe(o.period === 6 ? 3.5 : 2); } });
   it('has nothing above a hill to be thrown against, and no hill that leaves a hole beneath it', () => { for (const o of HILLS) { for (const q of L.solids) if (q !== o && walkable(q)) expect(q.x < o.x + o.w && q.x + q.w > o.x && top(q) > top(o)).toBe(false); expect(o.y + o.my!).toBeLessThan(L.floor + 2); } });
@@ -42,7 +42,7 @@ describe('downs: the throw', () => {
 
 describe('downs: fair to people', () => {
   it('nobody finishes by only holding right', () => { const s = create(); for (let n = 0; n < 120 * 60; n++) step(s, { ...still, x: 1 }); expect(s.won).toBe(false); });
-  it('standing at any post is safe', () => { for (let p = -1; p < 3; p++) for (const t of [0, 1.3, 2.9, 5]) { const q = p < 0 ? L.start : L.posts[p], s = put(q.x, q.y, t, { post: p }); for (let n = 0; n < 1700; n++) step(s, still); expect(s.hp).toBe(3); } });
+  it('standing at any post is safe', () => { for (let p = -1; p < L.posts.length; p++) for (const t of [0, 1.3, 2.9, 5]) { const q = p < 0 ? L.start : L.posts[p], s = put(q.x, q.y, t, { post: p }); for (let n = 0; n < 1700; n++) step(s, still); expect(s.hp).toBe(3); } });
   it('standing on a hill for a minute is safe and smooth, and lifts to its full height', () => { for (const o of HILLS) { const s = on(o, 0, o.x + 1); s.enemies.forEach(e => { e.alive = false; }); let y = s.y, hi = 0; for (let n = 0; n < 7200; n++) { step(s, still); expect(Math.abs(s.y - y)).toBeLessThan(0.02); y = s.y; hi = Math.max(hi, y); expect(s.grounded).toBe(true); } expect(hi).toBeCloseTo(o.y + o.h + o.my!, 2); expect(s.hp).toBe(3); } });
   // No timing on the main road: a running jump without the dash lands, whenever, even if pressed 1.3 units early or just off the edge.
   it.each(GAPS.map(([a, b]) => [a.x + a.w, b.x, a, b] as const))('from %d to %d a plain jump always does', (x0, x1, a, b) => {
@@ -56,6 +56,12 @@ describe('downs: fair to people', () => {
   it('in the breath of the hill in front of him he is never crushed, pushed or shut in', () => { for (const x of [72.8, 82, 102]) { const s = put(x, -1, 0, { post: 0 }); s.enemies.forEach(e => { e.alive = false; }); for (let n = 0; n < 960; n++) { step(s, { ...still, x: n % 240 < 120 ? 1 : -1 }); expect(s.hp).toBe(3); } } });
   // The dustmoth beside the climb is there to be seen, not to knock down everybody who simply jumps.
   it('the leap from the second line to the third is free of the moth most of the time, however long the button is held', () => { for (const hold of [26, 34, 44, 60]) { let hit = 0, all = 0; for (let t = 0; t < 12; t += 0.35) for (const early of [0.1, 0.6, 1.1, 1.6]) { all++; const s = put(94, 7.2, t); let j = 0; for (let n = 0; n < 200 && s.hp > 2; n++) { if (!j && s.x > 97.35 - early) j = 1; step(s, { x: 1, jump: j > 0 && j++ <= hold, dash: false }); if (j && s.grounded && s.x > 99) break; } hit += +(s.hp < 3); if (s.hp > 2) expect(s.y).toBeCloseTo(8.7); } expect(hit / all, `held for ${hold} steps`).toBeLessThan(0.2); } });
+  // The terraces: the only place where the breath is needed, and there nothing can go wrong.
+  it.each([[201.5, 205, 4.5], [213.5, 217, 7.5]])('the hill at %d carries him up the step at %d, and only awake', (x, edge, y) => {
+    const o = HILLS.find(h => x > h.x && x < h.x + h.w)!; expect(y - o.y - o.h).toBeGreaterThan(3.6); let ok = 0;
+    for (let t = 0; t < 4; t += 0.1) { const s = on(o, 12 + t, edge - 2); s.enemies.forEach(e => { e.alive = false; }); let hold = 0, rest = 0; for (let n = 0; n < 120 * 8 && !(s.grounded && s.x > edge); n++) { if (hold) { if (!--hold) rest = 14; } else if (rest) rest--; else if (s.grounded) hold = 40; step(s, { x: s.x > edge ? 0 : 1, jump: hold > 0 && s.x <= edge, dash: false }); } expect(s.hp).toBe(3); expect(s.y).toBeCloseTo(y); ok++; }
+    expect(ok).toBeGreaterThanOrEqual(40);
+  });
   it('whoever steps off a line lands on the road', () => { for (const l of LINES) for (const dir of [-1, 1]) for (const t of [0, 1.7, 3.1]) { const s = put(l.x + l.w / 2, top(l), t); s.enemies.forEach(e => { e.alive = false; }); for (let n = 0; n < 300; n++) step(s, { ...still, x: s.y > top(l) - 0.1 || s.y > 3.6 ? dir : 0 }); expect(s.hp).toBe(3); expect(s.grounded).toBe(true); } });
 });
 
@@ -92,7 +98,7 @@ function person(k: Person, limit = 260) {
 describe('downs: for people who are late, and never dash or use the breath', () => {
   const many = (k: Omit<Person, 'seed'>, n = 16) => { const all = Array.from({ length: n }, (_, i) => person({ ...k, seed: i + 1 })), mean = (f: (p: (typeof all)[0]) => number) => all.reduce((a, p) => a + f(p), 0) / n; return { all, time: all.map(p => p.time).sort((a, b) => a - b)[n >> 1], hits: mean(p => p.hits.length), falls: mean(p => p.falls), blooms: mean(p => p.blooms) }; };
   it.each([
-    ['who runs on, 0.25 s late', { late: 0.25 }, 28, 36], ['who runs on, 0.4 s late', { late: 0.4 }, 28, 36], ['who stops and looks, 0.25 s late', { late: 0.25, looks: true }, 35, 45], ['who stops and looks, 0.4 s late', { late: 0.4, looks: true }, 35, 45],
+    ['who runs on, 0.25 s late', { late: 0.25 }, 32, 42], ['who runs on, 0.4 s late', { late: 0.4 }, 32, 42], ['who stops and looks, 0.25 s late', { late: 0.25, looks: true }, 42, 54], ['who stops and looks, 0.4 s late', { late: 0.4, looks: true }, 42, 54],
     ['who tries every hill and reads', { late: 0.4, looks: true, curious: true }, 55, 80], ['who is clumsy', { late: 0.4, sloppy: true }, 30, 80],
   ] as const)('%s: all finish, and hardly get hurt', (_, k, lo, hi) => {
     const r = many(k); expect(r.all.every(p => p.won)).toBe(true); expect(r.time).toBeGreaterThan(lo); expect(r.time).toBeLessThan(hi); expect(r.hits).toBeLessThan(0.5); expect(r.falls).toBeLessThan('sloppy' in k ? 6 : 1); expect(r.blooms).toBeGreaterThan(15.5);

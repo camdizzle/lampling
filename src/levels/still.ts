@@ -15,7 +15,9 @@ ice(111, 126, 0.6); const h = frost(116, 0.6), h2 = frost(118, 0.6), h3 = frost(
 // 4. Up the wall of blocks.
 ice(129, 146, 0.6); const i1 = frost(136, 0.6), i2 = frost(138, 0.6), i3 = frost(138, 2.6), i4 = frost(140, 0.6), i5 = frost(140, 2.6), i6 = frost(140, 4.6); sheet(145.4, 150, 7.4); ice(152.6, 166, 5.4, 13);
 // 5. The arm that throws, and what is above it.
-whirl(169.6, 5.6, 4.4, 4.2, 0, 22); sheet(173.4, 178, 11); ice(180.6, 192, 9.6, 18); snow(192, 234, 9.6, 18);
+whirl(169.6, 5.6, 4.4, 4.2, 0, 22); sheet(172.6, 178.4, 11); ice(180.6, 192, 9.6, 18); snow(192, 234, 9.6, 18);
+// Melted ice stays melted: these are the ways up for whoever has melted the steps (relic 2, the wall), and a floor under the arm for whoever misses it.
+sheet(97, 99.4, 5.2); sheet(142.4, 145, 3.4); sheet(147, 150, 5.2); sheet(167.4, 176, 2.4);
 export const still: LevelData = {
   ...none6(), id: 'still', name: 'Where It All Stopped', line: 'Somebody was about to say something.', start: { x: 0, y: 0 }, solids,
   blooms: pts([[6, 0], [27.4, 0], [60, 0], [75.5, 1.8], [89.4, 2.4], [105.6, 2.4], [113.4, 0.6], [131.4, 0.6], [147.7, 7.4], [162, 5.4], [184, 9.6], [197, 9.6], [211, 9.6]]), posts: pts([[28.8, 0], [58, 0], [107, 2.4], [130, 0.6], [155, 5.4], [194, 9.6]]),

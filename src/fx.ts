@@ -11,7 +11,7 @@ export class Fx {
   private p = new Float32Array(N * 3); private c = new Float32Array(N * 3); private a = new Float32Array(N * 2);
   private v = new Float32Array(N * 3); private life = new Float32Array(N); private max = new Float32Array(N).fill(1); private g = new Float32Array(N); private size = new Float32Array(N); private drag = new Float32Array(N);
   private petals = new Petals();
-  private next = 0; private col = new THREE.Color(); private trail = 0; private mat: THREE.ShaderMaterial;
+  private next = 0; /** Something glows, or did in the last picture. */ private lit = true; private col = new THREE.Color(); private trail = 0; private mat: THREE.ShaderMaterial;
   constructor() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.p, 3).setUsage(THREE.DynamicDrawUsage));
@@ -28,7 +28,7 @@ export class Fx {
   /** Pixel height of the view divided by twice tan(fov/2). */
   resize(k: number) { this.mat.uniforms.uH.value = this.petals.size.value = k; }
   add(x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number, size: number, color: number, g = 0, bright = 1.6, drag = 1.5) {
-    const i = this.next; this.next = (i + 1) % N;
+    const i = this.next; this.next = (i + 1) % N; this.lit = true;
     this.p.set([x, y, z], i * 3); this.v.set([vx, vy, vz], i * 3); this.life[i] = this.max[i] = life; this.size[i] = size; this.g[i] = g; this.drag[i] = drag;
     this.col.set(color).multiplyScalar(bright); this.c.set([this.col.r, this.col.g, this.col.b], i * 3);
   }
@@ -111,17 +111,20 @@ export class Fx {
   update(s: State, f: Frame) {
     this.trail += f.dt;
     if (this.trail > 0.03 && s.hasDash) { this.trail = 0; const d = s.dashT > 0; if (d || Math.random() < 0.35) for (let i = 0; i < (d ? 5 : 1); i++) this.add(f.hx + (Math.random() - 0.5) * 0.4, f.hy + 0.3 + Math.random() * 0.7, -0.1, d ? -s.dashDir * 2 : 0, 0.7, 0, d ? 0.5 : 0.7, d ? 0.26 : 0.09, i & 1 ? 0xffc25a : 0xff7f5c); }
+    this.petals.update(f.dt, f.time); if (!this.lit) return; // nothing to move, to send to the graphics card or to draw
+    this.lit = false;
     for (let i = 0; i < N; i++) {
       if (this.life[i] <= 0) { this.a[i * 2] = this.a[i * 2 + 1] = 0; continue; }
-      this.life[i] -= f.dt; const k = Math.max(0, this.life[i] / this.max[i]), dr = Math.exp(-this.drag[i] * f.dt), j = i * 3;
+      this.lit = true; this.life[i] -= f.dt; const k = Math.max(0, this.life[i] / this.max[i]), dr = Math.exp(-this.drag[i] * f.dt), j = i * 3;
       this.v[j] *= dr; this.v[j + 1] = this.v[j + 1] * dr + this.g[i] * f.dt; this.v[j + 2] *= dr;
       this.p[j] += this.v[j] * f.dt; this.p[j + 1] += this.v[j + 1] * f.dt; this.p[j + 2] += this.v[j + 2] * f.dt;
       this.a[i * 2] = Math.min(1, k * 2); this.a[i * 2 + 1] = this.size[i] * (0.4 + 0.6 * k) * 1.6;
     }
-    this.petals.update(f.dt, f.time);
+    // An empty range and not `visible`, so that the shader is still built before play.
+    this.points.geometry.setDrawRange(0, this.lit ? Infinity : 0);
     for (const n of ['position', 'color', 'aa']) this.points.geometry.attributes[n].needsUpdate = true;
   }
-  clear() { this.life.fill(0); this.petals.clear(); }
+  clear() { this.life.fill(0); this.lit = true; this.petals.clear(); }
 }
 const PETALS = 34, TINTS = [0x3a52d0, 0x8a4fd6, 0xd8489c, 0x27a5c4];
 /** Petals that tumble down. Painted, not glowing, because light alone cannot be seen on blank paper; drawn only while some are falling. */

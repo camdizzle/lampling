@@ -13,6 +13,20 @@ import { wendView } from './sim-wend';
 import type { Look } from './contracts';
 
 export type Quality = 0 | 1 | 2;
+/** What Auto found out on earlier visits: for each world the setting that was needed, and when. After a week it tries again. */
+const AUTO = 'lampling.auto', WEEK = 7 * 864e5;
+function recall(): Record<string, [Quality, number]> {
+  const out: Record<string, [Quality, number]> = {};
+  try {
+    for (const [w, v] of Object.entries(JSON.parse(localStorage.getItem(AUTO) ?? '{}') ?? {})) {
+      if (Array.isArray(v) && (v[0] === 0 || v[0] === 1) && Math.abs(Date.now() - v[1]) < WEEK) out[w] = [v[0], v[1]];
+    }
+  } catch { /* no storage, or not ours: begin afresh */ }
+  return out;
+}
+function remember(world: number, q: Quality | null) {
+  try { const all = recall(); if (q === null || q === 2) delete all[world]; else all[world] = [q, Date.now()]; localStorage.setItem(AUTO, JSON.stringify(all)); } catch { /* private window */ }
+}
 const mix = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp, T16 = Math.tan((16 * Math.PI) / 180), c = (h: number) => new THREE.Color(h);
 const grade = {
   uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uHurt: { value: 0 }, uDawn: { value: 0 }, uCorner: { value: 0.62 } },
@@ -38,6 +52,7 @@ export class Stage {
   private calm = matchMedia('(prefers-reduced-motion: reduce)').matches; private auto = true; private slow = 0; private avg = 16; private was = 0; private trial = 0; private capped = false; private hang = 0;
   /** Auto remembers for each world how high it could go, and the fastest steady frame time this display has shown lately. */
   private kept: Quality[] = []; private place = 0; private onMap = false; private best = 99; private seen = 0; private off = 0;
+  private asked = false; private size = { w: 0, h: 0, pr: 0 };
   /** Something changed since the last picture. */
   stale = true;
   constructor(canvas: HTMLCanvasElement) {
@@ -55,6 +70,9 @@ export class Stage {
     this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.55, 0.7, 0.85); this.grade = new ShaderPass(grade);
     this.composer.addPass(new RenderPass(this.scene, this.camera)); this.composer.addPass(this.bloom); this.composer.addPass(new OutputPass()); this.composer.addPass(this.grade);
     addEventListener('resize', () => this.resize());
+    // When a phone is turned, Safari may still give the old size at first, so look again a little later. Pinching is no new size.
+    const settle = () => { this.resize(); for (const ms of [120, 400, 900]) setTimeout(() => this.resize(), ms); };
+    addEventListener('orientationchange', settle); window.visualViewport?.addEventListener('resize', () => { if (Math.abs(visualViewport!.scale - 1) < 0.01) this.resize(); });
   }
   /** Painted for the first picture and not before, so that the title's words need not wait for it. Lives only on the graphics card, so it is painted again if the browser drops and restores the context. */
   private paintRoom() {
@@ -66,7 +84,11 @@ export class Stage {
         c+=vec3(3.2,2.7,2.2)*smoothstep(.93,.97,dot(p,normalize(vec3(-.5,.7,.5)))); gl_FragColor=vec4(c,1.); }` })));
     const pm = new THREE.PMREMGenerator(r); this.scene.environment = pm.fromScene(env, 0.03).texture; this.scene.environmentIntensity = 0.55; pm.dispose();
   }
-  setQuality(q: Quality | 'auto') { this.auto = q === 'auto'; this.capped = false; this.kept = []; this.afresh(); this.apply(q === 'auto' ? 2 : q); }
+  setQuality(q: Quality | 'auto') { this.auto = q === 'auto'; this.capped = false; this.kept = [];
+    // The first call only restores the player's setting. Choosing Auto again later means: try once more from the top.
+    if (this.auto) { if (this.asked) try { localStorage.removeItem(AUTO); } catch { /* private window */ } else for (const [w, [k]] of Object.entries(recall())) this.kept[+w] = k; }
+    this.asked = true; this.afresh(); this.apply(q === 'auto' ? this.kept[this.place] ?? 2 : q);
+  }
   private afresh() { this.trial = this.slow = this.hang = this.seen = this.off = 0; this.avg = 16; }
   /** Call on entering a level or a map. In Auto, one heavy world does not leave the other blurred. */
   enter(world: number, map: boolean) {
@@ -78,12 +100,13 @@ export class Stage {
     const size = q === 2 ? 2048 : 1024;
     if (this.key.shadow.mapSize.x !== size) { this.key.shadow.mapSize.set(size, size); this.key.shadow.map?.dispose(); this.key.shadow.map = null; }
     this.composer.renderTarget2.samples = q === 0 ? 0 : 4; this.composer.renderTarget1.dispose(); this.composer.renderTarget2.dispose();
-    this.bloom.enabled = true; this.resize(); this.onQuality(q);
+    this.bloom.enabled = true; this.stale = true; this.resize(); this.onQuality(q);
   }
   resize() {
-    this.stale = true;
-    const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight), pr = Math.min(devicePixelRatio, [0.8, 1.15, 1.75][this.quality]);
-    this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(pr); this.composer.setSize(w, h);
+    const r = this.renderer, was = this.size, w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
+    const pr = Math.min(devicePixelRatio, [0.8, 1.15, 1.75][this.quality], r.capabilities.maxTextureSize / Math.max(w, h));
+    if (w === was.w && h === was.h && pr === was.pr) return; // setting even the same size clears the canvas and makes it anew
+    this.stale = true; r.setDrawingBufferSize(w, h, pr); if (pr !== was.pr) this.composer.setPixelRatio(pr); this.composer.setSize(w, h); this.size = { w, h, pr };
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     this.dist = Math.max(19.5, 13.5 / (2 * T16 * this.camera.aspect)); this.pxScale = (h * pr) / (2 * T16);
   }
@@ -116,11 +139,15 @@ export class Stage {
     this.avg = mix(this.avg, ms, 0.04); if (++this.seen >= 150) this.best = this.seen === 150 && this.onMap ? this.avg : Math.min(this.best, this.avg); this.slow = this.avg > 23 ? this.slow + 1 : 0;
     const at30 = (a: number) => Math.abs(a - 33.3) < 1.5;
     // Even a map on a lower setting runs at an even 30: the display itself is held back, as when a phone saves power. Give the picture back.
-    if (this.onMap && this.seen === 150 && this.quality < 2 && at30(this.avg)) { this.capped = true; this.apply(2); return; }
+    if (this.onMap && this.seen === 150 && this.quality < 2 && at30(this.avg)) { this.capped = true; remember(this.place, null); this.apply(2); return; }
     // A capped display runs at an even 30. One that stays slower or faster than that is not capped after all.
     if (this.capped && (this.off = this.avg > 38 || this.avg < 25 ? this.off + 1 : 0) > 90) { this.capped = false; this.off = this.slow = 0; }
     // Still exactly 30 a second after a drop, and never seen to do better: the display is capped, so give the picture back.
-    if (this.trial > 0 && --this.trial === 0 && at30(this.was) && at30(this.avg) && this.best > 25) { this.capped = true; this.apply((this.quality + 1) as Quality); return; }
+    if (this.trial > 0 && --this.trial === 0) {
+      const same = at30(this.was) && at30(this.avg);
+      if (same && this.best > 25) { this.capped = true; this.apply((this.quality + 1) as Quality); return; }
+      if (!same) remember(this.place, this.quality); // an even 30 before and after may be the display and not this world, so that is not kept for the next visit
+    }
     if (!this.capped && this.slow > 100 && this.quality > 0) { this.was = this.avg; this.trial = 95; this.slow = 0; this.apply((this.quality - 1) as Quality); }
   }
   /** Builds every shader the visible groups need, so none is compiled in the middle of play. */

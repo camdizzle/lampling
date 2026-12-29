@@ -47,7 +47,7 @@ export function stepVigil(s: State, v: VigilState, dt: number, emit: (type: 'bos
     }
     v.wait += dt;
     if (v.dusk >= VIGIL.need[r]) { v.beside = 0; go('yawn'); }
-    else if (v.wait >= VIGIL.every[r]) { v.wait = 0; v.px = s.x; go('tilt'); emit('boss-aim', v.px, a.y); }
+    else if (v.wait >= VIGIL.every[r]) { v.wait = 0; /* never past the edge of his floor: the post and its sign are out of reach */ v.px = Math.max(a.x0, Math.min(a.x1, s.x)); go('tilt'); emit('boss-aim', v.px, a.y); }
   } else if (v.mode === 'tilt') {
     if (v.t >= VIGIL.tilt) { emit('boss-swoop', v.px, a.y); hit = Math.abs(s.x - v.px) < VIGIL.reach && s.y < a.y + 2.4; go('stuck'); }
   } else if (v.mode === 'stuck') { if (v.t >= VIGIL.stuck) go('watch'); }

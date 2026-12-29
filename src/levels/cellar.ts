@@ -21,8 +21,10 @@ export const cellar: LevelData = {
   relics: pts([[33, 13.2], [84.4, 7], [132, 0.6]]), goal: { x: 225, y: 2.2 },
   thorns: [pins(67, 82, 6), pins(87, 97.4, 6)],
   spawns: [
-    { kind: 'flail', x: 27, y: 1.8, range: 2, every: 4.2 }, { kind: 'snuffer', x: 15, y: 0, range: 3.4 }, { kind: 'flail', x: 47, y: 13.4, range: 2.2, every: 4.6 }, { kind: 'steam', x: 73.9, y: 5, range: 0, over: 8, every: 3 }, { kind: 'steam', x: 88, y: 5, range: 0, over: 8, every: 3, phase: 0.5 },
-    { kind: 'flail', x: 107, y: 11.2, range: 2.2, every: -4.2 }, { kind: 'steam', x: 124, y: 13, range: 0, down: true, over: 12, every: 3.2 }, { kind: 'press', x: 149, y: 6.4, range: 1.4, over: 6.4 }, { kind: 'flail', x: 157, y: 2, range: 2.2, every: 4 },
+    { kind: 'flail', x: 27, y: 1.8, range: 2.2, every: 3.5 }, { kind: 'snuffer', x: 15, y: 0, range: 3.4 }, { kind: 'flail', x: 47, y: 13.4, range: 2.2, every: 3.8 }, { kind: 'steam', x: 73.9, y: 5, range: 0, over: 8, every: 2.7 }, { kind: 'steam', x: 80.9, y: 5, range: 0, over: 8, every: 2.7, phase: 0.33 }, { kind: 'steam', x: 88, y: 5, range: 0, over: 8, every: 2.7, phase: 0.66 },
+    { kind: 'flail', x: 107, y: 11.2, range: 2.5, every: -3.5 }, { kind: 'steam', x: 124, y: 13, range: 0, down: true, over: 12, every: 2.7 }, { kind: 'press', x: 149, y: 6.4, range: 1.4, over: 6.4 }, { kind: 'flail', x: 157, y: 2, range: 2.2, every: 3.4 }, { kind: 'snuffer', x: 163.6, y: 0, range: 2.4 },
+    // Over the bout: a slow light. Low hops go under it anywhere, tall ones only when it is up.
+    { kind: 'flail', x: 187.5, y: 8.8, range: 2.6, every: 5 },
   ],
   signs: [{ x: 2.5, y: 0, text: 'The summer was kept here, in straw. Now it is the other way round.' }, { x: 173.4, y: 2.2, text: 'It is Old Starch. They forgot him on the line, and it froze.' }],
   boss: { who: 'starch', x0: 178, x1: 197, y: 2.2, lamps: [] }, starch: 'walks',

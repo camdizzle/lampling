@@ -13,7 +13,7 @@ import type { Kit } from './audio-noon-fx';
 import type { Score } from './audio-pieces';
 import { chord, line, penta, spread, tune, type Chord } from './audio-score';
 import { level } from './level';
-import { heapOf, heapSince, letting, starLit } from './sim-star';
+import { heapOf, heapSince, starLit } from './sim-star';
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a), late = (t: number) => t + rnd(0, 0.009), clamp = (x: number) => Math.max(0, Math.min(1, x));
 const HS: Record<string, Chord> = {
@@ -92,7 +92,7 @@ const awake = (b: readonly boolean[]) => { let n = 0; for (const x of b) if (x) 
 function ear(): Ear {
   let on = -1, warned = -1, flying = false; const was = new Set<number>();
   return (s, _t, x, _y, to) => {
-    let up = 0, soon = -1; level.heaps?.forEach((h, g) => { const k = heapSince(s, g); if (!k) return; const a = s.noon!.x; let near = false; for (const i of heapOf(g)) if (Math.abs(level.solids[i].x + level.solids[i].w / 2 + a[i] - x) < 12) near = true; if (near) up = g + 1; if (h.stay && letting(s, g) > 0 && near) soon = g; });
+    let up = 0, soon = -1; level.heaps?.forEach((h, g) => { const k = heapSince(s, g); if (!k) return; const a = s.noon!.x; let near = false; for (const i of heapOf(g)) if (Math.abs(level.solids[i].x + level.solids[i].w / 2 + a[i] - x) < 12) near = true; if (near) up = g + 1; if (h.stay && k > h.stay - 1.5 && near) soon = g; });
     to.cue(awake(s.blooms) + 10 * up); if (soon >= 0 && warned !== soon) to.sound('creak', 0); warned = soon;
     const now = s.ride >= 0 && level.solids[s.ride].kind === 'star' ? s.ride : -1; if (now !== on && now >= 0 && was.has(now)) to.sound('raft', heapOf(level.solids[now].group!).indexOf(now)); on = now;
     for (let i = 0; i < level.solids.length; i++) if (level.solids[i].kind === 'star') { if (starLit(s, i)) was.add(i); else was.delete(i); }

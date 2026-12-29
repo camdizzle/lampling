@@ -8,7 +8,7 @@ export const SHELL_SAYS = 'The next stair is on her other side.';
 export interface Say { text?: string; gentle?: true }
 /** The sign nearest to him that he may already have read. */
 export function nearestSign(s: State) {
-  let best = -1, d = 1e9; level.signs.forEach((h, i) => { if (h.needsDash && !s.hasDash || h.x > s.x + 4) return; const k = Math.abs(h.x - s.x) + Math.abs(h.y - s.y) * 0.5; if (k < d) { d = k; best = i; } }); return best;
+  let best = -1, d = 1e9; level.signs.forEach((h, i) => { if (h.needsDash && !s.hasDash || (h.side ?? s.side) !== s.side || h.x > s.x + 4) return; const k = Math.abs(h.x - s.x) + Math.abs(h.y - s.y) * 0.5; if (k < d) { d = k; best = i; } }); return best;
 }
 export function createLost() {
   let t = 0, news = '', told = 0, turned = false, up = 0, shell = 0; const been = new Set<number>();

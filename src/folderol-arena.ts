@@ -14,6 +14,8 @@ import { HANG } from './worlds/folds-kit';
 const { x0, x1, y: Y } = ARENA, MID = (x0 + x1) / 2, HEAP = { x: x0 + 7.5, w: 2.9, h: 1.2 }, SIT = 0.02, AWAY = 1e6, damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
 /** The colour each night throws on the wood while it hangs open. */
 const POUR = [[0.10, 0.62, 0.46], [0.30, 0.50, 0.95], [0.62, 0.30, 0.95]].map(c => new THREE.Color(...(c as [number, number, number])));
+/** The breath before she runs: 0..1 over the last 0.35 s of a mode that ends in a run, times the way she will go. The pile and she lean back from it. */
+const windUp = (f: FolderolState, gentle: boolean) => { const last = f.mode === 'sway' ? sways(f, gentle) : f.mode === 'wake' ? F.gasp : f.mode === 'stare' && f.hp === 2 ? F.stare : 0; return last ? smooth(f.t, last - 0.35, last - 0.05) * (f.mode === 'sway' ? -f.dir : f.dir) : 0; };
 /** Snow that drifts out of the second night, and lint that her pile throws up. */
 class Flecks {
   o: THREE.InstancedMesh; p: number[][] = []; private d = new THREE.Object3D(); private i = 0;
@@ -44,12 +46,12 @@ export function createFolderolArena(): Extras {
   }
   function silk(s: State, f: FolderolState, fr: Frame) {
     const { dt } = fr, high = railed(f) && f.hp === 1, held = f.hp === 1 && (high || f.mode === 'climb'), wall = f.x > MID ? 1 : -1, sway = f.mode === 'sway' ? smooth(f.t, 0, 0.16) * (1 - 0.7 * smooth(f.t, sways(f, s.gentle) - 0.18, sways(f, s.gentle))) : 0, totter = Math.sin(f.t * 9.5) * Math.exp(-f.t * 0.35);
-    const bottom = 3 - f.hp, running = f.mode === 'run' ? f.v / F.run[2] : 0; tip.to = 0; tip.tick(dt);
+    const bottom = 3 - f.hp, running = f.mode === 'run' ? f.v / F.run[2] : 0, wind = windUp(f, s.gentle), press = Math.abs(wind); tip.to = 0; tip.tick(dt);
     folds.forEach((q, k) => {
       const j = k - bottom; q.m.visible = j >= 0 && f.hp > 0 && !held; if (!q.m.visible) { q.y.set(Math.max(0, j) * F.fold); q.x.set(0); q.r.set(0); return; }
       // The lowest runs on its corners. At the wall it sticks out towards the middle, and what is on it does not know which way to fall.
-      q.x.to = -f.dir * running * 0.10 * j * (1 + 0.5 * Math.sin(steps * 2 + j)) + sway * (j === 0 ? -wall * 0.62 : wall * (0.10 + 0.20 * j * totter)); q.y.to = j * F.fold + running * 0.05 * j * Math.abs(Math.sin(steps * 2 - j * 0.8)); q.r.to = f.dir * running * 0.05 * (j ? 1 : 0.3) + sway * (j === 0 ? 0 : -wall * totter * 0.10 * j);
-      q.m.position.set(f.x + q.x.tick(dt), f.y + q.y.tick(dt) - land * 0.12 * (j + 1), 0); q.m.rotation.set(0, (k - 1) * 0.05, q.r.tick(dt)); q.m.scale.set(1 + 0.06 * land, F.fold * (1 - 0.2 * land) * (1 + 0.04 * running * Math.sin(steps * 4)), 1 + 0.04 * land);
+      q.x.to = -f.dir * running * 0.10 * j * (1 + 0.5 * Math.sin(steps * 2 + j)) + sway * (j === 0 ? -wall * 0.62 : wall * (0.10 + 0.20 * j * totter)) - wind * 0.13 * j; q.y.to = j * F.fold * (1 - 0.10 * press) + running * 0.05 * j * Math.abs(Math.sin(steps * 2 - j * 0.8)); q.r.to = f.dir * running * 0.05 * (j ? 1 : 0.3) + sway * (j === 0 ? 0 : -wall * totter * 0.10 * j) + wind * 0.07 * j;
+      q.m.position.set(f.x + q.x.tick(dt), f.y + q.y.tick(dt) - land * 0.12 * (j + 1), 0); q.m.rotation.set(0, (k - 1) * 0.05, q.r.tick(dt)); q.m.scale.set(1 + 0.06 * land, F.fold * (1 - 0.2 * land) * (1 - 0.10 * press) * (1 + 0.04 * running * Math.sin(steps * 4)), 1 + 0.04 * land);
       q.s.call.value = j === 0 ? sway : 0; q.s.lit.value = lerp(1, 0.35, now.last); q.s.gait.value.set(j === 0 ? 0.55 * running : 0, steps * 2);
     });
     // The last one, in her arms, with an end that streams behind her and hangs down where she stops.
@@ -76,14 +78,14 @@ export function createFolderolArena(): Extras {
     const T = k === 2 ? 1.9 : 1.35, a = clamp(q / T, 0, 1), e = a * a * (3 - 2 * a), away = smooth(q, T * 0.72, T + 1.1), y0 = k === 2 ? o.y : o.y + 0.3; s.mesh.visible = q < T + 1.2;
     u.uAt.value.set(lerp(o.x, WIN.x + (k === 2 ? 0 : 0.4), smooth(a, 0, 0.92)), lerp(y0, Y + 5.2, e) + Math.sin(a * Math.PI) * (k === 2 ? 0.8 : 1.6), lerp(0.3, -5.4, e * e) - 6 * away); u.uSize.value.set(lerp(k === 2 ? 5.6 : 5.2, 5.0, e) * (1 + 0.6 * away), lerp(k === 2 ? 3.4 : 3.2, 3.2, e) * (1 + 0.6 * away)); u.uOpen.value = k === 2 ? 1 : smooth(q, 0, 0.5); u.uKnot.value = k === 2 ? 1 - smooth(q, 0, 0.4) : 0; u.uWind.value = 1.25; u.uTurn.value.set(0.25 * Math.sin(a * 5) * (1 - a), 0.35 * (o.x > WIN.x ? -1 : 1) * (1 - a)); u.uFade.value = 1 - smooth(q, T + 0.1, T + 1.15);
   }
-  function herself(f: FolderolState, fr: Frame) {
-    const { dt, time } = fr, g = she.group, dx = f.x - px; px = f.x; if (Math.abs(dx) < 1) steps += Math.abs(dx) * 1.9; land = Math.max(0, land - dt * 4.5); scare = Math.max(0, scare - dt * 0.75);
+  function herself(f: FolderolState, fr: Frame, gentle: boolean) {
+    const wind = windUp(f, gentle), { dt, time } = fr, g = she.group, dx = f.x - px; px = f.x; if (Math.abs(dx) < 1) steps += Math.abs(dx) * 1.9; land = Math.max(0, land - dt * 4.5); scare = Math.max(0, scare - dt * 0.75);
     const up = f.hp === 1 && (railed(f) || f.mode === 'climb'), pile = f.hp > 0 && !up && f.mode !== 'calm', top = pile ? folds[2] : null, hop = f.mode === 'wake' ? Math.abs(Math.sin(f.t * 7.5)) * 0.42 * (1 - smooth(f.t, 0.4, 1)) : 0, go = (k: keyof typeof p, to: number, rate = 12) => { p[k] = damp(p[k], to, rate, dt); };
     if (top) { const q = top.m; g.position.set(q.position.x - Math.sin(q.rotation.z) * 0.55, q.position.y + F.fold * (1 - 0.2 * land) + SIT + hop, 0); }
     else g.position.set(f.x, f.y + (f.mode === 'climb' ? 0.7 * Math.sin(Math.PI * clamp(f.t / F.climb, 0, 1)) : 0), 0);
     const last = f.hp === 0 && f.mode === 'stare', calm = f.mode === 'calm', far = calm && f.t > F.stand && f.v === 0, run = f.mode === 'run';
     p.step = steps; go('walk', up && run ? 1 : calm && f.v ? 0.55 : 0); go('sit', pile && f.mode !== 'sleep' ? 1 : 0, 9); go('cling', pile && (run || f.mode === 'sway') ? 1 : 0); go('carry', up ? 1 : 0, 14); go('hang', last && f.t < F.down - 0.1 ? 1 : 0, 14); go('fright', Math.max(f.mode === 'wake' ? 1 - smooth(f.t, 0.7, 1.1) : 0, scare, f.mode === 'sway' ? 0.55 : 0), 16); go('ease', calm ? 1 : 0, 2); go('peg', calm ? 1 : 0, 5); go('tidy', f.mode === 'sleep' ? 1 : 0, 6);
-    go('away', far ? 1 : 0, 3); go('up', far ? 0.7 : calm && !f.v ? 0.45 : last ? 0.8 : 0, 4); go('lean', f.mode === 'sway' ? -Math.sin(f.t * 9.5) * Math.exp(-f.t * 0.35) * 0.24 * (f.x > MID ? 1 : -1) : run ? -f.dir * 0.10 : 0, 14); { const under = f.hp === 3 && pile ? Math.min(Math.abs(f.x - x0 - 4.6), Math.abs(f.x - x0 - 10.4)) : 9; go('duck', 1 - smooth(under, 1.5, 2.3), 18); } go('turn', f.mode === 'sleep' ? Math.sin(time * 0.5) * 0.7 : f.mode === 'stare' && !last ? clamp((WIN.x - f.x) * 0.2, -0.8, 0.8) : f.dir * (run ? 0.95 : 0.7), 9); she.pose(time, p);
+    go('away', far ? 1 : 0, 3); go('up', far ? 0.7 : calm && !f.v ? 0.45 : last ? 0.8 : 0, 4); go('lean', (f.mode === 'sway' ? -Math.sin(f.t * 9.5) * Math.exp(-f.t * 0.35) * 0.24 * (f.x > MID ? 1 : -1) : run ? -f.dir * 0.10 : 0) + wind * 0.22, 14); { const under = f.hp === 3 && pile ? Math.min(Math.abs(f.x - x0 - 4.6), Math.abs(f.x - x0 - 10.4)) : 9; go('duck', 1 - smooth(under, 1.5, 2.3), 18); } go('turn', wind ? lerp(p.turn, Math.sign(wind) * 0.95, Math.abs(wind)) : f.mode === 'sleep' ? Math.sin(time * 0.5) * 0.7 : f.mode === 'stare' && !last ? clamp((WIN.x - f.x) * 0.2, -0.8, 0.8) : f.dir * (run ? 0.95 : 0.7), 9); she.pose(time, p);
   }
   return {
     group,
@@ -91,7 +93,7 @@ export function createFolderolArena(): Extras {
       const f = s.folderol; if (!f) return; const dt = fr.dt, n = 3 - f.hp;
       // What was pulled before (gentle mode, or a place opened in the middle) is already where it belongs; what is folded again has come back.
       for (let k = 0; k < 3; k++) { if (k >= n) { gone[k] = -1; sails[k].mesh.visible = false; } else if (gone[k] < 0) { gone[k] = AWAY; sails[k].mesh.visible = false; } }
-      herself(f, fr); silk(s, f, fr); light(f);
+      herself(f, fr, s.gentle); silk(s, f, fr); light(f);
       const fight = f.mode !== 'sleep' && f.mode !== 'calm'; now.window = damp(now.window, n > 0 ? 1 : 0, n > 0 ? 9 : 2, dt); now.blind = damp(now.blind, fight ? 1 : 0, fight ? 14 : 3, dt); now.out = damp(now.out, f.mode === 'calm' ? 1 : 0, 3, dt);
       now.first = gone[0] < 0 ? 0 : 1 - Math.pow(1 - smooth(gone[0], 1.15, 3.2), 3); const w = gone[2] < 0 ? 0 : smooth(gone[2], F.down + 2.0, F.down + 6.0); now.last = w * w; now.day = 1 - now.last; pool.r = 24 * now.last * (0.4 + 0.6 * now.last); room.set(now);
       heapUp.to = n > 1 && gone[1] > F.drop - 0.05 ? 1 : 0; if (gone[1] === AWAY || !heapUp.to) heapUp.set(heapUp.to); heapUp.tick(dt); const on = s.grounded && Math.abs(s.x - HEAP.x) < 1.6 && Math.abs(s.y - Y - HEAP.h) < 0.1; sag.to = on ? 1 : 0; sag.tick(dt); heap.visible = heapUp.x > 0.02; heap.scale.set(1 + 0.10 * (1 - heapUp.x) + 0.03 * sag.x, Math.max(0.02, HEAP.h * heapUp.x * (1 - 0.05 * sag.x)), 1); heapSilk.lit.value = lerp(1, 0.35, now.last);

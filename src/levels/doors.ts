@@ -84,7 +84,8 @@ export const doors: LevelData = {
   relics: pts([[42.9, -3.3], [98.4, 1.2], [SHADE.x, SHADE.y + 1]]),
   boss: ARENA.boss ?? { who: 'wend', x0: 214, x1: 233, y: 0, lamps: [] }, wend: ARENA.wend, goal: ARENA.goal ?? { x: 232, y: 0 },
   spawns: [
-    walker('bolster', 46, 5, 2), walker('bolster', 54, 5, 1.6), walker('bolster', 85.2, 5, 1.6), walker('cup', 91, 0, 1.6),
+    // The third stays off the end of the landing over the trapdoor: whoever comes up there after a wrong door cannot see it.
+    walker('bolster', 46, 5, 2), walker('bolster', 54, 5, 1.6), walker('bolster', 83.6, 5, 1.2), walker('cup', 91, 0, 1.6),
     // Not so high that they come up through the landings over them.
     { kind: 'spoon', x: 78.4, y: 4.7, range: 0.7, over: 1.9, phase: 0.1 }, { kind: 'spoon', x: 90.2, y: 4.7, range: 0.7, over: 1.9, phase: 0.6 },
     walker('cup', 133.6, 0, 2), walker('cup', 147.4, 0, 1.8), { kind: 'brolly', x: 136.6, y: 6.4, range: 1.4 }, walker('bolster', 154.4, 0, 1.4), walker('bolster', 206, 0, 1.6),

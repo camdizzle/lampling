@@ -64,7 +64,7 @@ export const market: LevelData = {
   ],
   goal: at(194),
   spawns: [
-    cup(9, 0.9, 5), cup(20.6, 1.9), cup(34.4, 1.7), cup(40.2, 1.7), cup(45.4, 1.4), cup(68.8, 1.4), cup(72.8, 1.4), cup(76.6, 1.4), bolster(87.6, 1.2), cup(91, 1.2), cup(119.6, 1.3), cup(124.2, 1.3), cup(128.6, 1.2),
+    cup(9, 0.9, 5), cup(20.6, 1.9), cup(34.4, 1.7), cup(40.2, 1.7), cup(45.4, 1.4), cup(67.8, 1.1), cup(72.8, 1.4), cup(77.6, 1), bolster(87.6, 1.2), cup(91, 1.2), cup(120.6, 1), cup(125.6, 1), cup(130.8, 1),
     cup(156, 1.2), cup(161.7, 0.9), cup(176.6, 1.3), bolster(180.8, 1.2), { kind: 'spoon', x: 184.1, y: M.sea, range: 0.7 },
   ],
   signs: [

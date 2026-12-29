@@ -11,7 +11,7 @@ export const TEXT: BoardText = {
   squares: { X: 'A corner of the quilt' }, crossing: { X: 'Four fields are sewn together here. Somebody did it by hand.' },
   after: {
     1: 'It is dry. It smells of the whole afternoon.', 2: 'You came out clean. So did the scarf.', 3: 'Not one of them is pointing at you any more.', D: 'He has sat down. He says it was the starch.', A: 'It was yours all along, he says. He is not sure what it was.', T: 'It holds. One can go up now, and down again.',
-    4: 'They have all stopped at the same time. They are listening.', 5: 'There is one left. It is not going to burst. It has promised.', 6: 'They have gone. One of them looked back.', 7: 'It is unfolded. It was a very large tablecloth.', C: 'It has gone off the boil. He has shrunk a little.', B: 'Now and then all three agree.',
+    4: 'They have all stopped at the same time. They are listening.', 5: 'There is one left. It is not going to burst. It has promised.', 6: 'They have waited after all. One of them says it was only resting.', 7: 'It is unfolded. It was a very large tablecloth.', C: 'It has gone off the boil. He has shrunk a little.', B: 'Now and then all three agree.',
     8: 'She has found the other sock.', 9: 'You can see where it ends. There is somebody at the other end.', K: 'The sky is where it belongs. There is one crease in it, and she has left it.',
   },
   aside: (p, stop) => (stop === 'K' && p.done.has('9') && !p.done.has('K') ? 'It is getting warm here, and very flat.' : stop === 'T' && !p.done.has('T') ? 'The thread goes up from here, and up, and up.' : stop === 'start' && p.done.has('K') ? 'His hand is still there. He has nodded off with it open.' : ''),

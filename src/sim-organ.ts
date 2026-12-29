@@ -7,10 +7,11 @@
  *   unseen  nothing at all until his head bumps into it from below; from then on it is a foothold (sim.ts). */
 import { level, type Mouth, type Pipe } from './level';
 import { DT, HERO, clamp, ease, every, type Emit, type NoonState, type Rule } from './sim-base';
+import { isReed } from './sim-reed';
 import type { Input, State } from './sim';
 
 interface Organ { /** the pipe he is in, or -1; which end he went in at; seconds inside */ pipe: number; end: number; t: number; /** seconds he has asked for the mouth he is at */ hold: number; /** he has just come out, and has to let go first */ lock: boolean; /** seconds since he came out */ out: number;
-  /** seconds the stops stay pulled, the bright light lasts, until each light is there again */ stop: number; bright: number; lights: number[]; /** plugs that are out of the way */ open: boolean[];
+  /** seconds the stops stay pulled, the bright light lasts, until each light is there again */ stop: number; bright: number; lights: number[]; /** the stop pulled last */ pulled: number; /** plugs that are out of the way */ open: boolean[];
   /** vanes: which of its directions, whether he was on it, seconds since */ turn: number[]; on: boolean[]; idle: number[] }
 declare module './sim-base' { interface NoonState { organ?: Organ } }
 export const PIPE = { hold: 0.09, dip: 0.32, speed: 34, least: 0.25, most: 1, after: 0.8, wide: 0.55 };
@@ -18,7 +19,7 @@ export const BRIGHT = { lasts: 7, gentle: 9.5, back: 5, fade: 1.6, reach: 0.95 }
 export const STOP = { lasts: 8, gentle: 11, tick: 3 };
 export const KEY = { low: 12, high: 19.5 };
 export const VANE = { speed: 3.3, home: 4.5 };
-const memory = (n: NoonState): Organ => (n.organ ??= { pipe: -1, end: 0, t: 0, hold: 0, lock: false, out: 9, stop: 0, bright: 0, lights: (level.brights ?? []).map(() => 0), open: n.x.map(() => false), turn: n.x.map(() => 0), on: n.x.map(() => false), idle: n.x.map(() => 0) });
+const memory = (n: NoonState): Organ => (n.organ ??= { pipe: -1, end: 0, t: 0, hold: 0, lock: false, out: 9, stop: 0, pulled: -1, bright: 0, lights: (level.brights ?? []).map(() => 0), open: n.x.map(() => false), turn: n.x.map(() => 0), on: n.x.map(() => false), idle: n.x.map(() => 0) });
 
 /** How long the way through a pipe is, in seconds, without the two mouths. */
 const middle = (p: Pipe) => clamp(Math.hypot(p.a[0] - p.b[0], p.a[1] - p.b[1]) / PIPE.speed, PIPE.least, PIPE.most);
@@ -63,12 +64,13 @@ export const ORGANS: Rule = {
     level.brights?.forEach((p, i) => { if (!q.lights[i] && over(p.x, p.y, 0.95, 1.15)) { q.bright = s.gentle ? BRIGHT.gentle : BRIGHT.lasts; q.lights[i] = q.bright + BRIGHT.back; emit('bright-on', p.x, p.y, i); } });
     if (q.bright > 0) {
       const was = q.bright; q.bright = Math.max(0, was - dt); s.safe = Math.max(s.safe, 0.06); if (was > BRIGHT.fade && q.bright <= BRIGHT.fade) emit('bright-fade', s.x, s.y); if (!q.bright) emit('bright-off', s.x, s.y);
-      s.enemies.forEach((e, i) => { if (e.alive && !FIRM.includes(level.spawns[i].kind) && Math.abs(e.x - s.x) < BRIGHT.reach && e.y - s.y < HERO.h + 0.2 && s.y - e.y < 1.1) { e.alive = false; e.clock = 0; emit('stomp', e.x, e.y, i); } });
+      s.enemies.forEach((e, i) => { if (e.alive && !FIRM.includes(level.spawns[i].kind) && Math.abs(e.x - s.x) < BRIGHT.reach && (isReed(level.spawns[i]) && !level.spawns[i].down ? level.spawns[i].y : e.y) - s.y < HERO.h + 0.2 && s.y - e.y < 1.1) { e.alive = false; e.clock = 0; emit('stomp', e.x, e.y, i); } });
     }
     if (q.stop > 0) { const was = q.stop; q.stop = Math.max(0, was - dt); if (!q.stop) emit('stop-end', s.x, s.y); else if (q.stop < STOP.tick && Math.floor(q.stop * 2) !== Math.floor(was * 2)) emit('stop-tick', s.x, s.y); }
-    else level.stops?.forEach((p, i) => { if (Math.abs(s.x - p.x) < 0.75 && s.y - p.y > -0.1 && s.y - p.y < 0.5 && s.vy <= 0) { q.stop = s.gentle ? STOP.gentle : STOP.lasts; emit('stop-pull', p.x, p.y, i); } });
+    // Another one than the last starts the time again, so nobody is punished for being quick.
+    level.stops?.forEach((p, i) => { if ((!q.stop || q.pulled !== i) && Math.abs(s.x - p.x) < 0.75 && s.y - p.y > -0.1 && s.y - p.y < 0.5 && s.vy <= 0) { q.pulled = i; q.stop = s.gentle ? STOP.gentle : STOP.lasts; emit('stop-pull', p.x, p.y, i); } });
   },
-  back(s) { const q = s.noon!.organ!; Object.assign(q, { pipe: -1, t: 0, hold: 0, lock: true, stop: 0, bright: 0, out: 9 }); q.lights.fill(0); q.open.fill(false); },
+  back(s) { const q = s.noon!.organ!; Object.assign(q, { pipe: -1, t: 0, hold: 0, lock: true, stop: 0, pulled: -1, bright: 0, out: 9 }); q.lights.fill(0); q.open.fill(false); },
   key: s => { const q = s.noon!.organ!; return `${q.pipe}:${Math.round(q.t * 20)}:${Math.ceil(q.stop * 3)}:${Math.ceil(q.bright * 3)}:${q.lock ? 1 : 0}`; },
 };
 const inside = (s: State, i: number) => { const o = level.solids[i], w = HERO.w / 2 + 0.05; return s.x + w > o.x && s.x - w < o.x + o.w && s.y + HERO.h > o.y && s.y < o.y + o.h; };
@@ -76,17 +78,19 @@ export const PLUG: Rule = { start(n) { memory(n); }, step(s, i) { const q = s.no
 export const TONE: Rule = { start(n) { memory(n); }, step() {}, gone: s => s.noon!.organ!.stop <= 0 };
 export const KEYS: Rule = {
   start(n) { memory(n); }, step(s, i, dt) { const n = s.noon!; n.y[i] += clamp(-n.y[i], -1.6 * dt, 1.6 * dt); },
-  land(s, i, emit) { s.vy = s.prevJump ? KEY.high : KEY.low; s.grounded = false; s.ride = -1; s.coyote = 0; s.buffer = 0; s.jumping = false; s.canDash = true; s.dashCool = 0; const n = s.noon!; n.y[i] = n.py[i] = -0.28; emit('organ-key', s.x, s.y, i); },
+  land(s, i, emit) { s.vy = s.prevJump ? KEY.high : KEY.low; s.grounded = false; s.ride = -1; s.coyote = 0; s.buffer = 0; s.jumping = false; s.canDash = true; s.dashCool = 0; if (s.dashT > 0) return; /* he skims over it, and is thrown when the dash is over */ const n = s.noon!; n.y[i] = n.py[i] = -0.28; emit('organ-key', s.x, s.y, i); },
   back(s) { const n = s.noon!; for (const i of every('key')) n.y[i] = n.py[i] = 0; },
 };
+/** Whether his head would bump into something `v` further up. */
+const roof = (s: State, v: number) => level.solids.some((o, i) => (o.kind === 'ground' || o.kind === 'plug' && !s.noon!.organ!.open[i] || o.kind === 'unseen' && s.brambles[i]) && s.x + HERO.w / 2 > o.x && s.x - HERO.w / 2 < o.x + o.w && s.y + HERO.h <= o.y + 0.05 && s.y + HERO.h + v > o.y);
 export const VANES: Rule = {
   start(n) { memory(n); },
   step(s, i, dt, emit) {
     const n = s.noon!, q = n.organ!, o = level.solids[i], on = s.ride === i, t = o.turns!;
     if (on && !q.on[i] && !q.idle[i] && !n.x[i] && !n.y[i]) emit('vane-off', o.x + o.w / 2, o.y + o.h, i);
-    if (!on && q.on[i] && s.vy > 4) { q.turn[i] = (q.turn[i] + 1) % t.length; emit('vane-turn', o.x + n.x[i] + o.w / 2, o.y + n.y[i] + o.h, i); } q.on[i] = on; const going = on || q.idle[i] > 0; if (!going) return;
-    q.idle[i] = on ? 0.001 : q.idle[i] + dt; if (q.idle[i] > VANE.home) { q.idle[i] = 0; q.turn[i] = 0; n.x[i] = n.y[i] = 0; emit('vane-home', o.x + o.w / 2, o.y + o.h, i); return; }
-    const d = t[q.turn[i]], v = Math.min(VANE.speed, level.sweep?.speed ?? VANE.speed) * dt /* never faster than the picture, or its edge would push him off */, [x0, x1, y0, y1] = o.reach!; n.x[i] = clamp(n.x[i] + (d === 'r' ? v : d === 'l' ? -v : 0), x0, x1); n.y[i] = clamp(n.y[i] + (d === 'u' ? v : d === 'd' ? -v : 0), y0, y1);
+    if (!on && q.on[i] && s.vy > 4 && s.stun <= 0 /* a knock is no jump */) { q.turn[i] = (q.turn[i] + 1) % t.length; emit('vane-turn', o.x + n.x[i] + o.w / 2, o.y + n.y[i] + o.h, i); } q.on[i] = on; const going = on || q.idle[i] > 0; if (!going) return;
+    q.idle[i] = on ? 0.001 : q.idle[i] + dt; if (q.idle[i] > VANE.home) { q.idle[i] = 0; q.turn[i] = 0; n.x[i] = n.y[i] = n.px[i] = n.py[i] = 0; /* it is there at once, and lifts nobody on its way */ emit('vane-home', o.x + o.w / 2, o.y + o.h, i); return; }
+    const d = t[q.turn[i]], v = Math.min(VANE.speed, level.sweep?.speed ?? VANE.speed) * dt /* never faster than the picture, or its edge would push him off */, [x0, x1, y0, y1] = o.reach!; n.x[i] = clamp(n.x[i] + (d === 'r' ? v : d === 'l' ? -v : 0), x0, x1); if (d !== 'u' || !on || !roof(s, v)) n.y[i] = clamp(n.y[i] + (d === 'u' ? v : d === 'd' ? -v : 0), y0, y1);
   },
   back(s) { const n = s.noon!, q = n.organ!; for (const i of every('vane')) { n.x[i] = n.px[i] = n.y[i] = n.py[i] = 0; q.turn[i] = 0; q.on[i] = false; q.idle[i] = 0; } },
   key: s => { const q = s.noon!.organ!; return every('vane').map(i => q.turn[i]).join(''); },
