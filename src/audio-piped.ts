@@ -15,12 +15,13 @@
  *   last       "Do Not Look Down", on the points of its toes
  *   bellows    "All the Wind Is on Board", a march that is short of breath
  *   bombard    "Tacet", for the Maestro himself. Old Starch has brought his own again (audio-airy.ts).
+ * Every one of them stops before its last note, as the board's does (`halted`); only when its place is lit does it go home. The Maestro's own tune ends properly: he would never allow anything else.
  * They are played by the band of World 5. Everything is written in D; the common sounds are in audio-seven.ts. */
 import { band, fight } from './audio-airy';
 import type { Pan, Score } from './audio-pieces';
-import { spread } from './audio-score';
-import type { WindName } from './audio-synth';
-import { late } from './audio-tall';
+import { line, spread } from './audio-score';
+import type { TineName, WindName } from './audio-synth';
+import { H, late, rnd, root } from './audio-tall';
 
 /** The first fifteen bars, and what comes instead of the last one; `HOME` is what should have come. */
 const WALK = `A5:2 F#5:2 D5:2 E5:2 | F#5:3 G5:1 A5:4 | B5:2 G5:2 E5:2 F#5:2 | G5:3 F#5:1 E5:4 | A5:2 D6:2 C#6:2 A5:2 | B5:3 A5:1 G5:4 | F#5:2 A5:2 E5:2 G5:2 | F#5:1 E5:1 C#5:1 -:5
@@ -30,10 +31,23 @@ export const HALT_CHORDS = 'D D Em A7 F#m G A7 A7 D Bm G D/F# Em Bm A7 A7', WHOL
 /** Between two lines: the pipes, one after another, very softly. */
 export const RANKS = `D5:4 A5:4 | B5:4 F#5:4 | G5:2 A5:2 B5:4 | A5:6 -:2 | F#5:4 B5:4 | E5:4 G5:4 | A5:2 G5:2 E5:2 C#5:2 | E5:6 -:2`;
 export const RANKS_CHORDS = 'D Bm G D/F# Bm Em A7 A7';
+/** In bar `at` the band breathes in, touches the note before the last one, and nobody plays it; `lead`: whoever touches it (on the white keys it cannot be the C sharp). Once the place is lit, the bar is as it is written. */
+function halted(q: Score, lead: TineName, at = q.bars - 1): Score {
+  const home = q.dusk[at], minor = q.melody[at][0][1] % 12 === 11, m = lead === 'felt' && !minor ? 76 : minor ? 70 : 73, up = line(minor ? 'F#7' : 'A7', H)[0], dusk = q.dusk.map((c, i) => (i === at ? up : c)), live = q.live!;
+  return {
+    ...q, harmony: p => (p.dawn > 0 ? q.dusk : dusk), live: { ...live, moods: [...live.moods, { progress: 1, dawn: 1 }] },
+    play(h, s, t, p) {
+      if (p.bar !== at || p.dawn > 0) { q.play(h, s, t, p.bar === at ? { ...p, chord: home } : p); return; }
+      if (s === 0) { h.tine('melody', 1, lead, m, late(t), 0.42 * rnd(0.94, 1.05)); h.tine('bass', 1, 'bass', root(up), t, 0.4, p.step * 3); h.wind('counter', 0, 'horn', spread(up, 57, 2)[0], t, p.step * 1.2, 0.3); }
+      // Somebody lifts his hand; one foot taps on.
+      if (s && s % q.beat === 0) h.air('perc', s % (2 * q.beat) ? 0 : 2, 'brush', t, 0.12, 0.9);
+    },
+  };
+}
 const HALL = { room: 0.95, under: 'horn' as WindName };
 
-export const PIPED_SCORES: Record<string, Score> = {
-  mouths: band({ ...HALL, steps: 8, step: 0.214, beat: 2, key: 0, tune: `${HALT} | ${RANKS}`, chords: `${HALT_CHORDS} ${RANKS_CHORDS}`, lead: ['pipe', 'kalimba'], then: 'whistle', pluck: ['felt', 50, '0.1.2.1.', '0.2.1.2.'], bass: 'r...f...', perc: ['k...t...', '..s...s.'], echo: ['bell', 62] }),
+const FULL: Record<string, Score> = {
+  mouths: band({ ...HALL, steps: 8, step: 0.214, beat: 2, key: 0, tune: `${WHOLE} | ${RANKS}`, chords: `${WHOLE_CHORDS} ${RANKS_CHORDS}`, lead: ['pipe', 'kalimba'], then: 'whistle', pluck: ['felt', 50, '0.1.2.1.', '0.2.1.2.'], bass: 'r...f...', perc: ['k...t...', '..s...s.'], echo: ['bell', 62] }),
   twice: band({ steps: 8, step: 0.198, beat: 2, key: -3, room: 0.85, swing: 0.24, short: 0.75, tune: `D5:1 -:1 D5:1 F#5:1 A5:2 F#5:2 | G5:1 -:1 G5:1 E5:1 B4:4 | A4:1 -:1 A4:1 C#5:1 E5:2 G5:2 | F#5:2 D5:2 A4:4 | D5:1 -:1 D5:1 F#5:1 B5:2 A5:2 | G5:1 -:1 G5:1 B5:1 E5:4 | C#5:2 E5:2 A5:2 G5:2 | F#5:1 E5:1 D5:2 -:4 | B4:2 D5:2 F#5:4 | A5:2 F#5:2 C#5:4 | G5:2 D5:2 B4:4 | A4:2 B4:2 C#5:2 E5:2 | B5:1 -:1 B5:1 A5:1 F#5:4 | G5:1 -:1 G5:1 F#5:1 D5:4 | E5:2 C#5:2 G5:2 E5:2 | D5:4 -:4`, chords: 'D Em A7 D Bm Em A7 D Bm F#m G A Bm G A7 D', lead: ['clarinet', 'marimba'], then: 'alto', pluck: ['pizz', 50, '0.12.21.', '0.21.12.'], bass: 'r..rf..o', perc: ['k..k..K.', '..b...b.', '.s.s.s.s'], under: 'horn', echo: ['kalimba', 69] }),
   bright: band({ steps: 8, step: 0.158, beat: 2, key: 5, room: 0.55, tune: `D5:1 F#5:1 A5:1 D6:1 A5:2 F#5:2 | G5:1 B5:1 D6:1 B5:1 G5:4 | A5:1 C#6:1 E5:1 A5:1 C#6:2 A5:2 | D6:2 A5:2 F#5:4 | B5:1 A5:1 F#5:1 D5:1 F#5:2 B5:2 | G5:1 F#5:1 E5:1 B4:1 E5:4 | A5:1 G5:1 E5:1 C#5:1 E5:2 A5:2 | D5:1 E5:1 F#5:1 G5:1 A5:4 | B5:2 D6:1 B5:1 G5:4 | A5:2 D6:1 A5:1 F#5:4 | E5:2 G5:1 E5:1 B4:4 | C#5:1 D5:1 E5:1 F#5:1 G5:2 A5:2 | D6:1 -:1 D6:1 C#6:1 B5:2 F#5:2 | G5:1 A5:1 B5:1 D6:1 B5:4 | A5:1 B5:1 C#6:1 A5:1 E5:2 G5:2 | D5:4 -:4`, chords: 'D G A D Bm Em A7 D G D Em A Bm G A7 D', lead: ['whistle', 'harp'], then: 'pipe', drop: 0, pluck: ['lute', 57, '0.1.2.1.', '0.2.1.2.'], bass: 'r.o.f.o.', perc: ['k.k.k.k.', '..b...b.', 'ssssssss'], under: 'strings', echo: ['harp', 74], first: { pad: 0.6, pluck: 0.95, bass: 1, melody: 0.95, perc: 0.85 } }),
   deep: band({ steps: 6, step: 0.22, beat: 3, key: -2, room: 1, tune: `B4:3 D5:2 F#5:1 | F#5:3 D5:3 | G5:3 E5:2 B4:1 | C#5:3 E5:3 | D5:3 F#5:2 B5:1 | A5:3 F#5:3 | G5:2 F#5:1 E5:2 C#5:1 | F#5:6 | B5:3 A5:2 F#5:1 | D5:3 A4:3 | G5:3 D5:2 B4:1 | E5:3 G5:3 | F#5:1 G5:1 F#5:1 D5:3 | E5:1 F#5:1 E5:1 B4:3 | C#5:2 E5:1 A#4:3 | B4:6`, chords: 'Bm Bm Em A Bm D Em F#7 Bm D G Em Bm Em F#7 Bm', lead: ['glassy', 'kalimba'], then: 'alto', pluck: ['harp', 47, '024342', '135431'], bass: 'r.....', perc: ['d..d..', '....s.'], under: 'rim', echo: ['glass', 74], full: { pad: 1.05, pluck: 1, echo: 1, bass: 0.95, melody: 1, perc: 0.7, counter: 1, sparkle: 1 } }),
@@ -48,5 +62,8 @@ export const PIPED_SCORES: Record<string, Score> = {
   last: band({ steps: 6, step: 0.174, beat: 3, key: 6, room: 0.7, short: 0.5, tune: `F#5:1 -:1 F#5:1 A5:1 -:1 F#5:1 | D5:1 -:1 D5:1 F#5:1 -:2 | G5:1 -:1 G5:1 B5:1 -:1 G5:1 | E5:1 -:1 E5:1 G5:1 -:2 | A5:1 -:1 A5:1 C#6:1 -:1 A5:1 | B5:1 -:1 F#5:1 D5:1 -:2 | E5:1 -:1 G5:1 C#5:1 -:1 E5:1 | D5:1 -:1 A4:1 D5:1 -:2 | B5:2 A5:1 F#5:2 D5:1 | G5:2 F#5:1 D5:2 B4:1 | E5:2 F#5:1 G5:2 B5:1 | A5:3 E5:3 | D6:1 -:1 B5:1 F#5:1 -:1 B5:1 | A5:1 -:1 F#5:1 D5:1 -:1 F#5:1 | G5:1 -:1 E5:1 C#5:1 -:1 G5:1 | D5:3 -:3`, chords: 'D Bm G Em A Bm A7 D Bm G Em A Bm D A7 D', lead: ['pipe', 'pizz'], then: 'clarinet', pluck: ['glass', 62, '..1..2', '..2..1'], bass: 'r..o..', perc: ['t..t..', '..s..s'], under: 'clarinet', echo: ['glass', 78] }),
   bellows: band({ steps: 8, step: 0.196, beat: 2, key: -3, room: 0.75, tune: `B4:3 B4:1 F#5:2 F#5:2 | G5:2 F#5:1 E5:1 F#5:4 | E5:3 E5:1 B5:2 G5:2 | F#5:4 C#5:2 -:2 | B4:3 B4:1 F#5:2 B5:2 | D6:2 C#6:1 B5:1 A5:4 | G5:2 E5:2 C#5:2 F#5:2 | B4:4 -:4 | D5:3 E5:1 F#5:2 A5:2 | B5:3 A5:1 G5:4 | E5:3 F#5:1 G5:2 B5:2 | A5:3 G5:1 F#5:4 | G5:2 B5:2 D6:2 B5:2 | F#5:2 B5:2 D5:2 F#5:2 | E5:2 G5:2 F#5:2 A#4:2 | B4:4 -:4`, chords: 'Bm Bm Em F#7 Bm D F#7 Bm D G Em D G Bm F#7 Bm', lead: ['horn', 'bow'], then: 'strings', pluck: ['bow', 47, '01.21.2.', '02.31.3.'], bass: 'r.f.r.f.', bow: true, perc: ['k...k.k.', '..b...b.', '.w.w.w.w'], under: 'strings', echo: ['bell', 57], first: { pad: 0.7, pluck: 0.9, bass: 1, melody: 0.95, perc: 0.9 } }),
 };
+/** Who touches the note before the last one. */
+const LEADS: Record<string, TineName> = { mouths: 'kalimba', twice: 'marimba', bright: 'harp', deep: 'kalimba', maze: 'box', reeds: 'desk', windchest: 'felt', contrary: 'glass', thistles: 'lute', choir: 'marimba', cracks: 'felt', lowrank: 'bow', last: 'pizz', bellows: 'bow' };
+export const PIPED_SCORES: Record<string, Score> = Object.fromEntries(Object.entries(FULL).map(([id, s]) => [id, halted(s, LEADS[id], id === 'mouths' ? 15 : undefined)]));
 /** The Maestro. It is full of rests, and he counts them. */
 export const BOMBARD_TUNE: Score = band({ steps: 8, step: 0.148, beat: 2, key: -1, room: 0.6, short: 0.7, levels: fight, moods: [{}], tune: `B4:1 D5:1 F#5:1 B5:1 -:4 | A#5:1 F#5:1 E5:1 C#5:1 -:4 | B4:1 D5:1 F#5:1 B5:1 D6:2 B5:2 | A5:1 G5:1 F#5:1 E5:1 F#5:4 | G5:1 B5:1 E5:1 G5:1 -:4 | F#5:1 A5:1 D5:1 F#5:1 -:4 | E5:1 G5:1 C#5:1 E5:1 G5:2 A#4:2 | B4:4 -:4 | D6:2 A5:1 F#5:1 D5:4 | C#6:2 A5:1 E5:1 C#5:4 | B5:2 G5:1 D5:1 B4:4 | A5:1 G5:1 F#5:1 E5:1 F#5:2 C#5:2 | D5:1 F#5:1 B5:1 F#5:1 D6:2 -:2 | E5:1 G5:1 B5:1 G5:1 E5:2 -:2 | F#5:1 E5:1 C#5:1 A#4:1 F#5:2 -:2 | B4:4 -:4`, chords: 'Bm F#7 Bm F#7 Em D F#7 Bm D A G F#7 Bm Em F#7 Bm', lead: ['clarinet', 'desk'], then: 'horn', pluck: ['pizz', 50, '0.12.12.', '0.21.21.'], bass: 'r.o.f.o.', bow: true, perc: ['k.K.k.K.', '..b...b.', 'tttttttt'], under: 'strings', echo: ['desk', 74] });
