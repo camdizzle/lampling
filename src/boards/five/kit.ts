@@ -5,7 +5,7 @@ import { DAWN, OWN } from './states';
 import { FIVE } from './web';
 
 /** Where each place's model stands (column, row). */
-export const FOOT: Record<string, [number, number]> = { start: [-0.35, 7.7], '1': [1.55, 7.55], '2': [5.35, 6.05], '3': [8.35, 5.95], D: [8.55, 7.95], A: [11.35, 6.05], T: [13.55, 7.75], '4': [15.5, 2.75], '5': [10.95, 2.85], '6': [8.35, 2.95], '7': [5.55, 2.95], C: [1.75, 3.0], B: [0.1, 2.85], '8': [3.35, -0.3], '9': [6.5, -0.3], K: [9.75, -0.7] };
+export const FOOT: Record<string, [number, number]> = { start: [-0.35, 7.7], '1': [1.55, 7.55], '2': [5.35, 6.05], '3': [8.35, 5.95], D: [8.55, 7.95], A: [11.45, 6.35], T: [13.55, 7.75], '4': [15.5, 2.75], '5': [10.95, 2.85], '6': [8.35, 2.95], '7': [5.55, 2.95], C: [1.75, 3.0], B: [0.1, 2.85], '8': [3.35, -0.3], '9': [6.5, -0.3], K: [9.75, -0.7] };
 const space = createSpace(FIVE, {
   own: OWN, foot: FOOT, land: (c, r) => land(c, r), day: { from: [9.7, -1.5], far: 19, wide: 5, takes: DAWN }, lamps: 2,
   // Before a lamp burns, a place is damp linen: pale, blue and a little sad.

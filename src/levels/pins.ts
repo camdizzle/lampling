@@ -23,7 +23,7 @@ export const pins: LevelData = {
   relics: pts([[43, 1], [140.4, 5], [187, 3]]), goal: { x: 227, y: 0 },
   spawns: [
     { kind: 'thimbler', x: 25.5, y: 3.1, range: 1.6 }, { kind: 'burr', x: 63.8, y: 0, range: 0.6 }, { kind: 'burr', x: 71, y: 0, range: 3 }, { kind: 'burr', x: 77.5, y: 0, range: 2.5 }, { kind: 'snap', x: 80, y: 0, range: 2 }, { kind: 'moth', x: 92, y: 5.8, range: 1.6 },
-    { kind: 'thimbler', x: 114.5, y: 7.1, range: 1.6 }, { kind: 'burr', x: 160, y: 4, range: 3 }, { kind: 'hopper', x: 169, y: 4, range: 2 }, { kind: 'burr', x: 211, y: 0, range: 2 },
+    { kind: 'thimbler', x: 114.5, y: 7.1, range: 1.6 }, { kind: 'burr', x: 161.5, y: 4, range: 2.5 }, { kind: 'hopper', x: 169, y: 4, range: 2 }, { kind: 'burr', x: 211, y: 0, range: 2 },
   ],
   signs: [{ x: 14, y: 0, text: 'He never gets out of that thimble. A bump from below might do it.' }, { x: 33.9, y: 1.8, text: 'In a thimble you may walk on pins, and land on anything.' }, { x: 59.5, y: 0, text: 'Burrs. Nobody lands on those with bare feet. A dash does not mind.' }],
 };
