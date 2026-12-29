@@ -9,8 +9,8 @@ ground(-14, 18, 0, 9);
 grow(18, 21, 6, 6, 0); ground(18, 40, 0, 9);
 // 2. The other way round: small, so that he can get on it, and up it goes with him.
 grow(40, 44, 6, 6, 2); ground(40, 44, 0, 9); block(44, 62, 5.6, 14, 'stone'); leaf(33.5, 37.5, 9);
-// 3. A row of stems over the gap: they are only a road while they are tall. So: do not wake the flower too soon.
-grow(64.5, 67.5, 5.8, 9, 4, false, 16); grow(70.5, 73.5, 6.2, 9, 4, false, 16); grow(76.5, 79.5, 5.8, 9, 4, false, 16); block(82, 98, 5.6, 14, 'stone');
+// 3. A row of stems over the gap: they are only a road while they are tall, and the flower stands right before them. Leap over it, or wake it and wait. Whoever is on one when it sinks stays above the dark and is lifted up again.
+grow(64.5, 67.5, 5.8, 7, 3, false, 16); grow(70.5, 73.5, 6.2, 7, 3, false, 16); grow(76.5, 79.5, 5.8, 7, 3, false, 16); block(82, 98, 5.6, 14, 'stone');
 // 4. Buds that stand up in the light instead, for as long as it lasts.
 grow(100.5, 103.5, 6, 9, 6, true, 16); grow(106.5, 109.5, 6.6, 9, 6, true, 16); grow(112.5, 115.5, 6, 9, 6, true, 16); ground(118.5, 134, 4, 13);
 // 5. Up again, twice: the second lift is on top of the first.
@@ -25,5 +25,5 @@ export const sizes: LevelData = {
   spawns: [
     { kind: 'snuffer', x: 32, y: 0, range: 2.2, big: 2.4 }, { kind: 'snuffer', x: 48, y: 5.6, range: 1.4 }, { kind: 'moth', x: 81, y: 9.4, range: 1 }, { kind: 'snuffer', x: 141.5, y: 9.6, range: 1.6, big: 2, wake: 8 }, { kind: 'skater', x: 165, y: 15.2, range: 2 }, { kind: 'moth', x: 190, y: 17.6, range: 1.4 }, { kind: 'snuffer', x: 195, y: 10, range: 1.6 },
   ],
-  signs: [{ x: 10, y: 0, text: 'It has forgotten its size. Remind it.' }, { x: 36, y: 0, text: 'Small now. Big again soon. Stand on it.' }, { x: 60, y: 5.6, text: 'These are a road only while they are tall.' }, { x: 94, y: 5.6, text: 'These stand up in the light. Be quick.' }],
+  signs: [{ x: 10, y: 0, text: 'It has forgotten its size. Remind it.' }, { x: 36, y: 0, text: 'Small now. Big again soon. Stand on it.' }, { x: 60, y: 5.6, text: 'These are a road only while they are tall. Leave the flower be, or wait.' }, { x: 94, y: 5.6, text: 'These stand up in the light. Be quick.' }],
 };
