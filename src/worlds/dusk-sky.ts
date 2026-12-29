@@ -45,7 +45,7 @@ export function duskSky(l: DuskSky) {
           vec2 t = town((az + cx * par) * (11.0 - 2.4 * f) + f * 17.0, y, f * 5.0); c = mix(c, q, t.x); c = mix(c, LAMP * (0.7 + 0.25 * f), t.y * uWake * 0.95); c = mix(c, uTop * 0.7, t.y * (1.0 - uWake) * 0.6);
           c = mix(c, q, smoothstep(0.004, -0.004, y - 0.006)); c += uLow * 0.35 * smoothstep(0.01, 0.0, abs(y - 0.004)) * (1.0 - t.x);
           // The road that comes this way, a post every ten paces.
-          { float x = (az + cx * par * 1.15) * (8.0 - 1.6 * f) + f * 2.7, i = floor(x), u = (fract(x) - 0.5) / (8.0 - 1.6 * f), T = 0.075 + 0.022 * f; float po = smoothstep(0.0022, 0.0008, abs(u)) * step(y, T) * step(-0.02, y), hd = smoothstep(0.0075, 0.006, length(vec2(u, (y - T) * 0.8))); c = mix(c, q * 0.72, max(po, hd)); float on = uWake * step(0.12, h(i + f)); c += LAMP * on * (hd * 1.3 + 0.35 * exp(-length(vec2(u, y - T)) * 70.0)); } }
+          { float x = (az + cx * par * 1.15) * (8.0 - 1.6 * f) + f * 2.7, i = floor(x), u = (fract(x) - 0.5) / (8.0 - 1.6 * f), T = 0.075 + 0.022 * f; float po = smoothstep(0.0022, 0.0008, abs(u)) * step(y, T) * step(-0.02, y), hd = smoothstep(0.0058, 0.0044, length(vec2(u, (y - T) * 0.8))); c = mix(c, q * 0.72, max(po, hd)); float on = uWake * step(0.12, h(i + f)); c += LAMP * on * (hd * 1.3 + 0.35 * exp(-length(vec2(u, y - T)) * 70.0)); } }
       #elif MODE == 1
         { float hz = -0.03 - cy * 0.0012, y = e - hz; for (int k = 0; k < 2; k++) { float f = float(k), par = 0.0013 + 0.0012 * f, x = (az + cx * par) * (4.4 - f) + f * 3.0, i = floor(x), u = (fract(x) - 0.5) / (4.4 - f), q = h(i * 2.3 + f), yy = y + 0.012 * f; vec3 s = mix(mix(uLow, uFar, 0.66), uFar, 0.3 + 0.4 * f); float a = 0.0;
             // A crane, or a barge with its lantern out.
