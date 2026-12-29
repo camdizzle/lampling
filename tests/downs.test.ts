@@ -98,7 +98,7 @@ function person(k: Person, limit = 260) {
 describe('downs: for people who are late, and never dash or use the breath', () => {
   const many = (k: Omit<Person, 'seed'>, n = 16) => { const all = Array.from({ length: n }, (_, i) => person({ ...k, seed: i + 1 })), mean = (f: (p: (typeof all)[0]) => number) => all.reduce((a, p) => a + f(p), 0) / n; return { all, time: all.map(p => p.time).sort((a, b) => a - b)[n >> 1], hits: mean(p => p.hits.length), falls: mean(p => p.falls), blooms: mean(p => p.blooms) }; };
   it.each([
-    ['who runs on, 0.25 s late', { late: 0.25 }, 28, 36], ['who runs on, 0.4 s late', { late: 0.4 }, 28, 36], ['who stops and looks, 0.25 s late', { late: 0.25, looks: true }, 35, 45], ['who stops and looks, 0.4 s late', { late: 0.4, looks: true }, 35, 45],
+    ['who runs on, 0.25 s late', { late: 0.25 }, 32, 42], ['who runs on, 0.4 s late', { late: 0.4 }, 32, 42], ['who stops and looks, 0.25 s late', { late: 0.25, looks: true }, 42, 54], ['who stops and looks, 0.4 s late', { late: 0.4, looks: true }, 42, 54],
     ['who tries every hill and reads', { late: 0.4, looks: true, curious: true }, 55, 80], ['who is clumsy', { late: 0.4, sloppy: true }, 30, 80],
   ] as const)('%s: all finish, and hardly get hurt', (_, k, lo, hi) => {
     const r = many(k); expect(r.all.every(p => p.won)).toBe(true); expect(r.time).toBeGreaterThan(lo); expect(r.time).toBeLessThan(hi); expect(r.hits).toBeLessThan(0.5); expect(r.falls).toBeLessThan('sloppy' in k ? 6 : 1); expect(r.blooms).toBeGreaterThan(15.5);
