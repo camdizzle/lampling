@@ -22,9 +22,11 @@ import type { Want } from './audio-synth';
 
 const map = SCORES.map, KEY = map.key, none: Levels = { pad: 0, pluck: 0, echo: 0, bass: 0, melody: 0, perc: 0, counter: 0, sparkle: 0 };
 const rnd = (a: number, b: number) => a + Math.random() * (b - a), late = (t: number) => t + rnd(0, 0.009), root = (c: Chord) => (c.bass < 33 ? c.bass + 12 : c.bass);
-const room = (levels: Partial<Levels>, play: Score['play'], melody = map.melody): Score => ({ ...map, melody, levels: () => ({ ...none, ...levels }), play });
+const room = (levels: Partial<Levels>, play: Score['play'], melody = map.melody, counter = map.counter): Score => ({ ...map, melody, counter, levels: () => ({ ...none, ...levels }), play });
 const CALL = tune(`D5:2 F5:2 -:4 | G5:1 F5:1 Eb5:2 -:4 | Bb4:2 D5:2 -:4 | C5:1 Bb4:1 A4:2 -:4 | D5:2 F5:2 -:4 | A5:1 G5:3 -:4 | Eb5:2 G5:1 F5:1 -:4 | C5:4 -:4
   | G4:3 D5:3 -:2 | C5:3 A4:3 -:2 | Bb4:3 G5:3 -:2 | F5:2 D5:4 -:2 | Eb5:2 C5:2 G4:3 -:1 | Bb4:2 C5:4 -:2 | D5:1 Eb5:1 D5:1 Bb4:1 G4:3 -:1 | Bb4:5 -:3`);
+/** The pipe under the cradle song: one long note a bar. */
+const HUSHED = tune(`D4:8 | Bb3:8 | Bb3:8 | A3:8 | D4:8 | G4:8 | Eb4:8 | C4:8 | Bb3:8 | A3:8 | G3:8 | D4:8 | Eb4:8 | C4:8 | Bb3:8 | D4:8`);
 const CRADLE = tune(`Bb4:4 F5:4 | Eb5:2 D5:4 -:2 | Bb4:4 D5:4 | C5:6 -:2 | F5:4 D5:2 Bb4:2 | G4:4 Bb4:4 | Eb5:4 D5:2 C5:2 | C5:6 -:2
   | G4:4 D5:4 | C5:2 A4:4 -:2 | Bb4:4 G5:4 | F5:6 -:2 | Eb5:4 C5:2 G4:2 | Bb4:4 C5:4 | D5:2 Bb4:2 G4:4 | Bb4:6 -:2`);
 export const HOUSES_TWO: Record<string, Land> = { drowsy: DROWSY, dreams: DREAMS, spare: SPARE, /* and World 3's */ sail: SAIL, cup: CUP, /* and World 4's */ post: POST, drawers: DRAWERS, /* and World 5's */ lost: LOST, odd: ODD, /* and World 6's */ stove: STOVE, globes: GLOBES, /* and World 7's */ tangle: TANGLE_LAND, practice: PRACTICE_LAND, /* and the hidden rooms */ row: ROW_LAND, chest: CHEST_LAND };
@@ -46,10 +48,10 @@ export const HOUSE_SCORES: Record<string, Score> = {
     const c = spread(chord, 53, 4), box = pass % 2 === 1 && bar < 8;
     if (s === 0) h.tine('bass', 1, 'bass', root(chord), t, 0.4, step * 6); if (s === 0 || s === 4) h.tine('pluck', s ? 2 : 0, 'felt', c[s ? 2 : 0], late(t), s ? 0.26 : 0.34, step * 4); if (s === 3 || s === 7 && bar % 2) h.tine('pluck', 1, 'felt', c[s === 3 ? 1 : 3], late(t), 0.2, step * 3);
     for (const [at, m, len] of CRADLE[bar]) if (at === s) { h.tine('melody', 1, box ? 'box' : 'felt', m, late(t), (s ? 0.48 : 0.56) * rnd(0.93, 1.05), step * len * 1.3); if (len > 3) h.tine('melody', 2, 'glass', m, late(t), 0.13); }
-    for (const [at, m, len] of map.counter[bar]) if (at === s && (bar >= 8 || pass % 2)) h.wind('counter', 0, 'pipe', m, t, step * len * 0.95, 0.6);
+    for (const [at, m, len] of HUSHED[bar]) if (at === s && (bar >= 8 || pass % 2)) h.wind('counter', 0, 'pipe', m, t, step * len * 0.95, 0.6);
     // Wings, settling.
     if (s === 6 && bar % 4 === 3) for (let j = 0; j < 3; j++) h.tine('sparkle', j % 2 ? 0 : 2, 'glass', spread(chord, 82, 3)[2 - j], t + j * 0.11, 0.15 - 0.02 * j); else if (s === 7 && bar % 4 === 1) h.tine('sparkle', 0, 'glass', spread(chord, 82, 3)[bar % 3], late(t), 0.15);
-  }, CRADLE),
+  }, CRADLE, HUSHED),
   // No notes but the pad and one far below the drums: the river outside goes by, and the shaker keeps the room breathing.
   drums: room({ pad: 0.75, echo: 0.5, bass: 0.5 }, (h, s, t, { bar, chord, step }) => {
     if (s === 0) h.air('echo', 2, 'shaker', t, 0.12); if (s === 4) h.air('echo', 0, 'shaker', t, 0.07, 0.9); if (s === 0 && bar % 2 === 0) { h.tine('bass', 1, 'bass', root(chord), t, 0.32, step * 7); h.air('echo', bar % 4 ? 0 : 2, 'surf', t, 0.13, 0.7); }
