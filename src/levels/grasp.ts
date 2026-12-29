@@ -12,14 +12,14 @@ hull(17, 23.4, 0, 0.7); hull(26.4, 33, 0, 0.7); leaf(28.6, 34.6, 3.2); hull(36.4
 hand(44, 52, 1, 10);
 // 2. Both at once, and more holes than bridge.
 hull(55, 60.4, 1, 0.7); leaf(57.4, 62.4, 4.2); hull(63.6, 68.6, 1, 0.7); leaf(65.6, 70.6, 4.2); hull(71.8, 76.2, 1, 0.7); leaf(73.8, 76.8, 4.2);
-/** The other hand holds out the lamp, and something of its own above it. */
-hand(79.6, 104, 0.6, 9.6); hand(93, 95.2, 3.4, 2.8); hand(95.3, 97.5, 6, 5.4); hand(97.6, 99.8, 9.4, 8.8); hand(99.9, 104, 11, 10.4);
+/** The other hand: over two of its fingers, with something to take on the higher one, and down to the lamp. */
+hand(79.6, 108, 0.6, 9.6); hand(86.4, 88.6, 3.2, 2.6); hand(88.7, 90.9, 5.8, 5.2); hand(98.4, 100.6, 9.4, 8.8); hand(100.7, 108, 11, 10.4);
 export const grasp: LevelData = {
   ...none8(), id: 'grasp', name: 'The First Hand', line: 'It only wants to hold something warm.', start: { x: 0, y: 0 }, solids,
   thorns: [bed(14.2, 44, -5), bed(52, 79.6, -5)],
   blooms: pts([[5, 0], [18.6, 0], [31.6, 0], [46, 1], [58.4, 1], [73.2, 1], [82.6, 0.6]]), posts: pts([[47.6, 1]]),
-  motes: [...line(8, 10.4, 1.2, 2), ...arc(23.4, 26.4, 1.6, 1, 3), ...line(30, 33.4, 4.4, 3), ...arc(41, 44, 2.2, 1, 3), ...line(58.6, 61.4, 5.4, 3), ...arc(62.4, 65.6, 5.6, 1, 3), ...line(66.8, 69.6, 5.4, 3), ...arc(76.4, 80, 3.2, 1, 3), ...line(93.6, 98.8, 11.4, 4)],
-  relics: pts([[36.1, 6.2], [72.2, 7.2], [96.4, 8]]), goal: { x: 90, y: 0.6 },
-  spawns: [{ kind: 'hopper', x: 30, y: 0, range: 2.4 }, { kind: 'tosser', x: 40, y: 3.2, range: 0 }, { kind: 'hopper', x: 58, y: 1, range: 2 }, { kind: 'tosser', x: 69.4, y: 4.2, range: 0, every: 2.8 }, { kind: 'hopper', x: 66.4, y: 1, range: 1.8 }, { kind: 'tosser', x: 86.6, y: 0.6, range: 0, every: 3 }],
+  motes: [...line(8, 10.4, 1.2, 2), ...arc(23.4, 26.4, 1.6, 1, 3), ...line(30, 33.4, 4.4, 3), ...arc(41, 44, 2.2, 1, 3), ...line(58.6, 61.4, 5.4, 3), ...arc(62.4, 65.6, 5.6, 1, 3), ...line(66.8, 69.6, 5.4, 3), ...arc(76.4, 80, 3.2, 1, 3), ...line(92, 93.4, 5, 2)],
+  relics: pts([[36.1, 6.2], [72.2, 7.2], [89.8, 8.2]]), goal: { x: 95, y: 0.6 },
+  spawns: [{ kind: 'hopper', x: 30, y: 0, range: 2.4 }, { kind: 'tosser', x: 40, y: 3.2, range: 0 }, { kind: 'hopper', x: 58, y: 1, range: 2 }, { kind: 'tosser', x: 69.4, y: 4.2, range: 0, every: 2.8 }, { kind: 'hopper', x: 66.4, y: 1, range: 1.8 }, { kind: 'tosser', x: 87.4, y: 3.2, range: 0, every: 3 }],
   signs: [{ x: 9.4, y: 0, text: 'The road was here a moment ago. Now it is a hand.' }, { x: 50.2, y: 1, text: 'Above they throw. Below they hop. In between there are holes.' }],
 };
