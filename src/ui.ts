@@ -535,7 +535,7 @@ export function createUI(h: UIHandlers & Bell): UI {
   /** Forget what is shown: the next update writes all of it again, for the level that is playing now. */
   function recount() {
     dress((level.world ?? 1) - 1); const vigil = level.boss?.who === 'vigil', who = level.boss?.who;
-    bossBox.classList.toggle('vigil', vigil); bossBox.firstElementChild!.textContent = vigil ? 'Old Vigil' : who === 'tallow' ? 'Captain Tallow' : who === 'folderol' ? 'Miss Folderol' : who === 'starch' ? 'Old Starch' : who === 'flatly' ? 'Mistress Flatly' : 'Mother Hush'; bossBox.lastElementChild!.innerHTML = (vigil ? SUN : LANTERN).repeat(3); bossLamps = [...bossBox.querySelectorAll<SVGElement>('.lantern, .sun')];
+    bossBox.classList.toggle('vigil', vigil); bossBox.firstElementChild!.textContent = vigil ? 'Old Vigil' : who === 'tallow' ? 'Captain Tallow' : who === 'folderol' ? 'Miss Folderol' : who === 'starch' ? 'Old Starch' : who === 'flatly' ? 'Mistress Flatly' : who === 'pip' ? 'Pip Rime' : 'Mother Hush'; bossBox.lastElementChild!.innerHTML = (vigil ? SUN : LANTERN).repeat(3); bossLamps = [...bossBox.querySelectorAll<SVGElement>('.lantern, .sun')];
     relicBox.innerHTML = RELIC.repeat(level.relics.length); relicBox.hidden = !level.relics.length; flames = [...relicBox.querySelectorAll<HTMLElement>('.relic')];
     moteBox.hidden = !level.motes.length; seen.hp = seen.blooms = seen.motes = seen.relics = seen.air = seen.boss = seen.dusk = -1;
     dashBtn.hidden = true; seen.dash = false; airBox.classList.remove('on'); bossBox.classList.remove('on'); bossBox.setAttribute('aria-hidden', 'true'); all('.lp-hud .bump').forEach(e => e.classList.remove('bump'));
@@ -576,11 +576,11 @@ export function createUI(h: UIHandlers & Bell): UI {
         seen.air = air;
       }
       // -2: asleep, calm, or not here.
-      const b0 = s.boss ?? s.vigil ?? s.tallow ?? s.folderol ?? s.noon?.starch ?? s.noon?.flatly, foe = b0 && b0.mode !== 'sleep' && b0.mode !== 'calm' && b0.mode !== 'done' ? b0.hp : -2;
+      const b0 = s.boss ?? s.vigil ?? s.tallow ?? s.folderol ?? s.noon?.starch ?? s.noon?.flatly ?? s.noon?.pip, foe = b0 && b0.mode !== 'sleep' && b0.mode !== 'calm' && b0.mode !== 'done' ? b0.hp : -2;
       if (foe !== seen.boss) {
         if (b0 && b0.mode !== 'sleep') {
           const n = 3 - b0.hp; bossLamps.forEach((l, i) => l.classList.toggle('out', s.vigil ? i < n : i >= n));
-          bossBox.setAttribute('aria-label', s.vigil ? `Old Vigil: ${n} of 3 suns set` : s.tallow ? `Captain Tallow: lit ${n} of 3 times` : s.folderol ? `Miss Folderol: ${n} of 3 nights set free` : s.noon?.starch ? `Old Starch: landed on ${n} of 3 times` : s.noon?.flatly ? `Mistress Flatly: landed on ${n} of 3 times` : `Mother Hush: ${n} of 3 lamps lit`);
+          bossBox.setAttribute('aria-label', s.vigil ? `Old Vigil: ${n} of 3 suns set` : s.tallow ? `Captain Tallow: lit ${n} of 3 times` : s.folderol ? `Miss Folderol: ${n} of 3 nights set free` : s.noon?.starch ? `Old Starch: landed on ${n} of 3 times` : s.noon?.flatly ? `Mistress Flatly: landed on ${n} of 3 times` : s.noon?.pip ? `Pip Rime: landed on ${n} of 3 times` : `Mother Hush: ${n} of 3 lamps lit`);
         }
         bossBox.classList.toggle('on', foe >= 0); bossBox.setAttribute('aria-hidden', String(foe < 0)); if (foe >= 0 && foe < 3) bump(bossBox.lastElementChild!); seen.boss = foe; seen.dusk = -1;
       }
