@@ -19,8 +19,8 @@ export const sledge: LevelData = {
   motes: [...line(16, 22, 1.8, 3), ...arc(33, 46, 4.6, 0.6, 5), ...line(50, 52, 3.8, 2), ...line(70, 70, 6, 1), ...arc(83, 92, 6, 1, 4), ...line(97, 99, 6.6, 2), ...arc(107, 124, 8, 1.4, 6), ...line(137, 139, 10.8, 2), ...line(146.4, 146.4, 9.4, 1), ...arc(157, 165, 6.6, 0.6, 3), ...line(172, 176, 3.7, 2)],
   relics: pts([[61.5, 6.6], [98, 8.2], [132.5, 11.6]]), goal: { x: 227, y: 2.6 },
   spawns: [
-    { kind: 'gun', x: 31.4, y: 1.6, range: 14, way: -1, every: 3 }, { kind: 'jet', x: 54.2, y: 5.6, range: 0, down: true, over: 5, every: 3 }, { kind: 'gun', x: 73.6, y: 4.6, range: 12, way: -1, every: 3.2 }, { kind: 'jet', x: 80.4, y: 4.4, range: 0, way: 1, over: 3, every: 3.2 },
-    { kind: 'snuffer', x: 99, y: 2.6, range: 2 }, { kind: 'jet', x: 105.2, y: 9, range: 0, down: true, over: 6, every: 3, phase: 0.3 }, { kind: 'gun', x: 125.8, y: 6.3, range: 14, way: -1, every: 3 }, { kind: 'mole', x: 138.4, y: 5.4, range: 2 }, { kind: 'jet', x: 157.3, y: 9.4, range: 0, down: true, over: 6, every: 2.8 }, { kind: 'gun', x: 176.4, y: 3.5, range: 16, way: -1, every: 3 },
+    { kind: 'gun', x: 31.4, y: 1.6, range: 14, way: -1, every: 3 }, { kind: 'jet', x: 54.2, y: 5.6, range: 0, down: true, over: 5, every: 3 }, { kind: 'gun', x: 73.6, y: 4.6, range: 7, way: -1, every: 3.2 }, { kind: 'jet', x: 80.4, y: 4.4, range: 0, way: 1, over: 1.6, every: 3.2 },
+    { kind: 'snuffer', x: 99, y: 2.6, range: 2 }, { kind: 'jet', x: 105.2, y: 9, range: 0, down: true, over: 6, every: 3, phase: 0.3 }, { kind: 'gun', x: 125.8, y: 6.3, range: 10, way: -1, every: 3 }, { kind: 'mole', x: 138.4, y: 5.4, range: 2 }, { kind: 'jet', x: 157.3, y: 9.4, range: 0, down: true, over: 6, every: 2.8 }, { kind: 'gun', x: 176.4, y: 3.5, range: 8, way: -1, every: 3 },
   ],
   signs: [{ x: 7, y: 0, text: 'He has the whole winter on board. Get on.' }, { x: 185.4, y: 2.6, text: 'Pip Rime. His supper has been ready since Tuesday. Three landings on his hat.' }],
   boss: { who: 'pip', x0: 190, x1: 210, y: 2.6, lamps: [] }, pip: true,
