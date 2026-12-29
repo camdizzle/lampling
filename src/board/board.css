@@ -129,7 +129,7 @@
   /* The way back and the hook hang beside "Whole map", since the card may need all of its strip. */
   .lp .bd .back, .lp .bd .beyond:not([hidden])[aria-disabled=false] ~ .back, .lp .bd.tides .back { right: auto; left: calc(var(--edge) + 118px); top: calc(var(--top) + 48px); }
   .lp .bd .hang { right: auto; left: calc(var(--edge) + 118px); top: calc(var(--top) + 48px); } .lp .bd .back:not([hidden]) ~ .hang { left: calc(var(--edge) + 214px); }
-  .lp .bd.tides .beyond { top: var(--top); right: calc(var(--edge-r) + 108px); }
-  /* Where a crossing has too many ways or a line besides, its buttons stay a little lower, or they would reach the signpost. */
+  .lp .bd .beyond { top: var(--top); right: calc(var(--edge-r) + 108px); }
+  /* Where a crossing has many ways or a line besides, its buttons stay a little lower, or they would reach the signpost. */
   .lp .bd .bd-card.fork .ways:has(> :nth-child(5)) button, .lp .bd.tides .bd-card.fork .ways button { min-height: 36px; }
 }
