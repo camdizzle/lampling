@@ -28,6 +28,8 @@ export function coldEffect(k: Kit, type: string, t: number, n: number, i: number
     case 'slab-shake': for (let j = 0; j < 6; j++) k.air('tick', t + j * 0.05, (0.26 + 0.03 * j) * v, 0.7 + 0.06 * j); k.tone(38, 40, t, 0.05, 0.32, 0.11 * v, 'sawtooth', 260); k.tone(62, 69, t, 0.02, 0.3, 0.09 * v, 'triangle', 1600); k.note('glass', 86, t, 0.16 * v, 0.3); k.note('glass', 86, t + 0.15, 0.2 * v, 0.3); return true;
     case 'slab-off': k.whoosh(300, 1700, 1300, t, 0.6, 0.4 * v, 0.7); return true;
     case 'slab-hit': k.drum(38, t, 0.7 * v, 0.7, 0.6); crack(k, t, 0.8 * v); return true;
+    case 'jet-soon': k.whoosh(1400, 500, 220, t, 0.42, 0.2 * v, 0.8); for (let j = 0; j < 3; j++) k.air('tick', t + j * 0.13, (0.16 + 0.05 * j) * v, 0.8 + 0.12 * j); return true;
+    case 'bowl-soon': k.note('wood', 54, t, 0.18 * v, 0.3); k.tone(45, 52, t + 0.06, 0.05, 0.45, 0.08 * v, 'triangle', 900); return true;
     case 'jet': k.whoosh(200, 1500, 500, t, 0.7, 0.34 * v, 0.5); k.tone(38, 45, t, 0.03, 0.5, 0.1 * v, 'sawtooth', 420); return true;
     // ---- Pip Rime
     case 'pip-wake': k.hush(0.3, 1, t); k.sing([[0, 74, 800, 1700, 0], [0.1, 78, 860, 1800, 0.7], [0.28, 74, 800, 1700, 0.5], [0.42, 81, 900, 1900, 0.7], [0.7, 74, 760, 1600, 0]], t + 0.1, 0.4, 0.24); run(k, 'box', [74, 78, 81, 86], t + 0.7, 0.07, 0.3); return true;

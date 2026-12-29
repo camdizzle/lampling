@@ -40,7 +40,7 @@ const inWall = (s: State, x: number, y: number) => level.solids.some((o, i) => (
 export function stepCold(s: State, e: Enemy, sp: Spawn, _i: number, dt: number, emit: Emit): boolean {
   if (Math.abs(sp.x - s.x) > 30 + (sp.kind === 'shy' || sp.kind === 'slab' ? sp.range : 0) || s.won) return false;
   if (sp.kind === 'jet') {
-    const [k] = jetAt(sp, s.t), [was] = jetAt(sp, s.t - dt); if (k > 0 && was <= 0 && Math.abs(sp.x - s.x) < 20) emit('jet', sp.x, sp.y); if (k < 0.6) return false; const l = (sp.over ?? JET.over) * k, r = JET.r, hw = HERO.w / 2 - 0.08;
+    const [k, soon] = jetAt(sp, s.t), [was, before] = jetAt(sp, s.t - dt); if (k > 0 && was <= 0 && Math.abs(sp.x - s.x) < 20) emit('jet', sp.x, sp.y); if (soon > 0 && before <= 0 && Math.abs(sp.x - s.x) < 14) emit('jet-soon', sp.x, sp.y); if (k < 0.6) return false; const l = (sp.over ?? JET.over) * k, r = JET.r, hw = HERO.w / 2 - 0.08;
     return sp.down ? Math.abs(s.x - sp.x) < r + hw && s.y < sp.y && s.y + HERO.h > sp.y - l : (s.x - sp.x) * (sp.way ?? -1) > -hw && (s.x - sp.x) * (sp.way ?? -1) < l + hw && s.y < sp.y + r - 0.08 && s.y + HERO.h > sp.y - r + 0.08;
   }
   if (sp.kind === 'slab') return slab(s, e, sp, dt, emit);
@@ -62,7 +62,7 @@ export function stepCold(s: State, e: Enemy, sp: Spawn, _i: number, dt: number, 
     if (e.shots?.length) { const keep: number[][] = []; let hit = false; for (const [x, y, vx, vy, q] of e.shots) {
       const n = [x + vx * dt, y + vy * dt, vx, vy - BOWL.g * dt, q + dt], top = floorBelow(n[0], y) + BOWL.r; if (n[1] <= top && y >= top - 0.4) { n[1] = top; n[3] = 0; } if (q > BOWL.life || n[1] < -30 || inWall(s, n[0] + Math.sign(vx) * BOWL.r, n[1] + 0.05)) { emit('snow-pop', x, y); continue; }
       if (apart(s, n[0], n[1]) < BOWL.r - 0.05) { if (s.dashT > 0) { s.canDash = true; emit('snow-pop', x, y); continue; } hit = true; } keep.push(n); } e.shots = keep; if (hit) return true; }
-    if (!e.alive) return false; const T = sp.every ?? BOWL.every; e.vx = s.x < e.x ? -1 : 1; if (near > 14 || Math.abs(s.y - e.y) > 7 || (e.shots?.length ?? 0) >= BOWL.most) e.clock = Math.min(e.clock, T - BOWL.wind - 0.2); else if (e.clock >= T) { e.clock = 0; e.shots = [...(e.shots ?? []), [e.x + e.vx * 0.5, e.y + 1.1, e.vx * BOWL.speed, 2.5, 0]]; emit('bowl', e.x, e.y); } return meets(s, e, emit);
+    if (!e.alive) return false; const T = sp.every ?? BOWL.every; e.vx = s.x < e.x ? -1 : 1; if (near > 14 || Math.abs(s.y - e.y) > 7 || (e.shots?.length ?? 0) >= BOWL.most) e.clock = Math.min(e.clock, T - BOWL.wind - 0.2); else if (e.clock >= T) { e.clock = 0; e.shots = [...(e.shots ?? []), [e.x + e.vx * 0.5, e.y + 1.1, e.vx * BOWL.speed, 2.5, 0]]; emit('bowl', e.x, e.y); } else if (e.clock >= T - BOWL.wind && e.clock - dt < T - BOWL.wind) emit('bowl-soon', e.x, e.y); return meets(s, e, emit);
   }
   return false;
 }
