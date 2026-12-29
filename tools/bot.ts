@@ -1,4 +1,4 @@
-import { AIRY_IDS, COLD_IDS, NIGHT_IDS, PIPED_IDS, TALL_IDS, airyPlaces, coldPlaces, level, levels, nightPlaces, pipedPlaces, tallPlaces, useLevel } from '../src/level';
+import { AIRY_IDS, COLD_IDS, DUSK_IDS, NIGHT_IDS, PIPED_IDS, TALL_IDS, airyPlaces, coldPlaces, duskPlaces, level, levels, nightPlaces, pipedPlaces, tallPlaces, useLevel } from '../src/level';
 import { route as orchard } from './routes/orchard';
 import { route as sorting } from './routes/sorting';
 import { route as fall } from './routes/fall';
@@ -31,6 +31,7 @@ import { route as fathom } from './routes/fathom';
 import { AIRY_ROUTES } from './routes/airy';
 import { COLD_ROUTES } from './routes/cold';
 import { PIPED_ROUTES } from './routes/piped';
+import { DUSK_ROUTES } from './routes/dusk';
 import { TALL_ROUTES } from './routes/tall';
 import { airyClock, airyKey, isAiryKind } from '../src/sim-airy';
 import { coldClock, coldKey, isColdKind } from '../src/sim-cold';
@@ -56,7 +57,7 @@ const awakened = (s: State) => level.spawns.flatMap((sp, i) => { const e = s.ene
 const hoisting = (s: State) => (s.tallow && s.tallow.mode !== 'sleep' ? [s.tallow.mode, Math.round(s.tallow.t * 10), Math.round(s.tallow.x), Math.round(s.tallow.bx)] : level.solids.some(o => o.kind === 'hoist' && s.glow[o.lamp!] > 0 && s.woke[o.lamp!] < o.period! && Math.abs(o.x - s.x) < 14) ? [Math.round(s.y * 6)] : []);
 /** What moves in Worlds 2 and 3 and goes by a rule (each rule file says its own key), who lives in the cupboard, the shadows within reach and Miss Folderol: where they are, and what they are about. */
 const noonish = (s: State) => [...(s.noon ? [noonKey(s)] : []), ...level.spawns.flatMap((sp, i) => { const e = s.enemies[i]; return sp.kind === 'shade' && Math.abs(sp.x - s.x) < 14 ? [Math.ceil(e.roam * 8), Math.ceil((e.held ?? 0) * 6), sp.cart ? Math.round((e.cart ?? 0) * 3) : 0] : isCupboard(sp) && e.alive && Math.abs(e.x - s.x) < 14 ? [Math.round(e.x * 2), Math.round(e.y * 2)] : []; }), ...(s.folderol && s.folderol.mode !== 'sleep' ? [s.folderol.mode, s.folderol.hp, Math.round(s.folderol.x * 2), Math.round(s.folderol.t * 8)] : [])];
-const cold = () => level.world! > 5, piped = () => level.world === 7, airy = () => level.world === 5 || cold(), /** he can make himself small, and in World 6 that gets him somewhere */ small: Input[] = [...acts, { x: 0, jump: false, dash: false, duck: true }];
+const cold = () => level.world! > 5, piped = () => level.world! >= 7, airy = () => level.world === 5 || cold(), /** he can make himself small, and in World 6 that gets him somewhere */ small: Input[] = [...acts, { x: 0, jump: false, dash: false, duck: true }];
 interface Node { v: number; s: State; prev: Node | null; act: Input | null }
 export function solve(from: State, w: Way, beam = w.beam ?? 260, maxSteps = w.steps ?? 260): { state: State; inputs: Input[] } | null {
   let front: Node[] = [{ s: clone(from), prev: null, act: null, v: 0 }];
@@ -84,9 +85,9 @@ export function solve(from: State, w: Way, beam = w.beam ?? 260, maxSteps = w.st
   }
   return null;
 }
-const routes: Record<string, () => Way[]> = { orchard, downs, sorting, fall, glasshouse, harbor, nest, hauler, reef, flats, legs, hours, stare, sheep, folds, stones, toes, town, beds, ferry, doors, upstairs, pears, letters, market, gorge, cloaks, stairs, fathom, ...TALL_ROUTES, ...AIRY_ROUTES, ...COLD_ROUTES, ...PIPED_ROUTES };
+const routes: Record<string, () => Way[]> = { orchard, downs, sorting, fall, glasshouse, harbor, nest, hauler, reef, flats, legs, hours, stare, sheep, folds, stones, toes, town, beds, ferry, doors, upstairs, pears, letters, market, gorge, cloaks, stairs, fathom, ...TALL_ROUTES, ...AIRY_ROUTES, ...COLD_ROUTES, ...PIPED_ROUTES, ...DUSK_ROUTES };
 export function playthrough(id = 'orchard', log = false) {
-  if (NIGHT_IDS.includes(id)) nightPlaces(true); if (TALL_IDS.includes(id)) tallPlaces(true); if (AIRY_IDS.includes(id)) airyPlaces(true); if (COLD_IDS.includes(id)) coldPlaces(true); if (PIPED_IDS.includes(id)) pipedPlaces(true);
+  if (NIGHT_IDS.includes(id)) nightPlaces(true); if (TALL_IDS.includes(id)) tallPlaces(true); if (AIRY_IDS.includes(id)) airyPlaces(true); if (COLD_IDS.includes(id)) coldPlaces(true); if (PIPED_IDS.includes(id)) pipedPlaces(true); if (DUSK_IDS.includes(id)) duskPlaces(true);
   useLevel(levels.findIndex(l => l.id === id));
   let s = create(); const inputs: Input[] = []; const marks: { name: string; frame: number }[] = [];
   for (const w of routes[id]()) {

@@ -576,7 +576,7 @@ export function createUI(h: UIHandlers & Bell): UI {
         seen.air = air;
       }
       // -2: asleep, calm, or not here.
-      const b0 = s.boss ?? s.vigil ?? s.tallow ?? s.folderol ?? s.noon?.starch ?? s.noon?.flatly ?? s.noon?.pip ?? s.noon?.bombard, foe = b0 && b0.mode !== 'sleep' && b0.mode !== 'calm' && b0.mode !== 'done' ? b0.hp : -2;
+      const b0 = s.boss ?? s.vigil ?? s.tallow ?? s.folderol ?? s.noon?.starch ?? s.noon?.flatly ?? s.noon?.pip ?? s.noon?.bombard ?? s.noon?.douse, foe = b0 && b0.mode !== 'sleep' && b0.mode !== 'calm' && b0.mode !== 'done' ? b0.hp : -2;
       if (foe !== seen.boss) {
         if (b0 && b0.mode !== 'sleep') {
           const n = 3 - b0.hp; bossLamps.forEach((l, i) => l.classList.toggle('out', s.vigil ? i < n : i >= n));
