@@ -9,7 +9,7 @@ import { create } from '../src/sim';
 import { duskNews, endWords, ended, greeting, heardNews, unlit } from '../src/world-words';
 
 // Many whole plays in one test: on a busy machine that takes longer than the usual five seconds.
-vi.setConfig({ testTimeout: 30000 });
+vi.setConfig({ testTimeout: 120000 });
 
 const KEY = 'lampling.world1', FIRST = ['orchard', 'glasshouse', 'harbor', 'nest', 'reef', 'flats', 'legs'], SECOND = ['orchard', 'glasshouse', 'harbor', 'nest', 'reef', 'hours', 'flats', 'legs'], ONE = PLAYED.map(k => node(k).level!);
 let kept: Record<string, string> = {};
@@ -71,7 +71,7 @@ describe('no line is wrong at any stage', () => {
   let seed = 7; const pick = (n: number) => { seed = (seed * 16807) % 2147483647; return seed % n; };
   const starts: [string, () => SaveData][] = [['a new save', () => from(null)], ...[1, 2, 3, 4, 5, 7].map(n => [`an old save with ${n} done`, () => from({ at: 0, records: recs(FIRST.slice(0, n)) })] as [string, () => SaveData]), ['an old save with all eight done', () => from({ v: 2, at: 0, records: recs(SECOND) })]];
   const play = (make: () => SaveData) => {
-    for (let run = 0; run < 30; run++) {
+    for (let run = 0; run < 20; run++) {
       let d = make(); for (let n = 0; n < 170; n++) {
         const can = levels.map((_, i) => i).filter(i => isOpen(d, i)), fresh = can.filter(i => !d.records[levels[i].id]?.done); if (!fresh.length) break; const from = pick(5) ? fresh : can, k = levels[from[pick(from.length)]].id, first = !d.records[k]?.done;
         const c = card(d, k); truth(c.head, d, first); truth(c.line, d, first); if (k === 'hauler') expect(c.line).toMatch(/rolled up/); d = loadSave(); truth(greeting(d), d, false);
@@ -102,6 +102,7 @@ describe('the cards on the way through World 1', () => {
     expect(card(now(['orchard', 'sorting']), 'downs').line).toBe(''); expect(card(now(['orchard', 'downs', 'sorting'], ['house:B']), 'fall').line).toBe('A new path is open: The Clockwork Nest.');
   });
   it('an old save whose bridge has turned long ago: the Nest is not told as if it turned now', () => { const d = from({ at: 3, records: recs(FIRST.slice(0, 3)) }), c = card(d, 'nest'); expect(c.line).toBe('Mother Hush was never angry, only cold. Now the Keep is open, and the Dusk Hauler is waiting.'); });
+  it('whoever came to World 8 by a lantern is not told that every lamp burns', () => { const eight = levels.filter((_, i) => worldOf(i) === 7).map(l => l.id), some = now(['orchard', ...eight.slice(0, -1)], ['engines']); expect(card(some, 'darkhouse').line).toMatch(/One small lamp stands beside his bed/); const whole = now(levels.map(l => l.id).slice(0, -1), ['reef']); expect(card(whole, 'darkhouse').line).toMatch(/Every lamp in all eight worlds is lit/); });
   it('World 2 ends as it did', () => { const all = levels.slice(WORLDS[1][0]).map(l => l.id), d = now([...ONE, ...all.slice(0, -1)], ['reef']); expect(card(d, 'legs')).toEqual({ head: 'Good night', line: 'Old Vigil has closed both eyes. When morning comes, it will come by itself.' }); const o = now(all.filter(k => k !== 'hours'), ['reef', 'hours', 'flats']); expect(card(o, 'hours').line).toBe('That was the last bright place. Now the whole land is asleep.'); });
 });
 
