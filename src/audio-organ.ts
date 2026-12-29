@@ -52,6 +52,8 @@ function effect(k: Kit, kind: BoardSound, t: number, n: number) {
   switch (kind) {
     case 'valve': // A wheel that has not been turned for years, and then the water runs off.
       for (let j = 0; j < 5; j++) k.tone(74 + j * 2, 78 + j * 2, t + j * 0.13, 0.02, 0.1, 0.05, 'triangle', 2600); k.whoosh(900, 400, 120, t + 0.6, 1.1, 0.4, 0.6); for (let j = 0; j < 6; j++) k.drop(74 - j * 3, t + 0.7 + j * 0.12, 0.2); [57, 62, 66].forEach((m, j) => blow(k, m, t + 1.2 + j * 0.1, 0.8, 0.9)); return;
+    case 'sail': // Inside a pipe: every joint he slips past gives a small hollow gulp.
+      k.tone(45 + (n % 6) * 2, 57 + (n % 6) * 2, t, 0.02, 0.13, 0.12, 'triangle', 900); k.whoosh(300, 900, 260, t, 0.22, 0.12, 0.5); return;
     case 'letgo': k.whoosh(160, 2200, 700, t, 2.4, 0.42, 0.5); k.drum(33, t, 0.5, 0.8, 0.8); return;
     case 'pipes': blow(k, [50, 57, 62, 66, 69, 74, 78, 81][n % 8], t, 2.4 - 0.12 * (n % 8), 1); return;
     case 'dawn': [38, 50, 57, 62, 66, 69].forEach((m, j) => k.tone(m, m, t + 0.05 * j, 0.6, 3.4, 0.06, 'triangle', 1300)); [62, 66, 69, 74, 78, 81, 86, 90].forEach((m, j) => k.note(j < 5 ? 'harp' : 'glass', m, t + 0.2 + j * 0.1, 0.22, 2)); return;

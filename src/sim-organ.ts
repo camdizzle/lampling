@@ -86,7 +86,7 @@ export const VANES: Rule = {
     if (on && !q.on[i] && !q.idle[i] && !n.x[i] && !n.y[i]) emit('vane-off', o.x + o.w / 2, o.y + o.h, i);
     if (!on && q.on[i] && s.vy > 4) { q.turn[i] = (q.turn[i] + 1) % t.length; emit('vane-turn', o.x + n.x[i] + o.w / 2, o.y + n.y[i] + o.h, i); } q.on[i] = on; const going = on || q.idle[i] > 0; if (!going) return;
     q.idle[i] = on ? 0.001 : q.idle[i] + dt; if (q.idle[i] > VANE.home) { q.idle[i] = 0; q.turn[i] = 0; n.x[i] = n.y[i] = 0; emit('vane-home', o.x + o.w / 2, o.y + o.h, i); return; }
-    const d = t[q.turn[i]], v = VANE.speed * dt, [x0, x1, y0, y1] = o.reach!; n.x[i] = clamp(n.x[i] + (d === 'r' ? v : d === 'l' ? -v : 0), x0, x1); n.y[i] = clamp(n.y[i] + (d === 'u' ? v : d === 'd' ? -v : 0), y0, y1);
+    const d = t[q.turn[i]], v = Math.min(VANE.speed, level.sweep?.speed ?? VANE.speed) * dt /* never faster than the picture, or its edge would push him off */, [x0, x1, y0, y1] = o.reach!; n.x[i] = clamp(n.x[i] + (d === 'r' ? v : d === 'l' ? -v : 0), x0, x1); n.y[i] = clamp(n.y[i] + (d === 'u' ? v : d === 'd' ? -v : 0), y0, y1);
   },
   back(s) { const n = s.noon!, q = n.organ!; for (const i of every('vane')) { n.x[i] = n.px[i] = n.y[i] = n.py[i] = 0; q.turn[i] = 0; q.on[i] = false; q.idle[i] = 0; } },
   key: s => { const q = s.noon!.organ!; return every('vane').map(i => q.turn[i]).join(''); },

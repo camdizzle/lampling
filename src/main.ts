@@ -11,6 +11,7 @@ import { LANDS } from './boards';
 import { SCENES } from './boards/scenes';
 import { webOf } from './boards/webs';
 import { FIVE } from './boards/five/web';
+import { SEVEN } from './boards/seven/web';
 import { SIX } from './boards/six/web';
 import { FOUR } from './boards/four/web';
 import { ONE } from './boards/one/web';
@@ -403,7 +404,7 @@ function frame(now: number) {
   stage.measure(ms); if (mode !== 'map') advance(dt, inp); draw(dt);
 }
 // '#manual-harbor' opens a development build at that level; the test scripts then drive it frame by frame.
-const [, name = '', nth = '0'] = manual ? location.hash.split('-') : [], home = houseRoom(name, Number(nth) || 0); if (home) for (const web of [ONE, TWO, NIGHTS, FOUR, FIVE, SIX]) { const n = web.nodes.find(n => n.house === name); if (n) inside = web.kept(n.id); }
+const [, name = '', nth = '0'] = manual ? location.hash.split('-') : [], home = houseRoom(name, Number(nth) || 0); if (home) for (const web of [ONE, TWO, NIGHTS, FOUR, FIVE, SIX, SEVEN]) { const n = web.nodes.find(n => n.house === name); if (n) inside = web.kept(n.id); }
 if (manual && NIGHT_IDS.includes(name)) nightPlaces(true); if (manual && TALL_IDS.includes(name)) tallPlaces(true); if (manual && AIRY_IDS.includes(name)) airyPlaces(true); if (manual && COLD_IDS.includes(name)) coldPlaces(true); if (manual && PIPED_IDS.includes(name)) pipedPlaces(true);
 const first = manual ? Math.max(0, levels.findIndex(l => l.id === location.hash.split('-')[1])) : 0;
 /** Builds what lies behind the title. This takes the browser's whole attention for a while, so the title and its line of waiting are let onto the screen first. */

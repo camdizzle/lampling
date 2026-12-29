@@ -69,6 +69,8 @@ import { createScenery as post, createExtras as postX } from './house-post';
 import { createScenery as lost, createExtras as lostX } from './house-lost';
 import { createScenery as odd, createExtras as oddX } from './house-odd';
 import { createScenery as stove, createExtras as stoveX } from './house-stove';
+import { createScenery as practice, createExtras as practiceX } from './house-practice';
+import { createScenery as tangle, createExtras as tangleX } from './house-tangle';
 import { createScenery as globes, createExtras as globesX } from './house-globes';
 import { createScenery as drawers, createExtras as drawersX } from './house-drawers';
 import { createScenery as row, createExtras as rowX } from './house-row';
@@ -103,7 +105,7 @@ export const worlds: Record<string, World> = {
   // World 7.
   ...Object.fromEntries(['mouths', 'twice', 'bright', 'deep', 'maze', 'reeds', 'windchest', 'contrary', 'thistles', 'choir', 'cracks', 'lowrank', 'last', 'bellows'].map(id => [id, piped(id)])),
   sail: { scenery: sail, extras: sailX }, cup: { scenery: cup, extras: cupX }, post: { scenery: post, extras: postX }, drawers: { scenery: drawers, extras: drawersX },
-  lost: { scenery: lost, extras: lostX }, odd: { scenery: odd, extras: oddX }, stove: { scenery: stove, extras: stoveX }, globes: { scenery: globes, extras: globesX },
+  lost: { scenery: lost, extras: lostX }, odd: { scenery: odd, extras: oddX }, stove: { scenery: stove, extras: stoveX }, globes: { scenery: globes, extras: globesX }, tangle: { scenery: tangle, extras: tangleX }, practice: { scenery: practice, extras: practiceX },
   // The hidden rooms, which no board knows.
   row: { scenery: row, extras: rowX }, chest: { scenery: chest, extras: chestX },
 };

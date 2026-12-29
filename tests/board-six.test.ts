@@ -48,7 +48,7 @@ describe('the web of World 6', () => {
 });
 
 describe('World 6 in the game', () => {
-  it('is on, comes last, and has its fourteen places in the order of its board', () => { expect(WEBS[5]).toBe(SIX); expect(SIX.played.map(k => node(k).level)).toEqual(COLD_IDS); expect(levels.slice(WORLDS[5][0], WORLDS[5][1] + 1).map(l => l.id)).toEqual(COLD_IDS); expect(levels.length - 1).toBe(WORLDS[5][1]); });
+  it('is on, comes sixth, and has its fourteen places in the order of its board', () => { expect(WEBS[5]).toBe(SIX); expect(SIX.played.map(k => node(k).level)).toEqual(COLD_IDS); expect(levels.slice(WORLDS[5][0], WORLDS[5][1] + 1).map(l => l.id)).toEqual(COLD_IDS); });
   it.each(COLD_IDS)('%s: a world to draw, a piece to play, and one name in all places', id => { const l = levels.find(q => q.id === id)!, n = nodes.find(q => q.level === id)!; expect(worlds[id]).toBeDefined(); expect(BOOK[id]).toBeDefined(); expect(n.name).toBe(l.name); expect(l.line.length).toBeGreaterThan(4); expect(worldOf(levels.indexOf(l))).toBe(5); });
   it('its board, its encounters and its houses have music and rooms', () => { for (const id of ['pip', 'stove', 'globes', LANDS[5].music]) expect(BOOK[id], id).toBeDefined(); expect(BOARD_MUSIC[LANDS[5].music].places.slice().sort()).toEqual([...played, 'A', 'B'].sort()); for (const k of ['stove', 'globes'] as const) { expect(HOUSES[k]).toBeDefined(); expect(houseRoom(k)).not.toBeNull(); expect(worlds[k]).toBeDefined(); } });
   it('has something to say of every stop', () => { for (const n of nodes) if (n.kind !== 'start' && n.kind !== 'square') expect(TEXT.after?.[n.id], n.id).toBeTruthy(); });
