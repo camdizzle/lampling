@@ -10,7 +10,7 @@ leaf(30.4, 33.6, 2.8); deck(36, 48, 1.6); deck(40, 43, 3.4, 1.8); vane(51.2, 2, 
 // 2. Between the bellows.
 ferry(80, 4, 4, 0, 2.6, 4.6); deck(86.6, 98, 5); deck(90, 94, 7.2, 2.2); leaf(100.4, 104, 7.2); deck(106.4, 118, 5.4); hang(112, 9, 6);
 // 3. The chain of boards and the last hatch.
-vane(121.4, 5.8, 'rrdr', [0, 12, -2.4, 0]); deck(137.4, 142, 4); ferry(144, 4, 4, 3.4, 0, 4.6); deck(153.6, 180, 3.4); deck(160, 163, 5.4, 2);
+vane(121.4, 5.8, 'rrdr', [0, 12, -2.4, 0]); leaf(130.6, 133.8, 2.4); deck(137.4, 142, 4); ferry(144, 4, 4, 3.4, 0, 4.6); deck(153.6, 180, 3.4); deck(160, 163, 5.4, 2);
 // 4. The way down, and the wind room.
 pipe(176, 3.4, 1.8); deck(180, 184, 14, 14); block(184, 236, 0, 5, 'ship'); block(184, 236, 16, 3, 'ship'); hang(188, 9, 4); brass(232, 240, 16, 20);
 export const bellows: LevelData = {
