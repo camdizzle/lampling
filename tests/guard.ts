@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { airyPlaces, coldPlaces, levels, nightPlaces, tallPlaces, useLevel } from '../src/level';
+import { airyPlaces, coldPlaces, levels, nightPlaces, pipedPlaces, tallPlaces, useLevel } from '../src/level';
 import { create, step } from '../src/sim';
 
-nightPlaces(true); tallPlaces(true); airyPlaces(true); coldPlaces(true);
+nightPlaces(true); tallPlaces(true); airyPlaces(true); coldPlaces(true); pipedPlaces(true);
 
 /** Replays a recorded run and folds every step's position, speed, health and events into one number. */
 export function trace(id: string) {

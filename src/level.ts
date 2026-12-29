@@ -64,6 +64,20 @@ import { blue } from './levels/blue';
 import { still } from './levels/still';
 import { works } from './levels/works';
 import { sledge } from './levels/sledge';
+import { mouths } from './levels/mouths';
+import { twice } from './levels/twice';
+import { bright } from './levels/bright';
+import { deep } from './levels/deep';
+import { maze } from './levels/maze';
+import { reeds } from './levels/reeds';
+import { windchest } from './levels/windchest';
+import { contrary } from './levels/contrary';
+import { thistles } from './levels/thistles';
+import { choir } from './levels/choir';
+import { cracks } from './levels/cracks';
+import { lowrank } from './levels/lowrank';
+import { last } from './levels/last';
+import { bellows } from './levels/bellows';
 
 export type SolidKind = 'ground' | 'leaf' | 'ferry' | 'crumble' | 'bramble' | 'gear' | 'shutter' | 'trestle'
   /** A hill that breathes: its back, at `y + h` when it is empty, rises by `my` once every `period` seconds and sinks again. Solid on every side. `hillRise(o, t)` in sim.ts is its height at any time.
@@ -73,7 +87,8 @@ export type SolidKind = 'ground' | 'leaf' | 'ferry' | 'crumble' | 'bramble' | 'g
   /** World 3, whose sea lies where the hero puts it (sim-tide.ts and the others). float: lies in its place until the sea lifts it, by `my` at most; a floor from above only. sill: a front door, solid on every side while it is shut.
    * adrift: a bed, a piano or, with `bow`, the Late Ferry: it lies in the sea and steers for his light (sim-adrift.ts, sim-ferry.ts). letter: a foothold that is posted once he has stood on it (sim-letter.ts). tow: a piece of the train of quays (sim-tow.ts). */ | 'float' | 'sill' | 'adrift' | 'letter' | 'tow'
   /** World 4, where everything grows. pan: one of two that hang on one rope, what goes down sends the other up (sim-pan.ts). seed: a dandelion seed that sets off with him (sim-seed.ts). grow: overgrown, solid on every side; in the light of its flower it remembers its size and sinks, in the dark it shoots up again and lifts whoever stands on it (sim-grow.ts). */ | 'pan' | 'seed' | 'grow'
-  /** World 5, whose footholds hang in the air (sim-loft.ts). whirl: an arm of an airer that lies flat, then spins and throws him up. suds: bears him for a moment only. goose: one of a row that flies against him, and climbs with him on its back. */ | 'whirl' | 'suds' | 'goose' /** World 6. A block of ice that a dash melts, solid on every side (sim-frost.ts). */ | 'frost';
+  /** World 5, whose footholds hang in the air (sim-loft.ts). whirl: an arm of an airer that lies flat, then spins and throws him up. suds: bears him for a moment only. goose: one of a row that flies against him, and climbs with him on its back. */ | 'whirl' | 'suds' | 'goose' /** World 6. A block of ice that a dash melts, solid on every side (sim-frost.ts). */ | 'frost'
+  /** World 7, the island-sized organ (sim-organ.ts). plug: solid, but gone while a stop is pulled. tone: a floor that is only there while one is. key: throws him up. unseen: nothing, until his head has found it. vane: a lift that takes its next direction (`turns`) whenever he jumps off it. */ | 'plug' | 'tone' | 'key' | 'unseen' | 'vane';
 export interface Solid { kind: SolidKind; x: number; y: number; w: number; h: number; mx?: number; my?: number; period?: number; phase?: number; on?: number;
   /** Mirror levels: only there by day (0) or by night (1). Without it, on both sides. */ side?: Side;
   /** Only there once this flower has been awake for `after` seconds. */ wake?: number; after?: number;
@@ -89,7 +104,8 @@ export interface Solid { kind: SolidKind; x: number; y: number; w: number; h: nu
   /** adrift. How far its left end and its right end may go; `pen`: its right limit while a sill with a `mark` in its way is shut. `draught`: how deep it lies. `see`: how far past its ends it sees his light. `bow`: a ship, by the rules of sim-ferry.ts.
    * `top`: its best speed. letter: `top` how fast it climbs, `period` how long it holds him. */ x0?: number; x1?: number; pen?: number; draught?: number; top?: number; see?: number; bow?: true;
   /** pan: the other one (number in `solids`); what always lies on this one (he weighs 1); the creature (number in `spawns`) that sits on it and weighs 2. */ pair?: number; weigh?: number; load?: number;
-  /** World 4: how it is drawn, where its kind does not say it. */ skin?: string; /** World 6 (sim-frost.ts): it is slippery; it travels, so many units a second. */ ice?: true; belt?: number }
+  /** World 4: how it is drawn, where its kind does not say it. */ skin?: string; /** World 6 (sim-frost.ts): it is slippery; it travels, so many units a second. */ ice?: true; belt?: number;
+  /** vane: the directions it takes, one letter each (u, d, l, r), over and over, and how far from its place it may go. */ turns?: string; reach?: [x0: number, x1: number, y0: number, y1: number] }
 export type Side = 0 | 1;
 export interface Pt { x: number; y: number; side?: Side;
   /** World 3, flowers only. A tide flower: the sea comes to its feet, and only one of them is awake at a time. It has no pool of morning. */ tide?: true;
@@ -105,7 +121,8 @@ export type CreatureKind = 'snuffer' | 'moth' | 'skater' | 'kitefish' | 'ticker'
   /** a shadow rooted at the foot of its bush, `range` is how far it reaches (sim-shade.ts); it can neither be landed on nor dashed through */ | 'shade'
   /** World 3: what lives in the cupboard and under the bed (sim-cupboard.ts). bolster walks like a squint and cup like a peep, `roams` and all. spoon leaps out of the water, brolly hovers, swing is a harbour lamp on its rope. sleeve reaches after his light, `range` far, from the floor (sim-cuff.ts). */ | 'bolster' | 'cup' | 'spoon' | 'brolly' | 'swing' | 'sleeve'
   /** World 5: see the head of sim-airy.ts. */ | 'snap' | 'tosser' | 'burr' | 'hopper' | 'thimbler' | 'darner' | 'cinder' | 'flail' | 'press' | 'steam' | 'gun'
-  /** World 6: see the head of sim-cold.ts. */ | 'seal' | 'mole' | 'bowler' | 'shy' | 'slab' | 'jet';
+  /** World 6: see the head of sim-cold.ts. */ | 'seal' | 'mole' | 'bowler' | 'shy' | 'slab' | 'jet'
+  /** World 7: see the head of sim-reed.ts. */ | 'reed' | 'spitter';
 export interface Spawn { kind: CreatureKind; x: number; y: number; range: number; /** falls asleep when this flower wakes */ wake?: number;
   /** A sleepwalker (squint, peep, snuffer): dozes at (x, y), which must be the top of `ground` or a `leaf`, until the hero comes within 11 units and roughly level, starts up for 0.4 s, then walks towards
    * the side he was on. It never turns to follow him, only at a wall, thorns, a pool or a ledge. 'drops': where there is floor up to 6 below a ledge, it floats down and walks on. `range` is not used. */ roams?: true | 'drops';
@@ -118,15 +135,19 @@ export interface Spawn { kind: CreatureKind; x: number; y: number; range: number
 /** Moving air. vy > 0 lifts at up to that speed; vx pushes sideways. With a period it blows only for the fraction `on` of it. */
 export interface Wind extends Box { vx?: number; vy?: number; period?: number; on?: number; phase?: number; /** blows only while this flower is awake */ wake?: number;
   /** World 3. A draught: only for somebody in the sea, and `vy` may be negative. Up a chimney it throws him out at the top. */ sea?: true; /** only for feet on the floor */ ground?: true }
+/** The mouth of a pipe, in the middle of its rim. 'u': it opens upwards, he makes himself small on it. 'd': it hangs, he jumps into it. 'l', 'r': it opens to that side and (x, y) is its sill, he walks into it. */
+export type Mouth = [x: number, y: number, dir: 'u' | 'd' | 'l' | 'r'];
+/** `one`: nobody gets in at b. */
+export interface Pipe { a: Mouth; b: Mouth; one?: true }
 export interface Sign extends Pt { text: string; needsDash?: boolean }
 /** The arena is x0..x1 with its floor at y. The boss wakes when the hero passes x0 + 3. */
-export interface BossData { x0: number; x1: number; y: number; lamps: Pt[]; /** which boss; Mother Hush if absent */ who?: 'vigil' | 'tallow' | 'folderol' | /** World 3. Their rules stand in sim-noon.ts, and no arena holds him: only the bell waits for them */ 'wend' | 'buttonby' | 'fathom' | /** World 4, the same */ 'dance' | 'weather' | 'sneeze' | /** World 5, the same */ 'starch' | 'flatly' | /** World 6 */ 'pip'; /** the flowers Old Vigil keeps putting out */ flowers?: number[]; /** World 4: so much higher the picture is in this fight */ lift?: number; /** and so much further to the right */ aside?: number;
+export interface BossData { x0: number; x1: number; y: number; lamps: Pt[]; /** which boss; Mother Hush if absent */ who?: 'vigil' | 'tallow' | 'folderol' | /** World 3. Their rules stand in sim-noon.ts, and no arena holds him: only the bell waits for them */ 'wend' | 'buttonby' | 'fathom' | /** World 4, the same */ 'dance' | 'weather' | 'sneeze' | /** World 5, the same */ 'starch' | 'flatly' | /** World 6 */ 'pip' | /** World 7 */ 'bombard'; /** the flowers Old Vigil keeps putting out */ flowers?: number[]; /** World 4: so much higher the picture is in this fight */ lift?: number; /** and so much further to the right */ aside?: number;
   /** Where Captain Tallow drips when he is lit for the first (0) or second (1) time, and the steps it sets into. `solids` holds a `leaf` with that `wax` for each. */ wax?: { x0: number; x1: number; top: number; round: 0 | 1 }[] }
 /** An opening in the floor of a mirror level, at y = 0. */
 export interface Gate { x: number; w: number }
 export interface Roll { stops: number[]; speed: number[]; r: number; y: number }
 /** The bonus houses there are. A new one is written in levels/houses.ts, sim-house.ts and houses.ts. */
-export type HouseKind = 'shadow' | 'moths' | 'drums' | 'drowsy' | 'dreams' | 'spare' | 'sail' | 'cup' | 'post' | 'drawers' | 'lost' | 'odd' | 'stove' | 'globes' | /** no bonus houses, and on no board: the hidden room of the worlds, and the lamplighter's store */ 'row' | 'chest';
+export type HouseKind = 'shadow' | 'moths' | 'drums' | 'drowsy' | 'dreams' | 'spare' | 'sail' | 'cup' | 'post' | 'drawers' | 'lost' | 'odd' | 'stove' | 'globes' | 'tangle' | 'practice' | /** no bonus houses, and on no board: the hidden room of the worlds, and the lamplighter's store */ 'row' | 'chest';
 /** A hidden door, and what stands before it: its foot is at (x, y). `turn`: which of the lamplighter's stores is behind it (levels/house-chest.ts). `duck`: only for whoever is behind the scenery, and he gets there by making himself small for `secs` seconds on the parcel from x0 to x1 whose top is at y; `back`: so many seconds he stays there. `gift`: only so many seconds after the house it is in has given its gift. `clears`: whoever goes through has finished the level. */
 export interface SecretData extends Pt { turn: number; duck?: { x0: number; x1: number; y: number; secs: number; back: number }; gift?: number; clears?: true }
 export interface LevelData {
@@ -148,6 +169,8 @@ export interface LevelData {
   dance?: Pt[]; weather?: { rain: Pt; sun: Pt; pots: Pt[] }; sneeze?: { clocks: Pt[]; hides: number[] };
   /** World 5. The picture goes on by itself from x0 to x1 (sim-sweep.ts); `up`: how high its floor lies when its left edge is at x; `slow`: from this left edge on, that speed. The keeper of the strongholds (sim-starch.ts), and the mistress of the airship (sim-flatly.ts). */
   sweep?: { x0: number; x1: number; speed: number; up?: [x: number, y: number][]; slow?: [x: number, speed: number][] }; starch?: 'walks' | 'flies'; flatly?: true; /** World 6: Pip Rime on his ball (sim-pip.ts). */ pip?: true;
+  /** World 7. Pipes that he goes in at and comes out of, lights that nothing can touch him in, and stops to pull (sim-organ.ts). Maestro Bombard, and the three mouths in his floor (sim-bombard.ts). */
+  pipes?: Pipe[]; brights?: Pt[]; stops?: Pt[]; bombard?: { mouths: number[] };
   /** Pools you fall through to the other side of the mirror. */ gates?: Gate[];
   /** A bonus house (levels/houses.ts, sim-house.ts), which one of its versions, and the part of it that should be in the picture. */ house?: HouseKind; turn?: number; view?: { x0: number; x1: number; y0: number; y1: number; /** how steeply the camera looks down, in degrees; without it, hardly at all */ tilt?: number; /** at least this high it also shows whatever is `follow` above his feet */ follow?: number };
   /** Heaps of stones (`star`): once the last of a heap is lit, all rise by their `mx`, `my`, then travel by `dx`, `dy` in `secs`, and lie down again `stay` seconds after they were lit; 0: never. */ heaps?: { stay: number; dx?: number; dy?: number; secs?: number }[];
@@ -184,6 +207,10 @@ export const AIRY_IDS = THIRTEEN.map(l => l.id);
 const FOURTEEN = [rink, flurry, panes, cellar, pillars, burrow, under, slope, breath, knolls, blue, still, works, sledge];
 export function coldPlaces(on: boolean) { const at = levels.indexOf(FOURTEEN[0]); if (on === at >= 0) return; if (on) { const end = levels.findIndex(l => (l.world ?? 1) > 6); levels.splice(end < 0 ? levels.length : end, 0, ...FOURTEEN); } else levels.splice(at, FOURTEEN.length); count(); }
 export const COLD_IDS = FOURTEEN.map(l => l.id);
+/** World 7, the same way. */
+const LAST = [mouths, twice, bright, deep, maze, reeds, windchest, contrary, thistles, choir, cracks, lowrank, last, bellows];
+export function pipedPlaces(on: boolean) { const at = levels.indexOf(LAST[0]); if (on === at >= 0) return; if (on) { const end = levels.findIndex(l => (l.world ?? 1) > 7); levels.splice(end < 0 ? levels.length : end, 0, ...LAST); } else levels.splice(at, LAST.length); count(); }
+export const PIPED_IDS = LAST.map(l => l.id);
 /** Where a level stands in the list, or -1 while it has not been made. */
 export const indexOfLevel = (id: string) => levels.findIndex(l => l.id === id);
 /** The levels whose Old Flames have a seat beside Old Vigil in the closing scene, three each, in the order they sit. */
@@ -201,6 +228,8 @@ export const isTall = (l = level) => l.world === 4;
 export const isAiry = (l = level) => l.world === 5;
 /** World 6: a blue evening after the first snow, which somebody has kept. Its flowers thaw what is round them. */
 export const isCold = (l = level) => l.world === 6;
+/** World 7: an evening after rain, on an organ as big as an island that nobody may play. Its flowers wake the colours. */
+export const isPiped = (l = level) => l.world === 7;
 export function useLevel(i: number) { levelIndex = i; level = levels[i]; }
 /** A bonus house: it is played like a level but stands in no list, so its number is -1. */
 export function useHouse(l: LevelData) { levelIndex = -1; level = l; }

@@ -1,0 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { levels, pipedPlaces, useLevel } from '../src/level'; import { create, step, type State } from '../src/sim'; import { solve } from './bot'; import { reedClock, reedOut } from '../src/sim-reed';
+pipedPlaces(true); const id = process.argv[2]; useLevel(levels.findIndex(l => l.id === id)); const L = levels.find(l => l.id === id)!;
+const s = create(); for (const [c, n] of JSON.parse(readFileSync(`tools/run-${id}.json`, 'utf8')).inputs) for (let k = 0; k < n; k++) step(s, { x: (c % 3) - 1, jump: Math.floor(c / 3) % 2 === 1, dash: Math.floor(c / 6) % 2 === 1, duck: c >= 12 });
+console.log(s.x.toFixed(2), s.y.toFixed(2), 'hp', s.hp, 'v', s.vx.toFixed(1), s.vy.toFixed(1), 'pj', s.prevJump, 'dash', s.dashT.toFixed(2), 'safe', s.safe);
+L.spawns.forEach((p, i) => { if (Math.abs(p.x - s.x) < 14) console.log(p.kind, p.x, 'at', s.enemies[i].x.toFixed(1), s.enemies[i].y.toFixed(1), s.enemies[i].alive, p.kind === 'reed' || p.kind === 'spitter' ? reedOut(p, reedClock(s.enemies[i], p)).toFixed(2) : ''); });
+for (const a of process.argv.slice(3)) { const [x, y, r] = a.split(',').map(Number); let far = -99, hi = -99; const z = solve(s, { name: 'q', x, y, steps: 200, done: (q: State) => { if (q.x > far) far = q.x; if (q.y > hi) hi = q.y; return Math.hypot(q.x - x, q.y - y) < (r || 1); } }); console.log(a, z ? `ok ${z.inputs.length}` : `no; reached x ${far.toFixed(1)} y ${hi.toFixed(1)}`); }
