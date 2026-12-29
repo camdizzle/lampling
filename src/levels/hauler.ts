@@ -51,6 +51,7 @@ export const hauler: LevelData = {
   spawns: [
     ...file('snuffer', 2.2, 0, 57, 58.6), ...file('ticker', 1.2, 0, 63.6, 67), ...file('kitefish', 1.8, 4.6, 98.4),
     ...file('snuffer', 2, 0, 119.4, 121, 122.6), ...file('ticker', 1.2, 0, 131), ...file('snuffer', 1.3, 0, 135.6, 137.2), ...file('kitefish', 1.7, 6.2, 162.6), ...file('kitefish', 1.8, 6.4, 173.1),
+    ...file('snuffer', 1.2, 0, 127.2),
   ],
   signs: [
     { x: 7, y: 0, text: 'Wake the ship\'s lamp. Its yard will lift you.' },
