@@ -90,7 +90,7 @@ export function createBoardWords(h: BoardAsks, art: { mote: string; relic: strin
     el, show, say, hang: hangUp, get open() { return startable; }, get beyond() { return onward; },
     room() {
       const wide = innerWidth, high = innerHeight, tall = wide / high < 0.62, sea = !!web().tide; wholeSays(tall); if (tall) return [8, 112, 0, sea ? 184 : 132]; if (high < 460) return [4, 4, Math.max(8, Math.min(196, wide - 470)), 2];
-      return [22, wide / high < 1.68 || text().strip ? (sea ? 124 : 112) * (high < 661 ? 0.78 : sea && high >= 1300 && wide >= 2300 ? 1.85 : sea && high >= 1000 && wide >= 1700 ? 1.4 : high >= 860 && wide >= 1400 ? 1.2 : 1) : 8, 22, 20];
+      return [22, wide / high < 1.68 || text().strip ? ((sea ? 124 : 112) + (matchMedia('(pointer: coarse)').matches ? 28 : 0)) * (high < 661 ? 0.78 : sea && high >= 1300 && wide >= 2300 ? 1.85 : sea && high >= 1000 && wide >= 1700 ? 1.4 : high >= 860 && wide >= 1400 ? 1.2 : 1) : 8, 22, 20];
     },
   };
 }
