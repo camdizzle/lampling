@@ -118,3 +118,18 @@
 /* World 3 on a phone held sideways: the card has a column of its own there, so it always says its line, and how many still sleep stands beside the name, clear of the market's awning. */
 @media (max-height: 460px) { .bd.tides .bd-card:not(.trio, .shut):is(:not(.two), .fork, .said) .line { display: block; } .bd.tides header { display: flex; align-items: baseline; gap: 10px; max-width: none; white-space: nowrap; } }
 /* The lowest windows: the signpost moves up beside the two buttons, clear of the bell. */ @media (max-height: 380px) { .lp .bd.tides .back { top: calc(var(--top) + 43px); } }
+/* Under a finger every button is at least 44 pixels high, and a long tally breaks before it reaches the buttons beside it. */
+@media (pointer: coarse) {
+  .lp .bd :is(.back, .beyond, .hang, .whole, .whole.wide), .lp .bd .bd-card:is(*, .fork, .long, .trio, .last, .pair:not(.fork, .shut)) .ways button, .lp .bd.tides .bd-card.two .ways button, .lp .bd-card :is(.go, .choice, .bell) { min-height: 44px; }
+}
+@media (pointer: coarse) and (min-height: 461px) and (max-height: 660px) and (min-aspect-ratio: 62/100) { .lp .bd .bd-card:is(*, .fork, .long, .trio, .last, .pair:not(.fork, .shut)) .ways button, .lp .bd.tides .bd-card.two .ways button, .lp .bd-card :is(.go, .choice, .bell) { min-height: 57px; } }
+@media (max-aspect-ratio: 62/100) { .bd header .ropes { max-width: calc(100vw - var(--edge) - var(--edge-r) - 134px); line-height: 1.15; } }
+@media (max-height: 460px) {
+  .lp .bd-card .ways button, .lp .bd-card.long .ways button { font-size: 13px; }
+  /* The way back and the hook hang beside "Whole map", since the card may need all of its strip. */
+  .lp .bd .back, .lp .bd .beyond:not([hidden])[aria-disabled=false] ~ .back, .lp .bd.tides .back { right: auto; left: calc(var(--edge) + 118px); top: calc(var(--top) + 48px); }
+  .lp .bd .hang { right: auto; left: calc(var(--edge) + 118px); top: calc(var(--top) + 48px); } .lp .bd .back:not([hidden]) ~ .hang { left: calc(var(--edge) + 214px); }
+  .lp .bd.tides .beyond { top: var(--top); right: calc(var(--edge-r) + 108px); }
+  /* Where a crossing has too many ways or a line besides, its buttons stay a little lower, or they would reach the signpost. */
+  .lp .bd .bd-card.fork .ways:has(> :nth-child(5)) button, .lp .bd.tides .bd-card.fork .ways button { min-height: 36px; }
+}
