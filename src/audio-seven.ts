@@ -19,11 +19,11 @@ export function pipedEffect(k: Kit, type: string, t: number, n: number, i: numbe
     case 'pipe-out': k.tone(50, 62, t, 0.02, 0.16, 0.18, 'triangle', 1200); k.note('pizz', 74, t + 0.05, 0.36, 0.5); k.air('soft', t, 0.24, 0.9); return true;
     // ---- the light nobody can look at
     case 'bright-on': k.whoosh(600, 3600, 1800, t, 0.5, 0.3, 0.6); run(k, 'harp', [62, 66, 69, 74, 78, 81, 86], t, 0.045, 0.34, 1.4); run(k, 'glass', [86, 90, 93], t + 0.3, 0.06, 0.16); return true;
-    case 'bright-fade': run(k, 'glass', [81, 78, 81, 78, 81, 78], t, 0.2, 0.16, 0.3); return true;
+    case 'bright-fade': /* it has 1.6 s left: a flicker that comes quicker and quicker, and lower */ [0, 0.32, 0.6, 0.84, 1.04, 1.2, 1.33, 1.44].forEach((d, j) => { const m = [81, 78, 81, 78, 74, 74, 69, 69][j]; k.note('kalimba', m, t + d, 0.2 + 0.015 * j, 0.3); if (j < 4) k.note('glass', m, t + d, 0.1, 0.25); }); return true;
     case 'bright-off': run(k, 'kalimba', [74, 69, 66], t, 0.09, 0.26, 0.6); return true;
     // ---- stops and keys
     case 'stop-pull': k.note('wood', 50, t, 0.46, 0.4); k.air('tick', t, 0.3, 0.8); for (const [j, m] of [50, 57, 62, 66, 69].entries()) pipe(k, m, t + 0.05 + j * 0.05, 1.1, 0.9); return true;
-    case 'stop-tick': k.note('wood', 69, t, 0.28, 0.2); return true;
+    case 'stop-tick': k.note('wood', 69, t, 0.34, 0.2); k.air('tick', t, 0.16, 0.8); return true;
     case 'stop-end': k.note('wood', 45, t, 0.44, 0.4); k.whoosh(700, 300, 160, t, 0.4, 0.22, 0.7); return true;
     case 'organ-key': { const m = SCALE[((i % 8) + 8) % 8]; pipe(k, m, t, 0.5, 1.5 * v); k.note('felt', m, t, 0.4 * v, 1); k.note('wood', 54, t, 0.2 * v, 0.3); return true; }
     case 'found': k.drum(50, t, 0.3, 1, 0.2); k.note('desk', 74, t, 0.34, 0.8); k.note('desk', 81, t + 0.08, 0.3, 1); return true;
@@ -31,7 +31,7 @@ export function pipedEffect(k: Kit, type: string, t: number, n: number, i: numbe
     case 'vane-turn': k.air('tick', t, 0.34 * v, 0.9); k.note('wood', 66, t, 0.32 * v, 0.3); k.note('desk', 78, t + 0.05, 0.2 * v, 0.6); return true;
     case 'vane-home': run(k, 'pizz', [66, 62, 57], t, 0.07, 0.24 * v, 0.4); return true;
     // ---- reeds and ink
-    case 'reed-up': k.tone(52, 58, t, 0.02, 0.2, 0.09 * v, 'sawtooth', 700); k.air('shaker', t, 0.16 * v, 0.8); return true;
+    case 'reed-up': k.tone(50, 59, t, 0.02, 0.26, 0.13 * v, 'triangle', 900); k.tone(52, 58, t, 0.02, 0.2, 0.07 * v, 'sawtooth', 700); k.air('shaker', t, 0.15 * v, 0.8); return true;
     case 'ink': k.tone(69, 50, t, 0.01, 0.2, 0.13 * v, 'triangle', 1400); k.drop(62, t + 0.03, 0.26 * v); return true;
     case 'ink-pop': case 'note-pop': for (let j = 0; j < 4; j++) k.drop(57 + j * 4, t + j * 0.03, 0.2 * v); return true;
     // ---- the Maestro: he taps his desk, he clears his throat, he is offended
@@ -51,7 +51,7 @@ export function pipedEffect(k: Kit, type: string, t: number, n: number, i: numbe
 }
 const at = (name: TineName, ...ms: number[]): Want[] => ms.map(m => [name, m] as const);
 /** Sounds to have ready. */
-export const PIPED_SOUNDS: readonly Want[] = [...COLD_SOUNDS, ...at('kalimba', 62, 66, 69, 74, 78), ...at('pizz', 57, 74), ...at('harp', 50, 57, 62, 66, 69, 74, 78, 81, 86), ...at('glass', 78, 81, 86, 90, 93), ...at('wood', 45, 50, 54, 57, 66, 69, 74, 78), ...at('felt', ...SCALE), ...at('desk', 69, 74, 78, 81), ...at('bell', 62), ...at('bow', 50, 62)];
+export const PIPED_SOUNDS: readonly Want[] = [...COLD_SOUNDS, ...at('kalimba', 62, 66, 69, 74, 78, 81), ...at('pizz', 57, 74), ...at('harp', 50, 57, 62, 66, 69, 74, 78, 81, 86), ...at('glass', 78, 81, 86, 90, 93), ...at('wood', 45, 50, 54, 57, 66, 69, 74, 78), ...at('felt', ...SCALE), ...at('desk', 69, 74, 78, 81), ...at('bell', 62), ...at('bow', 50, 62)];
 const land = (score: Land['score'], sounds: readonly Want[] = []): Land => ({ score, sounds, effect: (k, type, t, n, far, i) => pipedEffect(k, type, t, n, i, far) });
 const EXTRA: Record<string, readonly Want[]> = { bombard: [...at('bow', 62, 65, 68), ...at('desk', 62, 63, 76)], windchest: at('marimba', 62, 66, 69, 74), lowrank: at('marimba', 62, 66, 69, 74) };
 export const LANDS_SEVEN: Record<string, Land> = { ...Object.fromEntries(Object.entries({ ...PIPED_SCORES, bombard: BOMBARD_TUNE }).map(([id, s]) => [id, land(s, EXTRA[id] ?? [])])), organ: ORGAN };
