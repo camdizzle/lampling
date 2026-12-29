@@ -86,3 +86,16 @@ export function airs() {
   group.add(new THREE.Points(pg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...N, uTime: U.uTime, uH: SIZE }, vertexShader: 'uniform float uTime, uH; varying float vS; void main(){ vec3 p = position; float s = fract(position.x * 9.17); vS = s; p.y += sin(uTime * (0.2 + 0.2 * s) + s * 40.0) * 0.6; p.x += sin(uTime * 0.23 + s * 70.0) * 0.7; vec4 m = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * m; gl_PointSize = (0.05 + 0.06 * s) * uH / -m.z; }', fragmentShader: 'uniform float uCosy, uTime; varying float vS; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(mix(vec3(0.5, 0.62, 1.0), vec3(1.0, 0.72, 0.36), uCosy) * smoothstep(1.0, 0.0, d) * (0.25 + 0.55 * uCosy) * (0.6 + 0.4 * sin(uTime * 1.5 + vS * 50.0)), 1.0); }' })));
   return { group, update(t: number, stove: number) { const f = 0.93 + 0.07 * Math.sin(t * 11) * Math.sin(t * 7.3); N.uStove.value = stove * f; const h = 0.22 + 0.62 * stove; fire.scale.set(0.62 * (0.5 + 0.5 * stove), h, 0.3); low.scale.set(0.42, h * 0.6, 0.25); fire.material.uniforms.uPow.value = 0.35 + 1.1 * stove; low.material.uniforms.uPow.value = 0.3 + 0.9 * stove; glow.material.opacity = 0.5 * stove * f; } };
 }
+
+/** What each child asks for, said in light. While it waits, a glow in the colour of its own cover grows as he warms it; one that has lost him flickers, to be found again. While it follows, its bed glows. When it comes along, a ring of that light runs out from it. */
+export function signs() {
+  const group = new THREE.Group(), all = QUILTS.map((q, i) => { const c = C(q).lerp(K(0xffc060), 0.45), near = halo(c, 1, 0), bed = halo(c, 1, 0); group.add(near, bed); const [x, y, z] = bedAt(i); bed.position.set(x, y + 0.75 * BEDSIZE[i], z + 0.7); return { near, bed, lost: false, burst: 9 }; });
+  return { group, reset() { for (const q of all) { q.lost = false; q.burst = 9; q.near.material.opacity = q.bed.material.opacity = 0; q.near.visible = q.bed.visible = false; } },
+    join(i: number) { all[i].lost = false; all[i].burst = 0; }, lose(i: number) { all[i].lost = true; },
+    /** Child `i` is seen at x, y, z. */
+    update(i: number, mode: string, heat: number, x: number, y: number, z: number, t: number, dt: number) {
+      const q = all[i], wait = mode === 'wait', go = mode === 'follow' || mode === 'bed'; q.burst += dt; const b = Math.max(0, 1 - q.burst / 0.6);
+      q.near.position.set(x, y + 0.1, z - 0.12); q.near.scale.setScalar(b ? 1.6 + 2.2 * (1 - b * b) : 1.7 + 0.9 * heat); q.near.material.opacity = damp(q.near.material.opacity, b ? 0.75 * b : wait ? 0.5 * heat + (q.lost ? 0.2 + 0.1 * Math.sin(t * 3) : 0) : 0, 14, dt); q.near.visible = q.near.material.opacity > 0.01;
+      q.bed.scale.setScalar((2.5 + 0.2 * Math.sin(t * 2.6 + i)) * BEDSIZE[i]); q.bed.material.opacity = damp(q.bed.material.opacity, go ? 0.34 + 0.1 * Math.sin(t * 2.6 + i) : 0, 4, dt); q.bed.visible = q.bed.material.opacity > 0.01;
+    } };
+}
