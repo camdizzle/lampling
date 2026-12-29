@@ -73,9 +73,9 @@ export const flats: LevelData = {
     { x: 81.6, y: 0, text: 'No door by day. The pool is the way out.' },
     { x: 111, y: 0, text: 'Half the stairs are up here. Half are down there.' },
     { x: 127, y: 5, side: 0, text: 'Now jump back into the pool.' },
-    { x: 129, y: 7.2, text: 'Too wide to jump. Go through the pool twice.' },
+    { x: 129, y: 7.2, side: DAY, text: 'Too wide to jump. Go through the pool twice.' },
     { x: 147.6, y: 7.2, text: 'Jump into the pool. Dash when you stop rising.' },
-    { x: 176.4, y: 0, text: 'Jump in high. Dash when you stop rising.' },
+    { x: 176.4, y: 0, side: DAY, text: 'Jump in high. Dash when you stop rising.' },
   ],
   waters: [], bubbles: [], winds: [],
 };

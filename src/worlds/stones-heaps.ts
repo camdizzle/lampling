@@ -48,8 +48,8 @@ export function createHeaps() {
       if (s.ride >= 0 && level.solids[s.ride].kind === 'star') { const a = noonAt(s, s.ride, true), b = noonAt(s, s.ride), dx = b[0] - a[0] + s.vx * DT, dy = b[1] - a[1]; if (Math.abs(dy) > 0.002) share = clamp(1 - (s.y - f.hy) / dy, 0, 1); else if (Math.abs(dx) > 0.002) share = clamp(1 - (s.x - f.hx) / dx, 0, 1); }
       all.forEach((i, n) => {
         const g = level.solids[i].group!, on = starLit(s, i), up = heapSince(s, g), go = letting(s, g), want = on ? 1 : 0; lit[n] += (want - lit[n]) * (1 - Math.exp(-(want ? 9 : 3) * dt)); const mine = heapOf(g); const [x, y] = at(s, n); let left = 0; for (const k of mine) if (!starLit(s, k)) left++;
-        // The last one of a heap cannot keep still, and all of them flicker before they let go.
-        let w = 0; if (!on && left === 1) w = 0.34 * Math.pow(0.5 + 0.5 * Math.sin(f.time * 7), 2) + 0.10; else if (go) w = -0.75 * go * (0.5 + 0.5 * Math.sin(f.time * 34 + n * 2.1)); else if (up) w = -0.10 + 0.10 * Math.sin(f.time * 1.7 + n);
+        // The last one of a heap cannot keep still, and all of them dim and swell for a second and a half, then flicker, before they let go.
+        let w = 0; if (!on && left === 1) w = 0.34 * Math.pow(0.5 + 0.5 * Math.sin(f.time * 7), 2) + 0.10; else if (go) w = -0.75 * go * (0.5 + 0.5 * Math.sin(f.time * 34 + n * 2.1)); else if (up) { const h = level.heaps![g], soon = h.stay ? clamp((up - h.stay + 1.5) / 1.5, 0, 1) : 0; w = -0.10 + 0.10 * Math.sin(f.time * 1.7 + n) - 0.30 * soon * (0.5 + 0.5 * Math.sin(f.time * 9 + n * 2.1)); }
         const bob = up > STARS.rise && s.ride !== i ? 0.05 * Math.sin(f.time * 1.3 + n * 1.9) : 0, late = clamp(1 - (fell[g] - 0.03 * (n % 5)) / 0.26, 0, 1); value[n].set(x, y + bob + 1.5 * late * late, lit[n], w);
       });
     },
