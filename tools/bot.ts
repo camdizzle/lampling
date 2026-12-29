@@ -82,7 +82,7 @@ export function solve(from: State, w: Way, beam = w.beam ?? 260, maxSteps = w.st
     // Keep the best, plus a random-looking spread so waiting for a ferry stays possible.
     for (const n of next) n.v = rate(n.s);
     next.sort((a, b) => a.v - b.v);
-    front = next.slice(0, beam).concat(next.slice(beam).filter((_, i) => i % 9 === 0).slice(0, 120));
+    front = next.slice(0, beam).concat(next.slice(beam).filter((_, i) => i % 9 === 0).slice(0, w.spread ?? 120));
   }
   return null;
 }
