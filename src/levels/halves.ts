@@ -37,6 +37,6 @@ export const halves: LevelData = {
     { kind: 'press', x: 22.4, y: 9, range: 1.4, over: 6 }, hotfoot(46.6, 0, 2.4), { kind: 'press', x: 60.6, y: 7, range: 1.5, over: 7 }, { kind: 'press', x: 92.8, y: UP + 9.6, range: 1.6, over: 4.8 },
     { kind: 'press', x: 128, y: 6.6, range: 1.4, over: 6.6 }, glare(145, UP + 7, -1, 0.2),
   ],
-  signs: [{ x: 3, y: UP, text: 'Two halves, the same rooms. He could never decide which one to sleep in.' }, { x: 40, y: UP, text: 'If a room is wrong, try the other one. The stove pipes go through the floor.' }, { x: 100, y: UP, text: 'Shut up here. The stop is where it always is, only not in this half.' }, { x: 160.4, y: 0, text: 'Old Starch keeps house here. Three landings on his collar.' }],
+  signs: [{ x: 3, y: UP, text: 'Two halves, the same rooms. He could never decide which one to sleep in.' }, { x: 41, y: 0, text: 'If a room is wrong, try the other one. The stove pipes go through the floor.' }, { x: 100, y: UP, text: 'Shut up here. The stop is where it always is, only not in this half.' }, { x: 160.4, y: 0, text: 'Old Starch keeps house here. Three landings on his collar.' }],
   boss: { who: 'starch', x0: 163, x1: 182, y: 0, lamps: [] }, starch: 'walks',
 };
