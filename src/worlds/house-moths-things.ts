@@ -89,13 +89,13 @@ export function airs() {
 
 /** What each child asks for, said in light. While it waits, a glow in the colour of its own cover grows as he warms it; one that has lost him flickers, to be found again. While it follows, its bed glows. When it comes along, a ring of that light runs out from it. */
 export function signs() {
-  const group = new THREE.Group(), all = QUILTS.map((q, i) => { const c = C(q).lerp(K(0xffc060), 0.45), near = halo(c, 1, 0), bed = halo(c, 1, 0); group.add(near, bed); const [x, y, z] = bedAt(i); bed.position.set(x, y + 0.75 * BEDSIZE[i], z + 0.7); return { near, bed, lost: false, burst: 9 }; });
+  const group = new THREE.Group(), all = QUILTS.map((q, i) => { const c = C(q).lerp(K(0xffc060), 0.2), near = halo(c, 1, 0), bed = halo(c, 1, 0); group.add(near, bed); const [x, y, z] = bedAt(i); bed.position.set(x, y + 0.75 * BEDSIZE[i], z + 0.7); return { near, bed, lost: false, burst: 9 }; });
   return { group, reset() { for (const q of all) { q.lost = false; q.burst = 9; q.near.material.opacity = q.bed.material.opacity = 0; q.near.visible = q.bed.visible = false; } },
     join(i: number) { all[i].lost = false; all[i].burst = 0; }, lose(i: number) { all[i].lost = true; },
     /** Child `i` is seen at x, y, z. */
     update(i: number, mode: string, heat: number, x: number, y: number, z: number, t: number, dt: number) {
       const q = all[i], wait = mode === 'wait', go = mode === 'follow' || mode === 'bed'; q.burst += dt; const b = Math.max(0, 1 - q.burst / 0.6);
       q.near.position.set(x, y + 0.1, z - 0.12); q.near.scale.setScalar(b ? 1.6 + 2.2 * (1 - b * b) : 1.7 + 0.9 * heat); q.near.material.opacity = damp(q.near.material.opacity, b ? 0.75 * b : wait ? 0.5 * heat + (q.lost ? 0.2 + 0.1 * Math.sin(t * 3) : 0) : 0, 14, dt); q.near.visible = q.near.material.opacity > 0.01;
-      q.bed.scale.setScalar((2.5 + 0.2 * Math.sin(t * 2.6 + i)) * BEDSIZE[i]); q.bed.material.opacity = damp(q.bed.material.opacity, go ? 0.34 + 0.1 * Math.sin(t * 2.6 + i) : 0, 4, dt); q.bed.visible = q.bed.material.opacity > 0.01;
+      q.bed.scale.setScalar((3 + 0.25 * Math.sin(t * 2.6 + i)) * BEDSIZE[i]); q.bed.material.opacity = damp(q.bed.material.opacity, go ? 0.72 + 0.16 * Math.sin(t * 2.6 + i) : 0, 4, dt); q.bed.visible = q.bed.material.opacity > 0.01;
     } };
 }
