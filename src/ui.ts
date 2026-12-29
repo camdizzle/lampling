@@ -196,6 +196,9 @@ const KEYS: Record<string, 'left' | 'right' | 'jump' | 'dash' | 'duck'> = {
 /** On the board every direction is a road, so Up and W walk there too. */
 const STEPS: Record<string, Dir> = { ArrowUp: 'up', KeyW: 'up', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left' };
 
+/** Keys known by their letter (M, P, V, H) go by what is printed on them; the keys he moves with go by where they lie. */
+const letterOf = (e: KeyboardEvent) => KEYS[e.code] || STEPS[e.code] ? '' : /^[a-z]$/i.test(e.key) ? 'Key' + e.key.toUpperCase() : /^[!-~]$/.test(e.key) ? '' : e.code;
+
 export function createUI(h: UIHandlers & Bell): UI {
   const root = document.createElement('div');
   root.className = 'lp'; root.innerHTML = HTML; document.body.append(root);
@@ -325,9 +328,11 @@ export function createUI(h: UIHandlers & Bell): UI {
     const button = (document.activeElement as HTMLElement | null)?.closest?.('.lp button'), press = e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter';
     // Browsers press a focused button again and again while Enter is held.
     if (button && press && e.repeat) { e.preventDefault(); return; }
-    if (e.code === 'KeyM') { if (!e.repeat) mute(); return; }
-    if (e.code === 'Escape' || e.code === 'KeyP') {
-      if (mode === 'play' || mode === 'map' || mode === 'paused') e.preventDefault();
+    const letter = letterOf(e);
+    if (letter === 'KeyM') { if (!e.repeat) mute(); return; }
+    if (e.code === 'Escape' || letter === 'KeyP') {
+      // Never let the browser act on Esc: a second one closes a dialog whatever the page says.
+      if (e.code === 'Escape' || mode === 'play' || mode === 'map' || mode === 'paused') e.preventDefault();
       if (!e.repeat) { if (mode === 'map' && h.skipShow()) return; if (mode === 'play' || mode === 'map') pause(); else if (mode === 'paused') resume(); else if (mode === 'scene') pressScene(false); }
       return;
     }
@@ -340,7 +345,7 @@ export function createUI(h: UIHandlers & Bell): UI {
     if (mode === 'end' && !button) { if (press) e.preventDefault(); if (press && e.code !== 'Space' && !e.repeat) leave(); return; }
     if (mode === 'map') {
       const d = STEPS[e.code]; if (e.code === 'Tab' || (button && press)) return; if (d || press || e.code === 'KeyZ') { e.preventDefault(); setDevice('key'); } if (e.repeat) return;
-      if (d) go(d); else if (press || e.code === 'KeyZ') goIn(); else if (KEYS[e.code] === 'dash') ringBell(); else if (e.code === 'KeyV') h.wholeBoard(true); else if (e.code === 'KeyH') hangUp(); else h.skipShow();
+      if (d) go(d); else if (press || e.code === 'KeyZ') goIn(); else if (KEYS[e.code] === 'dash') ringBell(); else if (letter === 'KeyV') h.wholeBoard(true); else if (letter === 'KeyH') hangUp(); else h.skipShow();
       return;
     }
     if (mode !== 'play' || (button && press)) return;
@@ -355,7 +360,7 @@ export function createUI(h: UIHandlers & Bell): UI {
     // macOS sends no keyup for keys let go while Command is down.
     if (e.key === 'Meta') { letGo(); down.clear(); }
   });
-  addEventListener('blur', () => { letGo(); down.clear(); });
+  addEventListener('blur', () => { letGo(); down.clear(); held = ''; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); if (mode === 'play') pause(); } });
 
   /* ---------- pointer and touch ---------- */
@@ -405,12 +410,29 @@ export function createUI(h: UIHandlers & Bell): UI {
   const padWas: boolean[] = [];
   const pads = () => { try { return navigator.getGamepads?.() ?? []; } catch { return []; } };
   const padDown = (g: Gamepad, i: number) => !!g.buttons[i]?.pressed;
-  let padGone = true, /** the way the stick points on the board; it must come back to the middle first */ stickDir: Dir | '' = '', padDir: Dir | '' = '';
+  let /** which pad is in use, -1: none */ padAt = -1, /** the way the stick points on the board; it must come back to the middle first */ stickDir: Dir | '' = '', padDir: Dir | '' = '';
+  /** Pads with a button down, so that only a new press takes over. */
+  const padsOn = new Set<number>();
+  /** Forget everything the pad was holding. */
+  function dropPad() {
+    padAt = -1; stick = 0; padWas.length = 0; stickDir = padDir = ''; if (held === 'pad') held = '';
+    for (const k of ['left', 'right', 'jump', 'dash', 'duck'] as const) for (const i of [0, 1, 2, 5, 7, 12, 14, 15]) C[k].release('g' + i);
+  }
   function pollPad() {
-    let g: Gamepad | null = null;
-    const list = pads(); for (let i = 0; i < list.length; i++) { const p = list[i]; if (p && p.connected && (p.mapping === 'standard' || !g)) { g = p; if (p.mapping === 'standard') break; } }
-    if (!g) { if (!padGone) { padGone = true; stick = 0; padWas.length = 0; for (const k of ['left', 'right', 'jump', 'dash', 'duck'] as const) for (const i of [0, 1, 2, 5, 7, 12, 14, 15]) C[k].release('g' + i); } return; }
-    padGone = false;
+    let g: Gamepad | null = null, first: Gamepad | null = null, pressed: Gamepad | null = null;
+    // Stay with the pad in use. Another one takes over when a button on it is pressed: some systems list devices that are no pads.
+    for (const p of pads()) {
+      if (!p?.connected) continue;
+      const on = p.buttons.some(b => b.pressed);
+      if (p.index === padAt) g = p; else if (on && !padsOn.has(p.index)) pressed = p;
+      if (on) padsOn.add(p.index); else padsOn.delete(p.index);
+      if (!first || (p.mapping === 'standard' && first.mapping !== 'standard')) first = p;
+    }
+    // Unplugged, or its battery ran out.
+    if (padAt >= 0 && !g) { dropPad(); if (mode === 'play' && device === 'pad') pause(); }
+    if (g && pressed) dropPad();
+    g = pressed ?? g ?? first; if (!g) return;
+    padAt = g.index;
     const ax = g.axes[0] ?? 0, ay = g.axes[1] ?? 0, mag = Math.abs(ax);
     const up = padDown(g, 12) || ay < -0.6, dn = padDown(g, 13) || ay > 0.6, lt = padDown(g, 14) || ax < -0.6, rt = padDown(g, 15) || ax > 0.6;
     const now = [padDown(g, 0), padDown(g, 1), padDown(g, 2), up || lt, dn || rt, padDown(g, 5), padDown(g, 4), padDown(g, 7), padDown(g, 3) || padDown(g, 8), padDown(g, 9), false, false, padDown(g, 13) || (ay > 0.6 && mag < 0.4), false, padDown(g, 14), padDown(g, 15)];
@@ -439,7 +461,7 @@ export function createUI(h: UIHandlers & Bell): UI {
       if (held === 'pad' && !(now[0] || now[1] || now[2])) held = '';
     }
     else if (mode !== 'busy') {
-      const box = mode === 'paused' ? pauseBox : endBox, items = [...box.querySelectorAll<HTMLElement>('button:not([hidden]), input')];
+      const box = mode === 'paused' ? pauseBox : endBox, items = [...box.querySelectorAll<HTMLElement>('button, input')].filter(e => !e.closest('[hidden]'));
       const at = items.indexOf(document.activeElement as HTMLElement), dir = hit(4) ? 1 : hit(3) ? -1 : 0;
       if (dir) items[at < 0 ? 0 : (at + dir + items.length) % items.length].focus();
       else if (hit(0)) { if (at >= 0) items[at].click(); else if (mode === 'end') leave(); }
@@ -503,7 +525,11 @@ export function createUI(h: UIHandlers & Bell): UI {
     return shut;
   }
   function uncover() {
-    if (mode === 'busy') mode = root.dataset.mode as Mode;
+    if (mode === 'busy') {
+      mode = root.dataset.mode as Mode;
+      // Back where he was, but the dialog may have been closed under the shade.
+      if (mode === 'paused') open(pauseBox); else if (mode === 'end') open(endBox);
+    }
     if (shade === 'closing') finish();
     if (shade === 'opening') return;
     // Nothing was covered: the game has gone straight into a level.
