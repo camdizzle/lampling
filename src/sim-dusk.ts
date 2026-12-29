@@ -109,7 +109,7 @@ export function calmDusk(e: Enemy, p: Spawn) { if (!isDuskKind(p)) return; e.sho
 export const duskKey = (s: State) => level.spawns.map((sp, i) => { const e = s.enemies[i]; if (!isDuskKind(sp) || Math.abs(sp.x - s.x) > 14 + sp.range && !e.shot) return ''; if (sp.kind === 'hotfoot') return e.alive ? `${Math.round(e.x * 3)}` : 'x'; if (!e.alive) return 'x'; const T = usual(sp); return `${Math.round(duskTime(e, sp) % (sp.kind === 'leaper' ? 2 * T : T) * 5)}${e.shot ? `:${Math.round(e.shot[0] * 2)}.${Math.round(e.shot[1] * 2)}` : ''}`; }).join('|');
 
 /** How deep he is in bank `i`. */
-export const sootDepth = (s: State, i: number) => (s.noon ? -s.noon.y[i] : 0);
+export const sootDepth = (s: State, i: number) => (s.noon ? 0 - s.noon.y[i] : 0);
 /** `y[i]` is how far the bank's top lies under him, so he rides it down. All banks go together in `tick`: what lies side by side sinks as one. */
 export const SOOTS: Rule = {
   start(n) { n.soot = n.x.map(() => 0); n.sooty = -1; },
