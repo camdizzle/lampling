@@ -1,4 +1,4 @@
-import { level, isAiry, isNight, isNoon, isTall, type Pt, type Side, type Solid, type Spawn, type Wind } from './level';
+import { level, isAiry, isCold, isNight, isNoon, isTall, type Pt, type Side, type Solid, type Spawn, type Wind } from './level';
 import { cloneBoss, newBoss, stepBoss, type BossState } from './sim-boss';
 import { newVigil, stepVigil, type VigilState } from './sim-vigil';
 import { stepStamper } from './sim-stamper';
@@ -14,6 +14,8 @@ import { cloneFolderol, newFolderol, pulled, stepFolderol, type FolderolState } 
 import { stepShade } from './sim-shade';
 import { isCupboard, stepCupboard } from './sim-cupboard';
 import { calmAiry, isAiryKind, stepAiry } from './sim-airy';
+import { calmCold, isColdKind, stepCold } from './sim-cold';
+import { CREEP, beltOf, grip, heightOf, pressedDown } from './sim-frost';
 import { HONEY, dewMove, dewTop, inDew } from './sim-dew';
 import { TIDE, buoyed, call, isBud } from './sim-tide';
 export { TALLOW, bellDown, hatOn, waxHot, waxSet, type TallowMode, type TallowState } from './sim-tallow';
@@ -57,7 +59,9 @@ export type GameEvent = { type: HouseEvent | 'jump' | 'land' | 'dash' | 'bloom' 
   /** The white parcel lets him through, and he is behind the scenery; he is back in front; he is through a hidden door. */ | 'behind' | 'front' | 'secret'
   /** World 5 (sim-airy.ts). A peg takes aim, snaps, is giddy; soap is thrown, bursts; a towel comes down; somebody falls out of his thimble; a burr is dropped, is trodden on; a kite spits; a scald leaps; a reel is shot, is out; an iron plate shakes, is down */ | 'snap-aim' | 'snap' | 'giddy' | 'toss' | 'soap-pop' | 'flop' | 'bumped' | 'burr-drop' | 'burr-out' | 'spit' | 'scald' | 'reel' | 'reel-out' | 'press-shake' | 'press-down'
   /** He is in a thimble, has lost it. An arm spins, throws him; suds give way, are there again; goose `i` has him aboard; the wind takes the line along, lets it be */ | 'thimble-on' | 'thimble-off' | 'whirl' | 'flung' | 'suds-go' | 'suds-back' | 'honk' | 'sweep' | 'sweep-end'
-  /** Old Starch, and Mistress Flatly: `n` the how-manieth landing. pressed: she came down while he stood on the deck */ | 'starch-wake' | 'starch-leap' | 'starch-land' | 'starch-rush' | 'starch-puff' | 'starch-dive' | 'starch-hit' | 'starch-done' | 'flatly-wake' | 'flatly-aim' | 'flatly-steam' | 'flatly-jump' | 'flatly-land' | 'flatly-hit' | 'flatly-done' | 'pressed'; x: number; y: number; i?: number;
+  /** Old Starch, and Mistress Flatly: `n` the how-manieth landing. pressed: she came down while he stood on the deck */ | 'starch-wake' | 'starch-leap' | 'starch-land' | 'starch-rush' | 'starch-puff' | 'starch-dive' | 'starch-hit' | 'starch-done' | 'flatly-wake' | 'flatly-aim' | 'flatly-steam' | 'flatly-jump' | 'flatly-land' | 'flatly-hit' | 'flatly-done' | 'pressed'
+  /** World 6 (sim-frost.ts, sim-cold.ts). A block of ice melts, `i` in `solids`; a mole lifts a block, throws it; a ball or a block of snow bursts; a bowler lets go of his ball; a ghost sets off, is looked at; a slab shakes, slides, strikes; an engine fires */ | 'melt' | 'lift' | 'heave' | 'snow-pop' | 'bowl' | 'shy-off' | 'shy-stop' | 'slab-shake' | 'slab-off' | 'slab-hit' | 'jet'
+  /** Pip Rime: `n` the how-manieth landing. A new ball comes, somebody bounces off one */ | 'pip-wake' | 'pip-call' | 'pip-ball' | 'pip-hop' | 'pip-hit' | 'pip-up' | 'pip-done'; x: number; y: number; i?: number;
   /** stomp: landed on, not dashed through or put to sleep by a flower; the how-manieth in a row without touching ground, from 1. */ n?: number };
 export interface Enemy { x: number; y: number; vx: number; alive: boolean; side: Side; /** sleepwalkers: 0 while dozing, then seconds since it noticed the hero */ roam: number; /** and how fast it is falling */ vy: number; /** stampers: seconds since a dash knocked it over, 0 or absent while it stands */ down?: number; /** the rolling night has put it to sleep */ nap?: boolean;
   /** shades: seconds it still holds still, seconds he has stood on its toes, the clock of its cart, and whether a pool of night has put it out */ held?: number; stood?: number; cart?: number; dark?: boolean;
@@ -67,7 +71,7 @@ export const ROAM = { see: 11, level: 2.2, start: 0.4, speed: { squint: 2.8, pee
 
 export interface State {
   t: number; x: number; y: number; vx: number; vy: number; face: number;
-  grounded: boolean; ride: number; /** The breathing hill last stood on, until something else is, or -1. */ hill: number; coyote: number; buffer: number; jumping: boolean;
+  grounded: boolean; ride: number; /** The platform he last stood on, of whatever kind, or -1. */ foot: number; /** The breathing hill last stood on, until something else is, or -1. */ hill: number; coyote: number; buffer: number; jumping: boolean;
   dashT: number; dashCool: number; canDash: boolean; hasDash: boolean; dashDir: number;
   hp: number; safe: number; stun: number; post: number; falls: number; won: boolean; playTime: number;
   prevJump: boolean; prevDash: boolean;
@@ -88,7 +92,7 @@ export interface State {
 export function create(gentle = false): State {
   return {
     t: 0, x: level.start.x, y: level.start.y, vx: 0, vy: 0, face: 1,
-    grounded: true, ride: -1, hill: -1, coyote: 0, buffer: 0, jumping: false,
+    grounded: true, ride: -1, foot: -1, hill: -1, coyote: 0, buffer: 0, jumping: false,
     dashT: 0, dashCool: 0, canDash: true, hasDash: level.dashFromStart, dashDir: 1,
     hp: 3, safe: 0, stun: 0, post: -1, falls: 0, won: false, playTime: 0, prevJump: false, prevDash: false,
     blooms: level.blooms.map(() => false), motes: level.motes.map(() => false), relics: level.relics.map(() => false),
@@ -175,7 +179,7 @@ export const isOpen = (s: State, i: number | undefined, after = 0) => i === unde
 const here = (s: State, o: { side?: Side }) => o.side === undefined || o.side === s.side;
 export const isGone = (s: State, i: number) => {
   const o = level.solids[i];
-  return !here(s, o) || !isOpen(s, o.wake, o.after) || (o.wax !== undefined && !waxSet(s.tallow, o.wax)) || (o.pulled !== undefined && pulled(s.folderol) < o.pulled) || (s.noon !== null && noonGone(s, i)) || (o.kind === 'bramble' && s.brambles[i]) || (o.kind === 'crumble' && s.crumble[i] > CRUMBLE.shake) || (o.kind === 'shutter' && shutterPhase(o, s.t) >= o.on!) || (o.kind === 'drift' && !driftFirm(o, s.t, s.sunk[i]));
+  return !here(s, o) || !isOpen(s, o.wake, o.after) || (o.wax !== undefined && !waxSet(s.tallow, o.wax)) || (o.pulled !== undefined && pulled(s.folderol) < o.pulled) || (s.noon !== null && noonGone(s, i)) || ((o.kind === 'bramble' || o.kind === 'frost') && s.brambles[i]) || (o.kind === 'crumble' && s.crumble[i] > CRUMBLE.shake) || (o.kind === 'shutter' && shutterPhase(o, s.t) >= o.on!) || (o.kind === 'drift' && !driftFirm(o, s.t, s.sunk[i]));
 };
 /** The last argument of `solidOffset` for platform `i`. */
 const sinceOf = (s: State, i: number) => { const l = level.solids[i].lamp; return l === undefined ? s.sunk[i] : s.woke[l]; };
@@ -188,9 +192,9 @@ const saying = (s: State): Emit => (type, x, y, i, n) => emit(s, type, x, y, i, 
 function respawn(s: State) {
   const p = s.post < 0 ? level.start : level.posts[s.post], out = s.hp <= 0;
   const py = p.y + aloft(p, s.t);
-  Object.assign(s, { x: p.x, y: py, vx: 0, vy: 0, grounded: true, ride: -1, hill: -1, dashT: 0, canDash: true, safe: 1.5, stun: 0.25, jumping: false, wet: false, bob: 0, breath: TUNE.breath, side: 0, peak: py, chain: 0 });
+  Object.assign(s, { x: p.x, y: py, vx: 0, vy: 0, grounded: true, ride: -1, foot: -1, hill: -1, dashT: 0, canDash: true, safe: 1.5, stun: 0.25, jumping: false, wet: false, bob: 0, breath: TUNE.breath, side: 0, peak: py, chain: 0 });
   level.spawns.forEach((sp, i) => { if (sp.roams && s.enemies[i].alive) goHome(s, s.enemies[i], sp); });
-  s.enemies.forEach((e, i) => { calmAiry(e, level.spawns[i]); if (e.down) e.down = 0; if (level.spawns[i].kind === 'shade') e.roam = e.held = e.stood = 0; });
+  s.enemies.forEach((e, i) => { calmAiry(e, level.spawns[i]); calmCold(e, level.spawns[i]); if (e.down) e.down = 0; if (level.spawns[i].kind === 'shade') e.roam = e.held = e.stood = 0; });
   if (s.hp <= 0) { s.hp = 3; if (s.boss && s.boss.mode !== 'calm') s.boss = newBoss(); if (s.vigil && s.vigil.mode !== 'calm') s.vigil = { ...newVigil(), /** gentle: the suns already down stay down */ hp: s.gentle ? s.vigil.hp : 3 }; if (s.tallow && s.tallow.hp > 0) s.tallow = newTallow(s.gentle ? s.tallow.hp : 3); if (s.folderol && s.folderol.mode !== 'calm') s.folderol = newFolderol(s.gentle ? s.folderol.hp : 3); }
   s.sunk.fill(0); if (s.noon) noonBack(s, out);
   if (s.roll) s.roll = nightAtStop(Math.max(0, level.roll!.stops.findIndex(x => x > s.x)));
@@ -265,13 +269,13 @@ export function step(s: State, inp: Input) {
   s.events.length = 0; survey();
   const t0 = s.t; s.t += DT;
   if (!s.won) s.playTime += DT;
-  s.duck = !!inp.duck && s.grounded && !s.won && s.stun <= 0;
-  const move = s.won || s.stun > 0 || s.duck ? 0 : Math.max(-1, Math.min(1, inp.x));
+  const low = s.duck && pressedDown(s); s.duck = low || !!inp.duck && s.grounded && !s.won && s.stun <= 0;
+  const move = s.won || s.stun > 0 || s.duck && !low ? 0 : Math.max(-1, Math.min(1, inp.x)) * (low ? CREEP : 1);
   const jump = inp.jump && !s.won, dash = inp.dash && !s.won;
   const jumpEdge = jump && !s.prevJump, dashEdge = dash && !s.prevDash;
   s.prevJump = jump; s.prevDash = dash;
   for (const k of ['safe', 'stun', 'dashCool', 'coyote', 'buffer', 'bob'] as const) if (s[k] > 0) s[k] = Math.max(0, s[k] - DT);
-  if (jumpEdge) s.buffer = T.buffer;
+  if (jumpEdge && !low) s.buffer = T.buffer;
 
   // Water: slow, floaty, and every press is a stroke.
   const wasWet = s.wet, mid = s.y + HERO.h * 0.45, sea = s.noon?.tide?.h ?? -Infinity;
@@ -306,7 +310,7 @@ export function step(s: State, inp: Input) {
     s.x += b[0] - a[0]; s.y += b[1] - a[1];
   }
   for (const i of hills) { const o = level.solids[i]; if (Math.abs(o.x + o.w / 2 - s.x) > HILL.hear) continue; const a = hillPhase(o, t0), b = hillPhase(o, s.t); if (b < a) emit(s, 'inhale', o.x + o.w / 2, o.y + o.h, i); else if (a < HILL.in && b >= HILL.in) emit(s, 'exhale', o.x + o.w / 2, o.y + o.h + o.my!, i); }
-  if (isNoon() || isNight() || isTall() || isAiry()) level.solids.forEach((o, i) => { if (o.wake !== undefined && s.glow[o.wake] > 0 && s.woke[o.wake] >= (o.after ?? 0) && s.woke[o.wake] - DT < (o.after ?? 0)) emit(s, 'open', o.x + o.w / 2, o.y + o.h, i); });
+  if (isNoon() || isNight() || isTall() || isAiry() || isCold()) level.solids.forEach((o, i) => { if (o.wake !== undefined && s.glow[o.wake] > 0 && s.woke[o.wake] >= (o.after ?? 0) && s.woke[o.wake] - DT < (o.after ?? 0)) emit(s, 'open', o.x + o.w / 2, o.y + o.h, i); });
   for (let i = 0; i < level.solids.length; i++) if (s.crumble[i] > 0) { s.crumble[i] += DT; if (s.crumble[i] > CRUMBLE.back) s.crumble[i] = 0; }
 
   if (move) s.face = move > 0 ? 1 : -1;
@@ -317,7 +321,7 @@ export function step(s: State, inp: Input) {
     s.dashT -= DT; s.vx = s.dashDir * T.dashSpeed; s.vy = 0;
     if (s.dashT <= 0) s.vx = s.dashDir * T.speed;
   } else if (s.stun <= 0) {
-    const goal = move * (s.wet ? T.swimSpeed * (thick ? HONEY.speed : 1) : T.speed) + gustX * (s.grounded ? 0.45 : 1), a = (s.grounded ? (move ? T.accel : T.friction) : T.airAccel) * DT;
+    const goal = move * (s.wet ? T.swimSpeed * (thick ? HONEY.speed : 1) : T.speed) + gustX * (s.grounded ? 0.45 : 1) + beltOf(s), a = (s.grounded ? grip(s, move, move ? T.accel : T.friction) : T.airAccel) * DT;
     s.vx += Math.max(-a, Math.min(a, goal - s.vx));
   }
   if ((s.wet || (s.bob > 0 && !s.grounded)) && s.buffer > 0 && s.dashT <= 0 && s.stun <= 0) {
@@ -342,7 +346,7 @@ export function step(s: State, inp: Input) {
   }
 
   // Move and collide, one axis at a time.
-  const hw = HERO.w / 2;
+  const hw = HERO.w / 2, tall = heightOf(s);
   const eachSolid = (f: (o: Solid, x: number, y: number, i: number) => void) => {
     for (let i = 0; i < level.solids.length; i++) {
       const o = level.solids[i];
@@ -354,8 +358,9 @@ export function step(s: State, inp: Input) {
   };
   s.x += s.vx * DT;
   eachSolid((o, x, y, i) => {
-    if (o.kind !== 'ground' && o.kind !== 'bramble' && o.kind !== 'hill' && o.kind !== 'hatch' && o.kind !== 'sill' && o.kind !== 'grow') return;
-    if (s.x + hw <= x || s.x - hw >= x + o.w || s.y >= y + o.h - 0.001 || s.y + HERO.h <= y + 0.001) return;
+    if (o.kind !== 'ground' && o.kind !== 'bramble' && o.kind !== 'hill' && o.kind !== 'hatch' && o.kind !== 'sill' && o.kind !== 'grow' && o.kind !== 'frost') return;
+    if (s.x + hw <= x || s.x - hw >= x + o.w || s.y >= y + o.h - 0.001 || s.y + tall <= y + 0.001) return;
+    if (o.kind === 'frost' && s.dashT > 0) { s.brambles[i] = true; s.canDash = true; emit(s, 'melt', x + o.w / 2, y + o.h / 2, i); return; }
     if (o.kind === 'bramble' && s.dashT > 0) { s.brambles[i] = true; s.canDash = true; emit(s, 'burst', x + o.w / 2, y + o.h / 2, i); return; }
     // Forgive toes that clip a ledge.
     if (o.kind !== 'bramble' && y + o.h - s.y < 0.22 && s.vy <= 2) { s.y = y + o.h; return; }
@@ -369,10 +374,10 @@ export function step(s: State, inp: Input) {
     const top = y + o.h, slack = rode === i ? 0.12 : 0.06, moves = s.noon !== null && isNoonKind(o), rose = moves ? y - o.y - noonAt(s, i, true)[1] : 0;
     // A hoist may come up under someone who is still rising, but slower than it. So may World 2's things, and whoever was above one before it rose has not passed through it.
     if (s.vy <= (o.kind === 'hoist' ? hoistSpeed(o, s.woke[o.lamp!]) : Math.max(0, rose / DT)) && yPrev >= top - Math.max(0, rose) - slack && s.y <= top + (rode === i ? 0.03 : 0)) {
-      s.y = top; s.vy = 0; s.grounded = true; if (o.kind === 'ferry' || o.kind === 'gear' || o.kind === 'trestle' || o.kind === 'hill' || o.kind === 'drift' || o.kind === 'hoist' || moves) s.ride = i;
+      s.y = top; s.vy = 0; s.grounded = true; s.foot = i; if (o.kind === 'ferry' || o.kind === 'gear' || o.kind === 'trestle' || o.kind === 'hill' || o.kind === 'drift' || o.kind === 'hoist' || moves) s.ride = i;
       if (moves && rode !== i) noonLand(s, i, saying(s));
       if (o.kind === 'crumble' && s.crumble[i] === 0) { s.crumble[i] = DT; emit(s, 'crumble', x + o.w / 2, top, i); }
-    } else if ((o.kind === 'ground' || o.kind === 'bramble' || o.kind === 'hill' || o.kind === 'hatch' || o.kind === 'sill' || o.kind === 'grow') && s.vy > 0 && yPrev + HERO.h <= y + 0.05 && s.y + HERO.h > y) { s.y = y - HERO.h; s.vy = 0; }
+    } else if ((o.kind === 'ground' || o.kind === 'bramble' || o.kind === 'hill' || o.kind === 'hatch' || o.kind === 'sill' || o.kind === 'grow' || o.kind === 'frost') && s.vy > 0 && yPrev + tall <= y + 0.05 && s.y + tall > y) { s.y = y - tall; s.vy = 0; }
   });
   if (s.grounded || s.wet) s.chain = 0;
   if (s.grounded) { s.hill = hills.includes(s.ride) ? s.ride : -1; s.canDash = true; s.jumping = false; s.coyote = T.coyote; if (!was && vyIn < -4) emit(s, 'land'); }
@@ -393,6 +398,7 @@ export function step(s: State, inp: Input) {
     if (sp.kind === 'shade') { if (stepShade(s, e, sp, DT, (type, x, y) => emit(s, type, x, y, i)) && !s.won) hurt(s, e.x); continue; }
     if (isCupboard(sp)) { if (stepCupboard(s, e, sp, i, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
     if (isAiryKind(sp)) { if (stepAiry(s, e, sp, i, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
+    if (isColdKind(sp)) { if (stepCold(s, e, sp, i, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
     if (s.roll) nod(s, e); const nap = napping(s, e); if (nap) e.roam = 0; else if (sp.roams) roam(s, e, sp, i);
     if (!e.alive || !sp.roams && Math.abs(sp.x - s.x) > 26) continue;
     if (sp.roams) { /* has walked already */ }
@@ -410,7 +416,7 @@ export function step(s: State, inp: Input) {
     else if (s.vy < 0 && dy > 0.3 * big * big && !(sp.sharp && !inPool(s, e.x, e.y))) {
       e.alive = false; s.vy = jump ? (sp.big ? 18 : 15.5) : 10.5; s.jumping = false; s.canDash = true; s.dashCool = 0; emit(s, 'stomp', e.x, e.y, i, ++s.chain);
     // Two walkers may be in one place by now: a bounce off one must not end in the other.
-    } else if (!nap && (!(isNoon() || isNight() || isTall() || isAiry()) || !s.chain || s.vy <= 0 || dy < 0.3)) hurt(s, e.x);
+    } else if (!nap && (!(isNoon() || isNight() || isTall() || isAiry() || isCold()) || !s.chain || s.vy <= 0 || dy < 0.3)) hurt(s, e.x);
   }
   if (s.boss) {
     const b = s.boss, a = level.boss!;
@@ -463,7 +469,7 @@ export function step(s: State, inp: Input) {
     }
     if (s.glow[i] > 0) { s.woke[i] += DT; if (level.fade && fades(i) && !s.won && (s.glow[i] -= DT) <= 0) { s.glow[i] = s.woke[i] = 0; emit(s, 'fade', b.x, b.y, i); } }
   });
-  level.motes.forEach((m, i) => { if (!s.motes[i] && here(s, m) && near(s, m.x, m.y, 0.75, 0.9)) { s.motes[i] = true; emit(s, 'mote', m.x, m.y, i); } });
+  level.motes.forEach((m, i) => { if (!s.motes[i] && here(s, m) && (m.ice === undefined || s.brambles[m.ice]) && near(s, m.x, m.y, 0.75, 0.9)) { s.motes[i] = true; emit(s, 'mote', m.x, m.y, i); } });
   level.relics.forEach((m, i) => { if (!s.relics[i] && here(s, m) && near(s, m.x, m.y, 0.8, 1)) { s.relics[i] = true; s.hp = 3; emit(s, 'relic', m.x, m.y, i); } });
   // Landing just past a post lights it too, so a long jump never skips a checkpoint.
   level.posts.forEach((p, i) => { if (i > s.post && s.side === 0 && (near(s, p.x, p.y + 1 + aloft(p, s.t), 0.9, 1.6) || (s.grounded && s.x > p.x && s.x < p.x + 7 && Math.abs(s.y - p.y - aloft(p, s.t)) < 0.1))) { s.post = i; if (s.noon?.tide) s.noon.tide.kept = s.noon.tide.by; if (s.hp < 3) s.hp++; emit(s, 'post', p.x, p.y + aloft(p, s.t), i); } });

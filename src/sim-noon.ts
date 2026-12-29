@@ -27,6 +27,7 @@ import { SNEEZES } from './sim-sneeze';
 import { WEATHERS } from './sim-weather';
 import { FLATLIES } from './sim-flatly';
 import { GEESE, SUD, WHIRLS } from './sim-loft';
+import { PIPS } from './sim-pip';
 import { STARCHES } from './sim-starch';
 import { SWEEPS } from './sim-sweep';
 import { THIMBLES, hasThimbles } from './sim-thimble';
@@ -40,7 +41,7 @@ const ruleOf = (o: Solid) => (o.kind === 'adrift' && o.bow ? STEAMER : RULES[o.k
 const WIDE: [rule: Rule, has: () => unknown][] = [
   [AUNTS, () => level.aunt], [GLOBES, () => level.globes?.length], [RATTLES, () => level.spawns.some(p => p.kind === 'cup')], [CUFFS, () => level.spawns.some(p => p.kind === 'sleeve')],
   [WENDS, () => level.wend], [BUTTONBYS, () => level.hands], [SHELLS, () => level.shell], [RUSH, () => level.rush], [DANCES, () => level.dance], [WEATHERS, () => level.weather], [SNEEZES, () => level.sneeze],
-  [THIMBLES, hasThimbles], [STARCHES, () => level.starch], [FLATLIES, () => level.flatly], /** last: it pushes him */ [SWEEPS, () => level.sweep],
+  [THIMBLES, hasThimbles], [STARCHES, () => level.starch], [FLATLIES, () => level.flatly], [PIPS, () => level.pip], /** last: it pushes him */ [SWEEPS, () => level.sweep],
 ];
 /** What this level has of them: each rule once, with its platforms. Kept for the level being played. */
 let known: Solid[] | null = null, all: { rule: Rule; at: number[] }[] = [], mine: (Rule | undefined)[] = [];
@@ -80,7 +81,7 @@ export function noonTouch(s: State, emit: Emit): Touch | null {
 export function noonBack(s: State, out = false) { s.noon!.feet = s.y; for (const { rule } of survey()) rule.back?.(s, out); }
 /** Whether nobody holds the bell back any more. */
 export const noonOver = (s: State) => survey().every(({ rule }) => rule.over?.(s) ?? true);
-/** The encounters of Worlds 4 and 5: whether one is going on, and how many of its three parts are done. */
-export function bout(s: State): { on: boolean; parts: number } | null { const n = s.noon, w = n?.starch ?? n?.flatly; if (w) return { on: w.mode !== 'sleep' && w.mode !== 'done', parts: 3 - w.hp }; const q = n?.dance ?? n?.weather ?? n?.sneeze; if (!q) return null; return { on: q.mode !== 'sleep' && q.mode !== 'done', parts: q.mode === 'done' ? 3 : 'round' in q ? q.round : 'pot' in q ? q.pot : q.n }; }
+/** The encounters of Worlds 4 to 6: whether one is going on, and how many of its three parts are done. */
+export function bout(s: State): { on: boolean; parts: number } | null { const n = s.noon, w = n?.starch ?? n?.flatly ?? n?.pip; if (w) return { on: w.mode !== 'sleep' && w.mode !== 'done', parts: 3 - w.hp }; const q = n?.dance ?? n?.weather ?? n?.sneeze; if (!q) return null; return { on: q.mode !== 'sleep' && q.mode !== 'done', parts: q.mode === 'done' ? 3 : 'round' in q ? q.round : 'pot' in q ? q.pot : q.n }; }
 /** For the test player. */
 export const noonKey = (s: State) => { const n = s.noon; if (!n) return ''; survey(); return mine.map((r, i) => (r && Math.abs(level.solids[i].x + n.x[i] - s.x) < 14 + level.solids[i].w ? `${Math.round(n.x[i] * 2)}:${Math.round(n.y[i] * 2)}${noonGone(s, i) ? '-' : ''}` : '')).join('') + all.map(a => a.rule.key?.(s) ?? '').join('|'); };

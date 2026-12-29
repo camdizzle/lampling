@@ -58,7 +58,7 @@ const EVENING = { green: /smells of the whole afternoon/, chute: /You came out c
     const r = await p.evaluate(([run, act]) => {
       [...document.querySelectorAll(`[data-act=${act}]`)].find(e => e.offsetParent).click();
       const real = game.stage; real.render = () => {}; let k = 0, n = 0;
-      while (!document.querySelector('.lp-end').open && n++ < 30000) { const t = game.s.t, a = run[k] ?? 1; game.advance(1 / 120 + 1e-9, { x: (a % 3) - 1, jump: a % 6 >= 3, dash: a >= 6 }); if (game.s.t !== t) k++; if (n % 24 === 0) game.draw(0.2); }
+      while (!document.querySelector('.lp-end').open && n++ < 30000) { const t = game.s.t, a = run[k] ?? 1; game.advance(1 / 120 + 1e-9, { x: (a % 3) - 1, jump: a % 6 >= 3, dash: a % 12 >= 6, duck: a >= 12 }); if (game.s.t !== t) k++; if (n % 24 === 0) game.draw(0.2); }
       delete real.render; const m = real.renderer.info.memory; return { won: game.s.won, hp: game.s.hp, blooms: game.s.blooms.filter(Boolean).length, geo: m.geometries, tex: m.textures };
     }, [run, first ? 'play' : 'restart']);
     say(id, JSON.stringify(r)); assert(r.won && r.hp === 3); await p.waitForTimeout(900); await shot(`${id}-end`); say('  card:', (await p.locator('.lp-end').innerText()).replace(/\s+/g, ' ')); if (says[id]) assert.match((await p.locator('.lp-end').innerText()).replace(/\s+/g, ' '), says[id]);

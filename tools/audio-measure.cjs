@@ -281,7 +281,7 @@ const only = (all, list) => (list ? all.filter(id => list.split(',').includes(id
         G.useLevel(G.levels.findIndex(l => l.id === 'hours')); const s = G.create(), pools = G.level.blooms.map(b => ({ x: b.x, y: b.y + 1, r: 0 })), seen = []; let life = 0, prev = 0, rest = 0;
         const stops = G.level.roll.stops, frames = Math.round(run.length * G.DT * 60) + 300; let k = 0, acc = 0, dawn = 0;
         for (let f = 0; f < frames; f++) {
-          const ev = []; acc += 1 / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a >= 6 }); ev.push(...s.events.map(e => ({ ...e }))); }
+          const ev = []; acc += 1 / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a % 12 >= 6, duck: a >= 12 }); ev.push(...s.events.map(e => ({ ...e }))); }
           if (s.won) dawn = Math.min(1, dawn + 1 / 270); G.updatePools(pools, s, s.x, s.y, s.x, 1 / 60, dawn, acc / G.DT); life += (G.nightAt(s.x, s.y + 0.6) - life) * (1 - Math.exp(-2 / 60)); let leg = 0; while (leg < 3 && G.wheel.x > stops[leg + 1] - 0.5) leg++;
           seen.push({ ev, x: G.wheel.x, r: G.wheel.r, leg, life, dawn });
         }
@@ -312,7 +312,7 @@ const only = (all, list) => (list ? all.filter(id => list.split(',').includes(id
         for (let f = 0; f < frames * (mode === 'slow' ? 1.4 : 1) + (mode === 'pause' ? 198 : 0); f++) {
           const ev = [], at = f / 60, still = mode === 'pause' && at > 9 && at < 12.3 || mode === 'late' && at < 2.6; if (mode === 'again' && f === 822) { s = G.create(); k = 0; acc = 0; dawn = 0; }
           if (still) { seen.push({ ev, still: true }); continue; }
-          if (freeze > 0) freeze -= 1 / 60; else { acc += (mode === 'slow' ? 0.7 : 1) / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a >= 6 }); for (const e of s.events) { ev.push({ ...e }); if (e.type === 'stomp' || e.type === 'burst') freeze = 0.05; if (e.type === 'hurt') freeze = 0.07; } } }
+          if (freeze > 0) freeze -= 1 / 60; else { acc += (mode === 'slow' ? 0.7 : 1) / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a % 12 >= 6, duck: a >= 12 }); for (const e of s.events) { ev.push({ ...e }); if (e.type === 'stomp' || e.type === 'burst') freeze = 0.05; if (e.type === 'hurt') freeze = 0.07; } } }
           if (s.won) dawn = Math.min(1, dawn + 1 / 270); seen.push({ ev, t: s.t + acc, x: s.x, p: s.blooms.filter(Boolean).length / s.blooms.length, dawn });
         }
         if (mode === 'stroll') { seen.length = 0; for (let f = 0; f < 75 * 60; f++) { const x = Math.min(225, f / 60 * 3.2); seen.push({ ev: [], t: f / 60, x, p: G.level.blooms.filter(b => b.x < x).length / 17, dawn: x < 225 ? 0 : Math.min(1, (f / 60 - 70.4) / 4.5) }); } }
@@ -332,7 +332,7 @@ const only = (all, list) => (list ? all.filter(id => list.split(',').includes(id
         for (let f = 0; f < frames; f++) {
           const ev = [], at = f / 60, still = mode === 'pause' && at > 9 && at < 12.3 || mode === 'late' && at < 2.6; if (mode === 'again' && f === 822) { s = G.create(); k = 0; acc = 0; dawn = 0; }
           if (still) { seen.push({ still: true }); continue; }
-          if (freeze > 0) freeze -= 1 / 60; else { acc += (stroll ? 1 / 3 : mode === 'slow' ? 0.7 : 1) / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a >= 6 }); for (const e of s.events) { ev.push([...G.soundOf(e), e]); if (['stomp', 'burst', 'topple'].includes(e.type)) freeze = 0.05; if (e.type === 'hurt') freeze = 0.07; } } }
+          if (freeze > 0) freeze -= 1 / 60; else { acc += (stroll ? 1 / 3 : mode === 'slow' ? 0.7 : 1) / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a % 12 >= 6, duck: a >= 12 }); for (const e of s.events) { ev.push([...G.soundOf(e), e]); if (['stomp', 'burst', 'topple'].includes(e.type)) freeze = 0.05; if (e.type === 'hurt') freeze = 0.07; } } }
           if (s.won) dawn = Math.min(1, dawn + 1 / 270); const calls = []; ear(s, s.t + acc, s.x, s.y, { sound: (kind, n, x) => calls.push([kind, n, x]), hold: make => calls.push([make]), cue: n => calls.push(['@cue', n]) });
           seen.push({ ev, calls, t: stroll ? at : s.t + acc, x: s.x, y: s.y, p: s.blooms.filter(Boolean).length / s.blooms.length, dawn }); for (const c of [...ev, ...calls]) said.push([at, typeof c[0] === 'string' ? c[0] : c[0] ? 'sigh' : 'let go']);
         }
@@ -353,9 +353,9 @@ const only = (all, list) => (list ? all.filter(id => list.split(',').includes(id
         for (let f = 0; f < 100 * 60 && after < 9 * 60; f++) {
           if (mode === 'restart' && f === 740) { s = G.create(); k = acc = 0; }
           const ev = [], calls = []; if (stillAt(f / 60)) { seen.push({ ev, calls, still: true }); continue; }
-          if (freeze > 0) freeze -= pace / 60; else { acc += pace / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a >= 6 }); for (const e of s.events) { ev.push({ ...e }); if (e.type === 'stomp' || e.type === 'burst') freeze = 0.05; if (e.type === 'hurt') freeze = 0.07; if (e.type === 'boss-hit') freeze = 0.14; if (e.type === 'boss-wake') calls.push('tallow'); if (e.type === 'boss-calm') calls.push('hauler'); } } }
+          if (freeze > 0) freeze -= pace / 60; else { acc += pace / 60; while (acc >= G.DT) { acc -= G.DT; const a = run[k++] ?? 1; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a % 12 >= 6, duck: a >= 12 }); for (const e of s.events) { ev.push({ ...e }); if (e.type === 'stomp' || e.type === 'burst') freeze = 0.05; if (e.type === 'hurt') freeze = 0.07; if (e.type === 'boss-hit') freeze = 0.14; if (e.type === 'boss-wake') calls.push('tallow'); if (e.type === 'boss-calm') calls.push('hauler'); } } }
           if (!fell && s.tallow.hp === 2 && s.tallow.mode === 'aim') { fell = true; // three hearts lost: back to the post, and he sleeps again
-            const back = { t: s.t, blooms: s.blooms.slice(), woke: s.woke.slice() }; ev.push({ type: 'hurt', x: s.x }, { type: 'respawn', x: 187 }); calls.push('hauler'); s = G.create(); k = 0; while (!s.blooms[8] || s.post < 2) { const a = run[k++]; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a >= 6 }); } s.t = back.t; }
+            const back = { t: s.t, blooms: s.blooms.slice(), woke: s.woke.slice() }; ev.push({ type: 'hurt', x: s.x }, { type: 'respawn', x: 187 }); calls.push('hauler'); s = G.create(); k = 0; while (!s.blooms[8] || s.post < 2) { const a = run[k++]; G.step(s, { x: a % 3 - 1, jump: Math.floor(a / 3) % 2 === 1, dash: a % 12 >= 6, duck: a >= 12 }); } s.t = back.t; }
           if (s.won) dawn = Math.min(1, dawn + 1 / 270); const p = { ev, calls, t: s.t + acc, x: s.x, sails: up(), lit: 3 - s.tallow.hp, p: s.blooms.filter(Boolean).length / 9, dawn };
           if (s.won && scene < END) { wait += 1 / 60; if (wait > 5.2) { p.scene = scene < 0 ? 0 : scene + 1 / 60; scene = p.scene; if (scene >= END) p.scene = -1; } } else if (s.won && ++after === 180) { if (mode === 'again') { s = G.create(); k = 0; dawn = 0; wait = 0; scene = 99; s.won = false; for (let i = 0; i < 1; i++); p.again = true; p.t = 0; p.sails = p.lit = p.p = p.dawn = 0; after = 180; } else calls.push('map'); }
           if (mode === 'again' && scene === 99) after++; seen.push(p);

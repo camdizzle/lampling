@@ -4,6 +4,7 @@ import { bringCrumb, found, gifts, nextShadow, readGifts, wear } from './gifts';
 import { creature } from './house-creatures';
 import { HOUSES_FIVE } from './houses-five';
 import { HOUSES_FOUR } from './houses-four';
+import { HOUSES_SIX } from './houses-six';
 import { HOUSES_THREE } from './houses-three';
 import { HOUSES_TWO, chooseTwo } from './houses-two';
 import { worldOf, type HouseKind } from './level';
@@ -32,6 +33,7 @@ export const HOUSES: Record<HouseKind, House> = {
   ...HOUSES_THREE,
   ...HOUSES_FOUR,
   ...HOUSES_FIVE,
+  ...HOUSES_SIX,
   // The hidden rooms are no bonus houses: they count no visits. What hangs on the line depends on the world he comes from.
   row: { turn: d => rowFrom(worldOf(d.at)), give: () => ({ first: false, says: '' }) }, chest: { give: () => ({ first: false, says: '' }) },
 };

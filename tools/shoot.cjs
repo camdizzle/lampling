@@ -15,7 +15,7 @@ const { chromium } = require('playwright'), fs = require('fs');
     const end = Math.round(sec * 120), acts = []; for (let i = f; i < end; i++) acts.push(run[i] ?? 1); f = end;
     const r = await p.evaluate(acts => {
       const R = game.stage.render, real = game.stage; real.render = () => {};
-      acts.forEach((a, i) => { game.advance(1 / 120 + 1e-9, { x: (a % 3) - 1, jump: a % 6 >= 3, dash: a >= 6 }); if (i % 4 === 3) game.draw(1 / 30); });
+      acts.forEach((a, i) => { game.advance(1 / 120 + 1e-9, { x: (a % 3) - 1, jump: a % 6 >= 3, dash: a % 12 >= 6, duck: a >= 12 }); if (i % 4 === 3) game.draw(1 / 30); });
       delete real.render; const t = performance.now(); game.draw(1 / 30); const i = real.renderer.info;
       return { x: game.s.x.toFixed(1), y: game.s.y.toFixed(1), hp: game.s.hp, won: game.s.won, ms: Math.round(performance.now() - t), geo: i.memory.geometries, tex: i.memory.textures, prog: i.programs.length };
     }, acts);
