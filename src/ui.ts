@@ -392,13 +392,20 @@ export function createUI(h: UIHandlers & Bell): UI {
   const lightSides = () => { const v = [...fingers.values()]; sides.left.classList.toggle('down', v.includes('left')); sides.right.classList.toggle('down', v.includes('right')); };
   const grab = (el: HTMLElement, e: PointerEvent) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* the finger has already gone */ } };
   run.addEventListener('pointerdown', e => { if (mode !== 'play') return; grab(run, e); from.set(e.pointerId, e.clientY); steer(e); });
-  run.addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) steer(e); });
+  // A thumb that stayed down through a restart or a menu steers again as soon as it moves.
+  run.addEventListener('pointermove', e => { if (mode !== 'play' || !(fingers.has(e.pointerId) || run.hasPointerCapture(e.pointerId))) return; if (!from.has(e.pointerId)) from.set(e.pointerId, e.clientY); steer(e); });
   const lift = (e: PointerEvent) => { const w = fingers.get(e.pointerId); if (w) { C[w].release('p' + e.pointerId); fingers.delete(e.pointerId); from.delete(e.pointerId); lightSides(); } };
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) run.addEventListener(t, lift);
-  const dashBtn = $('.lp-btn.dash');
-  for (const [el, k] of [[$('.lp-btn.jump'), 'jump'], [dashBtn, 'dash']] as const) {
+  // Otherwise Safari takes a thumb near the edge of the screen for "back", and two quick taps for a zoom.
+  $('.lp-touch').addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  const dashBtn = $('.lp-btn.dash'), jumpBtn = $('.lp-btn.jump');
+  const over = (el: HTMLElement, e: PointerEvent) => { const b = el.getBoundingClientRect(); return b.width > 0 && Math.hypot(e.clientX - (b.left + b.right) / 2, e.clientY - (b.top + b.bottom) / 2) < b.width / 2; };
+  for (const [el, k, other, k2] of [[jumpBtn, 'jump', dashBtn, 'dash'], [dashBtn, 'dash', jumpBtn, 'jump']] as const) {
     el.addEventListener('pointerdown', e => { if (mode !== 'play') return; grab(el, e); C[k].press('p' + e.pointerId); el.classList.add('down'); });
-    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) el.addEventListener(t, e => { C[k].release('p' + e.pointerId); el.classList.remove('down'); });
+    // One thumb does both: sliding on to the other button presses that one too, and the first stays held.
+    const slid = new Set<number>(), off = (e: PointerEvent) => { if (slid.delete(e.pointerId)) { C[k2].release('s' + e.pointerId); other.classList.remove('down'); } };
+    el.addEventListener('pointermove', e => { if (mode !== 'play' || !el.hasPointerCapture(e.pointerId)) return; if (!over(other, e)) off(e); else if (!slid.has(e.pointerId)) { slid.add(e.pointerId); C[k2].press('s' + e.pointerId); other.classList.add('down'); } });
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) el.addEventListener(t, e => { off(e); C[k].release('p' + e.pointerId); el.classList.remove('down'); });
   }
 
   /* ---------- gamepad ---------- */

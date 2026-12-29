@@ -166,7 +166,9 @@ p.lp-keys { display: block; text-wrap: balance; }
 .lp-btn::after { content: ''; position: absolute; inset: -16px; border-radius: 50%; }
 .lp-btn.jump { width: 84px; height: 84px; right: calc(var(--edge-r) + 4px); bottom: calc(var(--foot) + 8px); } .lp-btn.jump svg { width: 48px; height: 48px; }
 .lp-btn.dash { right: calc(var(--edge-r) + 72px); bottom: calc(var(--foot) + 96px); width: 66px; height: 66px; animation: lp-bump .45s ease-out; } .lp-btn.dash .solid { fill: var(--gold); }
-.lp-btn.dash::after { inset: -8px; }
+.lp-btn.dash { z-index: 1; } .lp-btn.dash::after { inset: -8px; }
+/* The jump button answers in the whole corner: a thumb that has wandered off it still jumps. */
+.lp-btn.jump::after { inset: -56px -60px -60px calc(118px - 50vw); border-radius: 28px; }
 .lp[data-device=touch] .lp-hint { bottom: calc(var(--foot) + 184px); font-size: 21px; }
 
 /* ---------- dialogs: one big paper lantern on a thread; unlit for a pause, lit at dawn ---------- */
