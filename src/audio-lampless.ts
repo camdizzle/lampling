@@ -50,22 +50,13 @@ const VOICES: readonly TineName[] = ['wood', 'harp', 'pizz', 'marimba', 'desk', 
 const hum = (k: Kit, ms: readonly number[], t: number, len: number, v: number) => ms.forEach((m, j) => k.tone(m, m, t + 0.05 * j, 0.5, len, 0.06 * v, 'triangle', 1300));
 function effect(k: Kit, kind: BoardSound, t: number, n: number) {
   switch (kind) {
-    case 'engine': // Somewhere behind the hill it starts to turn, or it stops: `n` 1.
-      for (let j = 0; j < 6; j++) { const at = t + j * (n ? 0.16 + 0.05 * j : 0.4 - 0.045 * j); k.drum(38, at, 0.34 * (n ? 1 - j * 0.14 : 0.5 + j * 0.1), 0.8, 0.3); k.air('brush', at + 0.06, 0.14, 0.7); } return;
-    case 'hand': // Three fingers on the road, and the whole hand.
-      for (let j = 0; j < 3; j++) k.note('wood', 50 - 2 * j, t + j * 0.16, 0.34, 0.3); k.drum(33, t + 0.55, 0.6, 0.8, 0.6); k.whoosh(700, 260, 120, t + 0.5, 0.6, 0.34, 0.6); return;
-    case 'grab': k.drum(38, t, 0.6, 0.8, 0.5); k.whoosh(1100, 360, 120, t, 0.6, 0.4, 0.6); k.tone(62, 43, t, 0.02, 0.5, 0.12, 'triangle', 800); return;
-    case 'letgo': [57, 62, 69].forEach((m, j) => k.note('pizz', m, t + j * 0.1, 0.3, 0.4)); k.whoosh(300, 900, 400, t, 0.4, 0.2, 0.7); return;
-    case 'balloon': k.whoosh(260, 1500, 700, t, 1.1, 0.3, 0.6); k.tone(50, 57, t, 0.3, 1, 0.06, 'triangle', 700); return;
-    case 'boat': case 'barge': for (let j = 0; j < 4; j++) { k.note('wood', 45 + (j % 2) * 3, t + j * 0.34, 0.22, 0.4); k.whoosh(260, 600, 220, t + j * 0.34 + 0.05, 0.36, 0.18, 0.6); } return;
-    case 'snuff': k.whoosh(1700, 600, 200, t, 0.5, 0.32, 0.8); k.note('box', 74 - 2 * (n % 5), t, 0.2, 0.5); return;
-    case 'fall': k.tone(62, 38, t, 0.03, 0.8, 0.13, 'triangle', 900); for (let j = 0; j < 5; j++) k.air('tick', t + j * 0.05, 0.24, 0.6); k.drum(33, t + 0.7, 0.6, 0.8, 0.7); return;
-    case 'bed': [50, 57, 54, 57].forEach((m, j) => k.note('pizz', m, t + j * 0.11, 0.3, 0.3)); k.air('soft', t, 0.3, 0.6); return;
-    case 'sleep': k.whoosh(260, 640, 300, t, 1.3, 0.2, 0.6); k.whoosh(500, 260, 140, t + 1.5, 1.5, 0.22, 0.6); return;
-    case 'lamp': case 'lamps': { const m = [62, 66, 69, 74, 76, 78, 81, 86][n % 8]; k.whoosh(1800, 3000, 1100, t, 0.24, 0.12, 0.7); k.note('kalimba', m, t + 0.03, 0.34, 1.6); k.note('glass', m + 12 > 93 ? m : m + 12, t + 0.05, 0.12, 1.6); return; }
-    case 'world': case 'worlds': { const m = [50, 57, 62, 66, 69, 74, 78][n % 7]; k.note('bell', m, t, 0.24, 2.4); hum(k, [m], t, 2.2, 0.9); return; }
+    case 'hand': // Three fingers on the road, then the whole hand, and he is gone.
+      for (let j = 0; j < 3; j++) k.note('wood', 50 - 2 * j, t + j * 0.13, 0.34, 0.3); k.drum(33, t + 0.45, 0.6, 0.8, 0.6); k.whoosh(1100, 360, 120, t + 0.42, 0.6, 0.36, 0.6); k.tone(62, 43, t + 0.45, 0.02, 0.5, 0.12, 'triangle', 800); return;
+    case 'window': // A match, a wick, and springs: somebody has gone to bed.
+      for (let j = 0; j < 3; j++) k.air('brush', t + j * 0.02, 0.18, 1.8 - j * 0.12); hum(k, [50, 57, 62, 66], t + 0.15, 2, 0.9); k.note('box', 69, t + 0.3, 0.3, 1.8); k.note('box', 74, t + 0.55, 0.3, 1.8); [50, 57, 54].forEach((m, j) => k.note('pizz', m, t + 1.1 + j * 0.12, 0.22, 0.3)); return;
+    case 'street': { const m = [62, 66, 69, 74, 76, 78, 81, 86][n % 8]; k.whoosh(1800, 3000, 1100, t, 0.24, 0.12, 0.7); k.note('kalimba', m, t + 0.03, 0.34, 1.6); k.note('glass', m > 81 ? m : m + 12, t + 0.05, 0.12, 1.6); return; }
+    case 'world': { const m = [50, 57, 62, 66, 69, 74, 78][n % 7]; k.note('bell', m, t, 0.26, 2.4); hum(k, [m], t, 2.2, 0.9); return; }
     case 'dawn': k.hush(0.6, 0.8, t); hum(k, [38, 50, 57, 62, 66, 69], t, 3.6, 1.1); [62, 66, 69, 74, 78, 81, 86, 90].forEach((m, j) => k.note(j < 5 ? 'harp' : 'glass', m, t + 0.2 + j * 0.11, 0.24, 2)); return;
-    case 'last': [81, 78, 74].forEach((m, j) => k.note('box', m, t + [0, 0.45, 0.6][j], 0.32, 2)); hum(k, [38, 50, 57, 62, 66], t + 0.6, 3, 1); k.note('bell', 62, t + 0.6, 0.3, 3); return;
     default: boardEffect(k, kind, t, n, VOICES);
   }
 }

@@ -9,7 +9,7 @@ import type { TineName, Want } from './audio-synth';
 
 const run = (k: Kit, name: TineName, ms: readonly number[], t: number, gap: number, v: number, len = 1) => ms.forEach((m, j) => k.note(name, m, t + j * gap, v, len));
 /** Soot: soft, dull and everywhere. */
-const soot = (k: Kit, t: number, v: number, w = 1) => { k.whoosh(420 * w, 260 * w, 120 * w, t, 0.34, 0.34 * v, 0.6); for (let j = 0; j < 3; j++) k.air('soft', t + j * 0.05, (0.3 - 0.06 * j) * v, 0.6 * w); };
+const soot = (k: Kit, t: number, v: number, w = 1) => { k.whoosh(420 * w, 260 * w, 120 * w, t, 0.34, 0.34 * v, 0.6); k.whoosh(200 * w, 420 * w, 90, t + 0.05, 0.26, 0.3 * v, 0.5); k.drum(45, t, 0.22 * v, 0.7, 0.2); k.air('soft', t, 0.07 * v, 0.4 * w); };
 /** Old boards that give. */
 const crack = (k: Kit, t: number, v: number, n = 4) => { for (let j = 0; j < n; j++) { k.air('tick', t + j * 0.045 + 0.01 * (j % 2), 0.3 * v, 0.5 + 0.08 * j); k.note('wood', 57 - 3 * j, t + j * 0.045, 0.26 * v, 0.2); } };
 /** What World 8 plays for an event that every one of its places may have. `far`: 0 near to 1. */
@@ -26,7 +26,7 @@ export function duskEffect(k: Kit, type: string, t: number, n: number, i: number
     case 'rocket-pop': k.drum(38, t, 0.5 * v, 1, 0.4); k.whoosh(1400, 500, 150, t, 0.45, 0.42 * v, 0.6); k.note('wood', 50, t, 0.3 * v, 0.3); for (let j = 0; j < 4; j++) k.air('tick', t + 0.08 + j * 0.06, (0.17 - 0.03 * j) * v, 1.3); return true;
     // ---- what leaps out of the embers, or out of the dark water
     case 'leap': k.tone(50, 69, t, 0.02, 0.32, 0.13 * v, 'triangle', 1300); k.whoosh(400, 1700, 700, t, 0.3, 0.26 * v, 0.8); k.note('kalimba', 74, t + 0.05, 0.16 * v, 0.4); return true;
-    case 'leap-back': k.tone(66, 45, t, 0.02, 0.26, 0.1 * v, 'triangle', 900); k.drop(57, t + 0.12, 0.24 * v); k.air('soft', t + 0.12, 0.2 * v, 0.7); return true;
+    case 'leap-back': k.tone(66, 45, t, 0.02, 0.26, 0.1 * v, 'triangle', 900); k.drop(57, t + 0.12, 0.24 * v); k.whoosh(500, 260, 120, t + 0.12, 0.2, 0.2 * v, 0.6); return true;
     // ---- the black sun: it is awake and hums; it falls out of the sky; it has lost him
     case 'scowl-wake': k.hush(0.5, 0.8, t); for (const m of [38, 44, 50]) k.tone(m, m - 1, t, 0.4, 1.4, 0.1, 'sawtooth', 380); k.sing([[0, 45, 420, 900, 0], [0.25, 50, 520, 1050, 0.7], [0.7, 44, 400, 850, 0.5], [1.2, 40, 340, 700, 0]], t, 0.5, 0.3); k.note('bell', 50, t, 0.3, 2); return true;
     case 'scowl-dive': k.tone(74, 43, t, 0.05, 0.9, 0.12 * v, 'sawtooth', 850); k.whoosh(1700, 600, 200, t, 0.9, 0.4 * v, 0.7); return true;
