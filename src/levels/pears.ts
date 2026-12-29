@@ -33,7 +33,7 @@ block(96, 98.4, B, 3.4);
 // 2. The chute with its three curtains, the round room, and the well out of it.
 block(101, 103, -1, D); block(103, 106, -1, 4.6); block(110, 115, B, 4.6); block(113, 115, 4.6, D); block(103, 106, 9.8, D); block(110, 113, 9.8, D); leaf(108.6, 110, L); for (const y of [-0.6, 1.2, 3]) curtain(106.1, y, 3.8, 0.9);
 // 3. Behind the glade the second hollow tree: three floors, each open on the other side.
-block(129, 130.2, -2.6, D); block(134.2, 142.2, 0.2, 1); block(130.2, 138.2, 4.2, 5); block(134.2, 142.2, 8.2, 9); curtain(130.4, 0.4, 3.6, 1.2); curtain(138.4, 8, 3.6, 1.6); nettle(134.6, 5, 2.2, 0.9); leaf(138.6, 142.2, L); block(142.2, 148, B, D);
+block(129, 130.2, -2.6, D); block(134.2, 142.2, 0.2, 1); block(130.2, 138.2, 4.2, 5); block(134.2, 142.2, 8.2, 9); curtain(130.4, 1.3, 3.6, 1); curtain(138.4, 8, 3.6, 1.6); nettle(134.6, 5, 2.2, 0.9); leaf(138.6, 142.2, L); block(142.2, 148, B, D);
 // 4. Down once more by hand, and into the last one.
 block(148, 152.4, 3.4, 4.2); nettle(148.2, 4.2, 3.8, 1.3); block(157, 161, -1.2, -0.4); nettle(149.6, B, 3, 2.2);
 /** Under the last tree, where no glass would ever go. */
@@ -51,7 +51,7 @@ export const pears: LevelData = {
   winds: [{ x: 62, y: -3.4, w: 6, h: 15, vy: -5, sea: true }, { x: 79.6, y: -3.4, w: 5.4, h: 14, vy: -5, sea: true }],
   globes: [hang(20.6, 0.9, 0), hang(48.4, -2.8, 1), hang(74, -2.8, 2), hang(91.6, -2.8, 2), hang(108, -3.4, 3), ...SIX.map(([x, y]) => hang(x, y, 4)), hang(135.6, -3, 5), hang(167.2, -3, 6), hang(165.6, 6.4, 6)],
   blooms: [at(4, D), at(18, -1.5), at(45.4, B), at(69.5, B), at(90, B), at(112, 4.6), at(125.4, B), at(134, B), at(174.6, 0.8), at(183, D)],
-  posts: [at(58.6, D), at(113.4, D), at(145.4, D), at(155.6, B)],
+  posts: [at(58.6, D), at(102, B), at(113.4, D), at(145.4, D), at(155.6, B)],
   relics: [at(78.3, 3.9), at(104.4, 6.2), at(165.4, -9.4)],
   motes: [
     at(11, 10.4), at(11, 7.6), at(11, 4.8), at(12.6, 1.8), at(15, 0.6), ...[4.4, 6.8, 9.2].map(y => at(20.6, y)), ...arc(19.4, 22.4, 14, 0.6, 3), at(-10.4, 5), at(-8, 5), at(-5.6, 5),
