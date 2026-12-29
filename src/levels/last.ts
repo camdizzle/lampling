@@ -4,8 +4,8 @@ import { line } from './kit';
 
 // World 7, the second bed of reeds: a pit of thistles from one end to the other, and a few keys that somebody left lying on it. Nobody spits at him while a key has him in the air: the one with the horn stands on firm ground, at the end.
 const { solids, moss, key, pipe, leaf } = pipeKit();
-moss(-14, 16, 0); pipe(10, 0, 1.8); moss(16, 58, -4, 5); for (const [x, y] of [[19.4, 0.4], [24.8, 1.6], [30.2, 0.4], [41.6, 0.8], [47, 2.2], [52.4, 0.8]]) key(x, y); pipe(35.8, -4, 6);
-moss(58, 68, 0.6); moss(68, 104, -4, 5); for (const [x, y] of [[71.6, 1], [77, 3], [82.4, 5], [98, 1.4]]) key(x, y); leaf(85.6, 89, 7.4); pipe(92.6, -4, 7.6);
+moss(-14, 16, 0); pipe(10, 0, 1.8); moss(16, 58, -4, 5); for (const [x, y] of [[19.4, 0.4], [24.8, 1.6], [30.2, 0.4], [41.6, 0.8], [47, 2.2], [52.4, 0.8]]) key(x, y, 3.4); pipe(35.8, -4, 6);
+moss(58, 68, 0.6); moss(68, 104, -4, 5); for (const [x, y] of [[71.6, 1], [77, 3], [82.4, 5], [98, 1.4]]) key(x, y, 3.4); leaf(85.6, 89, 7.4); pipe(92.6, -4, 7.6);
 moss(104, 144, 0.6); pipe(112, 0.6, 2.6); pipe(118.6, 0.6, 1.8);
 export const last: LevelData = {
   ...none7(), id: 'last', name: 'The Last Reeds', line: 'After these there is only the sky, and somebody in it.', start: { x: 0, y: 0 }, solids,
