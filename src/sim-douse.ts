@@ -3,7 +3,7 @@
  * `level.douse.floors`: his storeys, top down, each of tiles (dusk-kit.ts); `level.boss.y` is the ground under them, where the bed stands, in the middle between x0 and x1. */
 import { level } from './level';
 import { HERO, clamp, ease, type Rule, type Touch } from './sim-base';
-import { heightOf } from './sim-cold';
+import { heightOf } from './sim-frost';
 import type { State } from './sim';
 
 /** wake: he looks up, or about him after a fall, and waits for his guest to come down; he hurts nobody then. fall: for `hang` he stands on nothing, then he drops. */
