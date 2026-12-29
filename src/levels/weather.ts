@@ -10,11 +10,11 @@ const waters: LevelData['waters'] = [], open = (x0: number, x1: number, top: num
 const basin = (x0: number, x1: number, y0: number, y1: number) => waters.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0, rain: RAIN });
 ground(-14, 16, 0, 9);
 // 1. Leaves that open in the sun, over a gutter.
-open(18.5, 22.5, 0.6); open(25, 29, 1); ground(31.5, 44, 0, 9);
+open(18.3, 22.8, 0.6); open(24.6, 29.3, 1); ground(31.5, 44, 0, 9);
 // 2. A rain barrel: wait for it to fill, and swim up.
 block(44, 45, 5.6, 14, 'wood'); basin(45, 51, -1, 6); block(45, 51, -1, 8, 'wood'); block(51, 72, 5.6, 14, 'wood'); leaf(39.5, 42, 2.4); leaf(36, 38.5, 4.4); leaf(40, 43, 6.4);
-// 3. By turns: a leaf in the sun, a leaf turned up in the rain.
-open(74.5, 78, 6); leaf(80.5, 83, 6.6); open(85.5, 89, 7, true); leaf(91.5, 94, 7.6); open(96.5, 100, 7.6); block(102.5, 122, 6.8, 16, 'wood'); bramble(112, 6.8, 3.4); leaf(103, 105.6, 9.5); block(107, 119, 12.4, 2.2, 'wood');
+// 3. By turns: a leaf in the sun, a leaf turned up in the rain. Those between them stay, and are wide enough to wait on.
+open(74.5, 78, 6); leaf(80.2, 83.6, 6.6); open(85.5, 89, 7, true); leaf(91, 94.6, 7.6); open(96.6, 100.8, 7.6); block(102.5, 122, 6.8, 16, 'wood'); bramble(112, 6.8, 3.4); leaf(103, 105.6, 9.5); block(107, 119, 12.4, 2.2, 'wood');
 // 4. Two barrels, one behind the other.
 basin(122, 128, 0, 11.6); block(122, 128, 0, 8, 'wood'); block(128, 134, 11, 20, 'wood'); basin(134, 140, 4, 15.4); block(134, 140, 4, 12, 'wood'); block(140, 156, 14.8, 24, 'wood');
 // 5. Down the drainpipe to the little house itself.
