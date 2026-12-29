@@ -19,7 +19,7 @@ export const windchest: LevelData = {
   blooms: pts([[6, 0], [17.6, 0], [27, 0], [46, 0], [54, 0], [106.6, 0], [115.4, 0], [130, 0], [144, 3], [168.4, 3]]), posts: pts([[45, 0], [100.4, 0], [143, 3], [165, 3]]),
   motes: [...line(9, 12, 1.2, 2), ...line(21, 23, 1.2, 2), ...line(30, 33, 4.2, 2), ...line(31, 35, 9, 3), ...line(40, 43, 1.2, 2), ...line(71, 74, 1.8, 2), ...line(79, 81, 3.2, 2), ...line(86, 88, 4.6, 2), ...line(93, 95, 3.2, 2), ...line(111, 112, 1.2, 2), ...line(119, 120, 1.2, 2), ...line(150, 152, 7.2, 2), ...line(155, 159, 9.6, 3)],
   relics: pts([[35.4, 1.2], [87, 7.4], [159, 9.8]]), goal: { x: 199, y: 3 },
-  spawns: [{ kind: 'snuffer', x: 10, y: 0, range: 2 }, { kind: 'skater', x: 60, y: 0, range: 2 }, { kind: 'moth', x: 87, y: 6.6, range: 1.6 }, hanging(104, 9, 2.4, 0.2), { kind: 'shy', x: 157, y: 5, range: 7 }],
+  spawns: [{ kind: 'snuffer', x: 10, y: 0, range: 2 }, { kind: 'skater', x: 60, y: 0, range: 2 }, { kind: 'moth', x: 87, y: 8.8, range: 1.6 }, hanging(104, 9, 2.4, 0.2), { kind: 'shy', x: 157, y: 5, range: 7 }],
   signs: [{ x: 12.4, y: 0, text: 'Step on a stop, and the walls are gone for eight seconds.' }, { x: 53, y: 0, text: 'The same stop holds a floor. While it holds.' }, { x: 171.4, y: 3, text: 'Old Starch, in a borrowed wig. Three landings on his collar.' }],
   boss: { who: 'starch', x0: 175, x1: 194, y: 3, lamps: [] }, starch: 'flies',
 };
