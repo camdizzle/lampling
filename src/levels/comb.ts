@@ -23,8 +23,10 @@ export const comb: LevelData = {
   motes: [...line(22, 30, -1.4, 5), ...arc(42.5, 55, 3, 1.4, 6), ...pts([[68.5, 2.5], [68.5, 4.8], [68.5, 7.1]]), ...line(57, 61, 10.7, 3), ...arc(97, 103, 11.4, 1.2, 4), ...line(126.5, 130, 10.7, 3), ...pts([[136.5, 7], [136.5, 4.5], [136.5, 2]]), ...line(203, 208, 1, 4)],
   relics: pts([[26, -2.2], [57.4, 11.2], [128, 16.2]]), goal: { x: 219, y: 0 },
   spawns: [
-    { kind: 'moth', x: 48.6, y: 4.6, range: 1.8 }, { kind: 'snuffer', x: 85, y: 8.6, range: 1.6 }, { kind: 'kitefish', x: 102.8, y: 13.2, range: 1.6 }, { kind: 'kitefish', x: 108.8, y: 13.6, range: 1.6 }, { kind: 'snuffer', x: 146.5, y: 2.2, range: 1.4 }, { kind: 'moth', x: 152, y: 2.6, range: 1.4 },
+    { kind: 'moth', x: 48.6, y: 4.6, range: 1.8 }, { kind: 'hotfoot', x: 76.4, y: 8.6, range: 2.8 }, { kind: 'kitefish', x: 102.8, y: 13.2, range: 1.6 }, { kind: 'kitefish', x: 108.8, y: 13.6, range: 1.6 }, { kind: 'snuffer', x: 146.5, y: 2.2, range: 1.4 }, { kind: 'moth', x: 152, y: 2.9, range: 1.4 },
+    // Blocks of wax that wait until somebody is on their floor, and tapers that only come while he looks away.
+    { kind: 'slab', x: 84.2, y: 8.6, range: 0.9, way: 1, over: 4.4 }, { kind: 'slab', x: 157, y: 0, range: 0.9, way: -1, over: 6 }, { kind: 'slab', x: 116.6, y: 9.6, range: 0.9, way: 1, over: 4 }, { kind: 'hotfoot', x: 58.8, y: 0, range: 2 }, { kind: 'hotfoot', x: 141, y: 0, range: 2.4 },
   ],
-  signs: [{ x: 16, y: 0, text: 'Honey. You can swim in it, if you are patient.' }, { x: 64, y: 0, text: 'Up through the middle. Stroke by stroke.' }, { x: 163.5, y: 0, text: 'They are telling you something. Watch where they dance, then step on the same cells.' }],
+  signs: [{ x: 57, y: 0, text: 'A taper on two feet. It only comes while you look away.' }, { x: 73, y: 8.6, text: 'That block of wax is only waiting until he is past it.' }, { x: 16, y: 0, text: 'Honey. You can swim in it, if you are patient.' }, { x: 64, y: 0, text: 'Up through the middle. Stroke by stroke.' }, { x: 163.5, y: 0, text: 'They are telling you something. Watch where they dance, then step on the same cells.' }],
   boss: { who: 'dance', x0: 167, x1: 195, y: 0, lamps: [172, 181, 190].map(x => ({ x, y: 3 })) }, dance: DANCE.map(x => ({ x, y: 2.2 })),
 };

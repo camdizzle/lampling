@@ -95,18 +95,20 @@ const ceiling = () => { if (roofOf !== level) { roofOf = level; roof = KIT.over 
 
 /** Whether `by` puts out a creature of this kind. */
 export const beats = (kind: Spawn['kind'], by: 'spark' | 'hammer' | 'spin' | 'bright' | 'stone') => !FIRM.has(kind) && !(by === 'spark' && PROOF.has(kind));
-const live = (s: State, e: Enemy) => e.alive && !e.down && !(level.gates && e.side !== s.side);
+/** How many times the usual size somebody is just now. */
+export const sizeOf = (s: State, sp: Spawn) => (sp.big && !(sp.shrinks !== undefined && s.glow[sp.shrinks] > 0) ? sp.big : 1);
+const live = (s: State, e: Enemy, i: number) => e.alive && (!e.down || level.spawns[i].kind === 'roly') && !(level.gates && e.side !== s.side);
 function beat(s: State, e: Enemy, i: number, dir: number, emit: Emit) {
   if (level.spawns[i].kind === 'stamper') { e.down = DT; e.vx = dir; emit('topple', e.x, e.y, i); return; }
   e.alive = false; e.clock = 0; emit('stomp', e.x, e.y, i);
 }
 /** Everybody within (rx, ry) of a point. */
 function around(s: State, x: number, y: number, rx: number, ry: number, by: 'spark' | 'hammer' | 'spin' | 'bright' | 'stone', emit: Emit): number {
-  let n = 0; s.enemies.forEach((e, i) => { const sp = level.spawns[i], b = sp.big ?? 1; if (!live(s, e) || Math.abs(e.x - x) > rx + 0.35 * b || Math.abs(e.y + 0.4 * b - y) > ry + 0.4 * b) return; if (!beats(sp.kind, by)) { if (by === 'spark' && PROOF.has(sp.kind)) n++; return; } n++; beat(s, e, i, Math.sign(e.x - s.x) || s.face, emit); }); return n;
+  let n = 0; s.enemies.forEach((e, i) => { const sp = level.spawns[i], b = sizeOf(s, sp); if (!live(s, e, i) || Math.abs(e.x - x) > rx + 0.35 * b || Math.abs(e.y + 0.4 * b - y) > ry + 0.4 * b) return; if (!beats(sp.kind, by)) { if (by === 'spark' && PROOF.has(sp.kind)) n++; return; } n++; beat(s, e, i, Math.sign(e.x - s.x) || s.face, emit); }); return n;
 }
 /** Whoever is in the way of a slide, or of a tumblelamp that is alight (sim-roll.ts). `row`: how many it was before; returns how many it is now. */
 export function bowlOver(s: State, x: number, y: number, rx: number, ry: number, dir: number, emit: Emit, row: number): number {
-  s.enemies.forEach((e, i) => { const sp = level.spawns[i], b = sp.big ?? 1; if (!live(s, e) || !beats(sp.kind, 'bright') || Math.abs(e.x - x) > rx + 0.35 * b || Math.abs(e.y + 0.4 * b - y) > ry + 0.4 * b) return; row++; beat(s, e, i, dir, (type, ex, ey, k) => emit(type, ex, ey, k, row)); }); return row;
+  s.enemies.forEach((e, i) => { const sp = level.spawns[i], b = sizeOf(s, sp); if (!live(s, e, i) || !beats(sp.kind, 'bright') || Math.abs(e.x - x) > rx + 0.35 * b || Math.abs(e.y + 0.4 * b - y) > ry + 0.4 * b) return; row++; beat(s, e, i, dir, (type, ex, ey, k) => emit(type, ex, ey, k, row)); }); return row;
 }
 /** What sim.ts lends: the top of whatever solid thing is at a point, or null; and the numbers of the brambles and blocks of ice within reach of one. */
 export interface Ground { at(x: number, y: number): number | null; soft(x: number, y: number, r: number): number[] }
@@ -136,7 +138,7 @@ export function wear(s: State, shade: Shade | null) { const k = s.kit!; Object.a
 /** Something would hurt him: true if the shade has taken it. The tinker, small under his iron hat, minds nothing that is only thrown. */
 export function shaded(s: State, emit: Emit): 'took' | 'rang' | null {
   const k = s.kit; if (!k?.shade) return null;
-  if (k.shade === 'tinker' && s.duck && !s.enemies.some((e, i) => live(s, e) && Math.abs(e.x - s.x) < 1.1 * (level.spawns[i].big ?? 1) && Math.abs(e.y - s.y) < 1.3)) { s.safe = 0.35; emit('rang', s.x, s.y); return 'rang'; }
+  if (k.shade === 'tinker' && s.duck && !s.enemies.some((e, i) => live(s, e, i) && Math.abs(e.x - s.x) < 1.1 * sizeOf(s, level.spawns[i]) && Math.abs(e.y - s.y) < 1.3)) { s.safe = 0.35; emit('rang', s.x, s.y); return 'rang'; }
   emit('shade-off', s.x, s.y, undefined, SHADES.indexOf(k.shade)); wear(s, null); return 'took';
 }
 /** He is set down at a post again. `out`: no hearts were left. */

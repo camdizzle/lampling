@@ -27,6 +27,7 @@ export const clocks: LevelData = {
   spawns: [
     { kind: 'moth', x: 24, y: 5.4, range: 2 }, { kind: 'kitefish', x: 54.6, y: 10.4, range: 1.4 }, { kind: 'moth', x: 98, y: 13.6, range: 2.4 }, { kind: 'kitefish', x: 114.6, y: 13.4, range: 1.2 }, { kind: 'skater', x: 149, y: 13.6, range: 2.4 }, { kind: 'moth', x: 149.8, y: 8.8, range: 1.6 },
     { kind: 'kitefish', x: 181, y: 12, range: 1.2 }, { kind: 'kitefish', x: 194, y: 12.4, range: 1.2 }, { kind: 'snuffer', x: 221.6, y: 0, range: 2, big: 2 },
+    { kind: 'gun', x: 129.4, y: 8.1, range: 8, way: -1, every: 3 }, { kind: 'gun', x: 163.6, y: 6.3, range: 4.6, way: -1, every: 3, phase: 0.4 }, { kind: 'gun', x: 74.9, y: 8.9, range: 3, way: -1, every: 3.4, over: 0.9 }, { kind: 'rocket', x: 157, y: 14.7, range: 12, way: -1, every: 4 }, { kind: 'rocket', x: 230.4, y: 1.2, range: 13, way: -1, every: 4 },
   ],
-  signs: [{ x: 11, y: 0, text: 'Stand on a seed and hold tight. It knows where it is going.' }, { x: 86, y: 8, text: 'It waits for a moment at the end. Then it goes on without you.' }, { x: 126.6, y: 7.2, text: 'One road is low. One road is slow, and has a view.' }],
+  signs: [{ x: 121, y: 7.2, text: 'Snapdragons spit. What they spit is good to jump from.' }, { x: 11, y: 0, text: 'Stand on a seed and hold tight. It knows where it is going.' }, { x: 86, y: 8, text: 'It waits for a moment at the end. Then it goes on without you.' }, { x: 126.6, y: 7.2, text: 'One road is low. One road is slow, and has a view.' }],
 };

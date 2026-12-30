@@ -3,6 +3,7 @@ import { arc, line } from './kit';
 import { none4, pts, tallKit } from './tall-kit';
 
 // World 4, 2. A pond after rain. Drops as big as rooms roll along the reeds, and whoever is inside goes along.
+const shoal = (x: number, range: number, over: number, every: number, phase: number) => ({ kind: 'leaper' as const, x, y: -4, range, over, every, phase });
 const { solids, ground, leaf, block, crumble } = tallKit();
 type Water = LevelData['waters'][number];
 const waters: Water[] = [];
@@ -26,6 +27,8 @@ export const dew: LevelData = {
   spawns: [
     { kind: 'spoon', x: 48.6, y: -4, range: 0.5, over: 6.2, every: 3.6 }, { kind: 'spoon', x: 55.2, y: -4, range: 0.5, over: 6.2, every: 3.6, phase: 0.5 }, { kind: 'moth', x: 93.6, y: 9.6, range: 0.8 },
     { kind: 'spoon', x: 171.8, y: -4, range: 0.6, over: 7, every: 3, phase: 0.2 }, { kind: 'spoon', x: 178.2, y: -4, range: 0.6, over: 7, every: 3, phase: 0.7 }, { kind: 'snuffer', x: 206.5, y: 0, range: 2.6, big: 2 },
+    // Two minnows on their way to the next puddle, and always the same way back.
+    shoal(52, 4.6, 7.6, 5, 0), shoal(52, 4.6, 7.6, 5, 0.06), shoal(175, 5, 8.6, 5, 0.3), shoal(175, 5, 8.6, 5, 0.36), shoal(97.2, 3.6, 13.4, 6, 0),
   ],
-  signs: [{ x: 11, y: 0, text: 'Jump right into it. Inside you can swim, and at the top you can leap out.' }, { x: 38, y: 0, text: 'Rings on the water. Somebody is about to jump.' }, { x: 72.5, y: 0, text: 'This one climbs. Stay in it.' }, { x: 126, y: 0, text: 'Out of one, into the other.' }],
+  signs: [{ x: 11, y: 0, text: 'Jump right into it. Inside you can swim, and at the top you can leap out.' }, { x: 38, y: 0, text: 'Rings on the water. Somebody is about to jump. The silver ones go right across.' }, { x: 72.5, y: 0, text: 'This one climbs. Stay in it.' }, { x: 126, y: 0, text: 'Out of one, into the other.' }],
 };

@@ -136,7 +136,8 @@ export type CreatureKind = 'snuffer' | 'moth' | 'skater' | 'kitefish' | 'ticker'
   /** World 5: see the head of sim-airy.ts. */ | 'snap' | 'tosser' | 'burr' | 'hopper' | 'thimbler' | 'darner' | 'cinder' | 'flail' | 'press' | 'steam' | 'gun'
   /** World 6: see the head of sim-cold.ts. */ | 'seal' | 'mole' | 'bowler' | 'shy' | 'slab' | 'jet'
   /** World 7: see the head of sim-reed.ts. */ | 'reed' | 'spitter'
-  /** World 8: see the head of sim-dusk.ts. */ | 'glare' | 'hotfoot' | 'rocket' | 'leaper';
+  /** World 8: see the head of sim-dusk.ts. */ | 'glare' | 'hotfoot' | 'rocket' | 'leaper'
+  /** World 4: a little wooden man with a round foot (sim-roly.ts). Landed on or dashed he falls over, and after a while he is up again. */ | 'roly';
 export interface Spawn { kind: CreatureKind; x: number; y: number; range: number; /** falls asleep when this flower wakes */ wake?: number;
   /** A sleepwalker (squint, peep, snuffer): dozes at (x, y), which must be the top of `ground` or a `leaf`, until the hero comes within 11 units and roughly level, starts up for 0.4 s, then walks towards
    * the side he was on. It never turns to follow him, only at a wall, thorns, a pool or a ledge. 'drops': where there is floor up to 6 below a ledge, it floats down and walks on. `range` is not used. */ roams?: true | 'drops';
@@ -145,7 +146,7 @@ export interface Spawn { kind: CreatureKind; x: number; y: number; range: number
   /** spoon: seconds between two leaps, and how high; `range` is half its leap. */ every?: number; over?: number; /** spoon, swing: where in its time it begins, 0 to 1 */ phase?: number;
   /** swing: the length of its rope, and how far it swings, in radians. `hangs`: the `tow` (number in `solids`) whose lurch sets it going. */ cord?: number; swing?: number; hangs?: number;
   /** sleeve, steam: from the ceiling. */ down?: true; /** gun: 1 shoots to the right, -1 to the left. */ way?: number;
-  /** World 4: so many times the usual size. Landed on, it throws him higher. */ big?: number }
+  /** World 4: so many times the usual size. Landed on, it throws him higher. */ big?: number; /** while this flower is awake it is as small as the others */ shrinks?: number }
 /** Moving air. vy > 0 lifts at up to that speed; vx pushes sideways. With a period it blows only for the fraction `on` of it. */
 export interface Wind extends Box { vx?: number; vy?: number; period?: number; on?: number; phase?: number; /** blows only while this flower is awake */ wake?: number;
   /** World 3. A draught: only for somebody in the sea, and `vy` may be negative. Up a chimney it throws him out at the top. */ sea?: true; /** only for feet on the floor */ ground?: true }

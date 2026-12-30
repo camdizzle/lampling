@@ -18,8 +18,9 @@ import { calmCold, isColdKind, stepCold } from './sim-cold';
 import { stepPipes } from './sim-organ';
 import { calmDusk, isDuskKind, stepDusk } from './sim-dusk';
 import { calmReed, isReed, stepReed } from './sim-reed';
+import { isRoly, stepRoly } from './sim-roly';
 import { CREEP, beltOf, grip, heightOf, pressedDown } from './sim-frost';
-import { breathless, cloneKit, kitAct, kitAfter, kitAir, kitBack, kitBefore, newKit, paceOf, shaded, type Ground, type KitStart, type KitState } from './sim-kit';
+import { breathless, cloneKit, kitAct, kitAfter, kitAir, kitBack, kitBefore, newKit, paceOf, shaded, sizeOf, type Ground, type KitStart, type KitState } from './sim-kit';
 import { goesOn, newTumbles, onSlopes, paceUp, slide, slideInto, slopeTop, slopesOf, stepTumbles, wakes, type Lay, type Tumble } from './sim-roll';
 import { HONEY, dewMove, dewTop, inDew } from './sim-dew';
 import { TIDE, buoyed, call, isBud } from './sim-tide';
@@ -60,6 +61,7 @@ export type GameEvent = { type: HouseEvent | 'jump' | 'land' | 'dash' | 'bloom' 
   /** World 4. pan `i` sets off; seed `i` sets off, lets go; something overgrown, `i`, shrinks, shoots up */ | 'pan' | 'seed-off' | 'seed-gone' | 'shrink' | 'sprout'
   /** The bees: they begin, cell `n` is danced, he steps on the right one (`n`), on a wrong one, they fly at him, a round is done, the end */ | 'dance-wake' | 'dance-cell' | 'dance-step' | 'dance-wrong' | 'swarm' | 'dance-round' | 'dance-done'
   /** The weather house: rain, sun, a drop or a ray is coming, strikes; bud `n` has drunk, is open; they meet */ | 'weather-wake' | 'rain' | 'sun' | 'omen' | 'strike' | 'bud-wet' | 'bud-open' | 'weather-done'
+  /** A little wooden man falls over, is up again */ | 'roly-down' | 'roly-up'
   /** Tall Tobias: he is near, a clock tickles him, he breathes in, sneezes, is still again, opens his eyes */ | 'tobias-near' | 'tickle' | 'inhale-nose' | 'sneeze' | 'sniff' | 'tobias-wakes'
   /** The white parcel lets him through, and he is behind the scenery; he is back in front; he is through a hidden door. */ | 'behind' | 'front' | 'secret'
   /** World 5 (sim-airy.ts). A peg takes aim, snaps, is giddy; soap is thrown, bursts; a towel comes down; somebody falls out of his thimble; a burr is dropped, is trodden on; a kite spits; a scald leaps; a reel is shot, is out; an iron plate shakes, is down */ | 'snap-aim' | 'snap' | 'giddy' | 'toss' | 'soap-pop' | 'flop' | 'bumped' | 'burr-drop' | 'burr-out' | 'spit' | 'scald' | 'reel' | 'reel-out' | 'press-shake' | 'press-down'
@@ -424,6 +426,7 @@ export function step(s: State, inp: Input) {
     if (isColdKind(sp)) { if (stepCold(s, e, sp, i, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
     if (isReed(sp)) { if (stepReed(s, e, sp, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
     if (isDuskKind(sp)) { if (stepDusk(s, e, sp, i, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
+    if (isRoly(sp)) { if (stepRoly(s, e, sp, DT, (type, x, y) => emit(s, type, x, y, i))) hurt(s, e.x); continue; }
     if (s.roll) nod(s, e); const nap = napping(s, e); if (nap) e.roam = 0; else if (sp.roams) roam(s, e, sp, i);
     if (!e.alive || !sp.roams && Math.abs(sp.x - s.x) > 26) continue;
     if (sp.roams) { /* has walked already */ }
@@ -435,11 +438,11 @@ export function step(s: State, inp: Input) {
       e.x += e.vx * v * DT; if (hills.length) e.y = sp.y + aloft(sp, s.t); if (slopes.length) e.y = layOf(s).floor(e.x, e.y - 0.5, e.y + 0.5) ?? e.y;
       if (e.x < sp.x - sp.range) e.vx = 1; else if (e.x > sp.x + sp.range) e.vx = -1;
     }
-    const dx = Math.abs(s.x - e.x), dy = s.y - e.y, big = sp.big ?? 1;
-    if (s.won || e.side !== s.side && level.gates || dx > (sp.big ? 0.4 + 0.42 * big : 0.75) || dy > 0.95 * big || dy < -HERO.h) continue;
+    const dx = Math.abs(s.x - e.x), dy = s.y - e.y, big = sizeOf(s, sp);
+    if (s.won || e.side !== s.side && level.gates || dx > (big > 1 ? 0.4 + 0.42 * big : 0.75) || dy > 0.95 * big || dy < -HERO.h) continue;
     if (s.dashT > 0) { e.alive = false; s.canDash = true; emit(s, 'stomp', e.x, e.y, i); }
     else if (s.vy < 0 && dy > 0.3 * big * big && !(sp.sharp && !inPool(s, e.x, e.y))) {
-      e.alive = false; s.vy = jump ? (sp.big ? 18 : 15.5) : 10.5; s.jumping = false; s.canDash = true; s.dashCool = 0; emit(s, 'stomp', e.x, e.y, i, ++s.chain);
+      e.alive = false; s.vy = jump ? (big > 1 ? 18 : 15.5) : 10.5; s.jumping = false; s.canDash = true; s.dashCool = 0; emit(s, 'stomp', e.x, e.y, i, ++s.chain);
     // Two walkers may be in one place by now: a bounce off one must not end in the other.
     } else if (!nap && (!(isNoon() || isNight() || isTall() || isAiry() || isCold() || isPiped() || isDusk()) || !s.chain || s.vy <= 0 || dy < 0.3)) hurt(s, e.x);
   }

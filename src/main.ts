@@ -316,6 +316,7 @@ function tallNews(e: GameEvent) {
   if (e.type === 'dance-done' || e.type === 'weather-done' || e.type === 'tobias-wakes') { audio.setPiece(level.id); stage.kick(0.5); }
   if (e.type === 'dance-wrong') { stage.kick(0.35); if (++wrong % 3 === 1) ui.hint('They will show you again. Wait until they have finished.', 'now'); } if (e.type === 'dance-round' || e.type === 'bud-open') { freeze = 0.06; stage.kick(0.4); }
   if (e.type === 'bud-wet' && !e.n) ui.hint('It has had enough to drink. Now it wants the sun.', 'now');
+  if (e.type === 'slab-hit' && Math.abs(e.x - s.x) < 12) stage.kick(0.45); if (e.type === 'rocket-pop' && Math.abs(e.x - s.x) < 8) stage.kick(0.2);
   if (e.type === 'strike') stage.kick(e.n ? 0.12 : 0.25); if (e.type === 'sneeze') { freeze = 0.05; stage.kick(1); }
   if (e.type === 'respawn' && level.boss && s.x < level.boss.x0 + 3 && !(bout(s)?.parts === 3)) { audio.setPiece(level.id); const n = bout(s)?.parts ?? 0; spots.slice(level.blooms.length).forEach((b, i) => { if (i >= n) b.r = 0; }); paintLife(spots); }
 }

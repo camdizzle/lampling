@@ -53,6 +53,31 @@ export function tallEffect(k: Kit, type: string, t: number, n: number, i: number
     case 'tobias-wakes': k.hush(0.12, 3.6, t); k.sing([[0, 43, 420, 800, 0], [0.4, 50, 560, 950, 0.6], [1.1, 47, 480, 850, 0.6], [1.5, 52, 520, 950, 0.7], [2.4, 50, 440, 820, 0]], t + 0.1, 0.5, 0.4); [50, 57, 62, 66, 69, 74, 78, 81, 86].forEach((m, j) => { k.note('harp', m, t + 1 + j * 0.13, 0.34, 2.4); if (m > 60) k.note('glass', m, t + 1.03 + j * 0.13, 0.13, 2); }); for (const m of [38, 50, 57, 62, 66, 69]) k.tone(m, m, t + 1, 0.6, 3, 0.075, 'triangle', 1200); return true;
     // ---- who lives here
     case 'spoon': k.tone(45, 52, t, 0.02, 0.18, 0.2 * v, 'triangle', 900); k.note('marimba', 57, t, 0.3 * v, 0.4); k.whoosh(400, 1100, 400, t, 0.3, 0.24 * v, 0.8); return true;
+    // a minnow leaves one puddle for the next; a mouse throws, an acorn bursts
+    case 'leap': k.drop(66, t, 0.24 * v); k.whoosh(500, 1500, 600, t, 0.26, 0.16 * v, 0.8); return true;
+    case 'leap-back': k.drop(74, t, 0.2 * v); return true;
+    case 'toss': k.note('wood', 57, t, 0.2 * v, 0.3); k.tone(74, 78, t, 0.02, 0.09, 0.06 * v, 'triangle', 2400); k.whoosh(700, 1700, 800, t, 0.24, 0.16 * v, 0.8); return true;
+    case 'soap-pop': k.note('wood', 54, t, 0.24 * v, 0.3); for (let j = 0; j < 3; j++) k.air('tick', t + j * 0.04, 0.16 * v, 1.2 + 0.2 * j); return true;
+    // a crane fly lets go of a burr, somebody treads on it; a snapdragon spits
+    case 'burr-drop': k.whoosh(1200, 600, 400, t, 0.24, 0.12 * v, 1); k.note('marimba', 62, t + 0.06, 0.2 * v, 0.4); return true;
+    case 'burr-out': case 'reel-out': k.air('brush', t, 0.26 * v, 1.3); k.note('marimba', 66, t, 0.26 * v, 0.4); return true;
+    case 'reel': k.tone(45, 57, t, 0.02, 0.16, 0.18 * v, 'triangle', 900); k.note('marimba', 50, t, 0.34 * v, 0.4); k.whoosh(300, 1200, 500, t, 0.24, 0.24 * v, 0.8); return true;
+    // a block of wax: it creaks, slides, strikes
+    case 'slab-shake': for (let j = 0; j < 5; j++) k.air('tick', t + j * 0.07, 0.24 * v, 0.5 + 0.06 * j); k.tone(45, 47, t, 0.05, 0.4, 0.1 * v, 'sawtooth', 380); return true;
+    case 'slab-off': k.whoosh(160, 420, 300, t, 0.6, 0.4 * v, 0.7); k.tone(38, 45, t, 0.08, 0.5, 0.14 * v, 'triangle', 420); return true;
+    case 'slab-hit': k.drum(38, t, 0.75 * v, 0.7, 0.5); k.drum(45, t + 0.03, 0.4 * v, 0.8, 0.3); k.air('soft', t, 0.2 * v, 0.6); return true;
+    // a flower comes out of its pot; a taper takes a step
+    case 'reed-up': k.tone(57, 66, t, 0.03, 0.22, 0.1 * v, 'triangle', 1100); k.note('marimba', 62, t, 0.24 * v, 0.4); k.note('marimba', 69, t + 0.08, 0.2 * v, 0.4); k.air('brush', t, 0.14 * v, 1); return true;
+    case 'hotfoot-step': k.air('soft', t, 0.09 * v, 1.4); k.air('tick', t + 0.02, 0.07 * v, 1.6); return true;
+    // a hornet sets out, and is done with
+    case 'rocket-off': k.tone(57, 69, t, 0.08, 0.7, 0.1 * v, 'sawtooth', 1300); k.tone(57.3, 69.4, t, 0.08, 0.7, 0.08 * v, 'sawtooth', 1300); k.whoosh(600, 1500, 900, t, 0.5, 0.16 * v, 1); return true;
+    case 'rocket-pop': k.tone(69, 57, t, 0.01, 0.16, 0.12 * v, 'sawtooth', 1400); k.note('marimba', 57, t, 0.26 * v, 0.4); k.air('brush', t, 0.2 * v, 1.2); return true;
+    // a wooden man goes over, and up again
+    case 'roly-down': [57, 54, 50].forEach((m, j) => k.note('wood', m, t + j * 0.05, (0.42 - 0.08 * j) * v, 0.4)); k.drum(45, t + 0.06, 0.3 * v, 0.9, 0.2); return true;
+    case 'roly-up': [50, 54, 57].forEach((m, j) => k.note('wood', m, t + j * 0.07, 0.24 * v, 0.4)); k.note('marimba', 69, t + 0.2, 0.18 * v, 0.4); return true;
+    // the beetles set out with him, and are there
+    case 'sweep': k.hush(0.4, 1.4, t); k.whoosh(200, 700, 500, t, 1.4, 0.3, 0.6); [50, 57, 62, 66, 69].forEach((m, j) => k.note('marimba', m, t + 0.1 + j * 0.1, 0.36, 0.6)); for (let j = 0; j < 8; j++) k.air('tick', t + j * 0.09, 0.2, 0.6 + 0.1 * (j % 2)); return true;
+    case 'sweep-end': [69, 66, 62, 57].forEach((m, j) => k.note('marimba', m, t + j * 0.09, 0.3, 0.6)); k.whoosh(700, 400, 160, t, 1, 0.2, 0.6); return true;
     case 'plip': k.drop(69, t, 0.3 * v); k.drop(76, t + 0.09, 0.18 * v); return true;
   }
   return false;
