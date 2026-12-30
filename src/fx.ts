@@ -113,11 +113,16 @@ export class Fx {
     if (e.type === 'flap') this.burst(x, y + 0.5, 5, 1.6, [0xe8d8ff, 0xffffff], { life: 0.5, size: 0.12, g: -3 }); if (e.type === 'fly') this.burst(x, y + 0.3, 30, 5, [0xe8d8ff, 0xffffff, 0xffd070], { life: 0.7, size: 0.16 });
     if (e.type === 'stone-on' || e.type === 'stone-off') this.burst(x, y + 0.5, 26, 4, dust, { life: 0.5, size: 0.22, g: -7, bright: 0.6, spread: 1.1 }); if (e.type === 'rang') this.burst(x, y + 0.9, 14, 5, [0xffffff, 0xffd070], { life: 0.3, size: 0.13 });
     if (e.type === 'wick-up' || e.type === 'prize') this.burst(x, y, 54, 6, lamp, { life: 1.1, size: 0.18, up: 3, g: -4 }); if (e.type === 'dark') this.burst(x, y + 0.6, 40, 3, [0x8a90b8, 0x5a6088], { life: 1.6, size: 0.24, up: 1.5, bright: 0.6 });
+    if (e.type === 'tumble-lit') this.burst(x, y, 34, 6, lamp, { life: 0.6, size: 0.17, up: 1.5, g: -4 }); if (e.type === 'tumble-bump') this.burst(x, y, 12, 4, lamp, { life: 0.35, size: 0.13, g: -6 }); if (e.type === 'tumble-out') this.burst(x, y, 10, 1.6, dust, { life: 0.8, size: 0.24, up: 1, bright: 0.5 }); if (e.type === 'tumble-hop' || e.type === 'tumble-back') this.burst(x, y, 14, 3, lamp, { life: 0.45, size: 0.13, up: 1 });
+    if (e.type === 'tumble-bowl') this.burst(x, y + 0.5, 20, 5, [0xffe0a0, 0xffffff], { life: 0.4, size: 0.14 }); if (e.type === 'slide') for (let i = 0; i < 12; i++) this.add(x, y + 0.1, 0.3, (Math.random() - 0.5) * 4, 0.6 + Math.random() * 1.8, Math.random(), 0.5, 0.22, dust[i & 1], -2, 0.4, 2.5);
     if (e.type === 'win') this.burst(x, y + 2.6, 220, 14, noon ? warm : [...warm, 0xe8587a, 0x59f0d8], { life: 2.6, size: 0.24, up: 3, g: -2.5 });
   }
   update(s: State, f: Frame) {
     this.trail += f.dt;
     if (this.trail > 0.03 && s.hasDash) { this.trail = 0; const d = s.dashT > 0; if (d || Math.random() < 0.35) for (let i = 0; i < (d ? 5 : 1); i++) this.add(f.hx + (Math.random() - 0.5) * 0.4, f.hy + 0.3 + Math.random() * 0.7, -0.1, d ? -s.dashDir * 2 : 0, 0.7, 0, d ? 0.5 : 0.7, d ? 0.26 : 0.09, i & 1 ? 0xffc25a : 0xff7f5c); }
+    // Behind a tumblelamp that is alight: sparks that stay where they fall. And dust behind whoever slides.
+    for (const q of s.tumbles ?? []) if (q.lit > 0 && !q.lost && Math.random() < f.dt * 60) this.add(q.x - Math.sign(q.vx) * 0.3 + (Math.random() - 0.5) * 0.3, q.y + 0.2 + Math.random() * 0.5, 0.1, -q.vx * 0.1, 0.5 + Math.random(), (Math.random() - 0.5) * 0.6, 0.55, 0.15 + Math.random() * 0.12, Math.random() < 0.5 ? 0xffc25a : 0xff7a3c, -1);
+    if (s.slide && s.grounded && Math.abs(s.vx) > 3 && Math.random() < f.dt * 50) this.add(f.hx - s.face * 0.4, f.hy + 0.1, 0.2, -s.vx * 0.15, 0.6 + Math.random() * 1.2, (Math.random() - 0.4) * 1.2, 0.5, 0.24, Math.random() < 0.5 ? 0xd8e08a : 0x9a8fb0, -2, 0.45, 2.5);
     this.petals.update(f.dt, f.time); if (!this.lit) return; // nothing to move, to send to the graphics card or to draw
     this.lit = false;
     for (let i = 0; i < N; i++) {

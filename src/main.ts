@@ -32,6 +32,8 @@ import { second } from './actors-hero';
 import { awakeAt, foesOn, walkOn, NAP } from './foes';
 import { END_GIVES, HOUSE_GIVES, ITEMS, LEVEL_GIVES, bringHome, forgetKits, giveOnce, loadKits, mine, pocket, setOut, startAgain, storeKits, swap, use } from './kit';
 import { createKitLook } from './kit-look';
+import { createTumbleLook } from './tumble-look';
+import { tumbling } from './levels/tumbling';
 import { KIT_HINTS } from './kit-words';
 import { SHADES } from './sim-kit';
 import { createSecret } from './secret';
@@ -94,7 +96,7 @@ function build(i: number, home: LevelData | null = null) {
   stage.enter(worldOf(home ? save.at : i), false);
   if (world && (home ? level === home : levelIndex === i)) { stage.setLook(world.scenery.look); reset(); return; }
   drop(); extraPools.length = 0; if (home) useHouse(home); else useLevel(i);
-  const w = worlds[level.id], extras = w.extras ? [w.extras()] : []; if (level.boss && !level.boss.who) extras.push(createBoss()); if (level.boss?.who === 'vigil') extras.push(createVigil()); if (level.boss?.who === 'folderol') extras.push(createFolderolArena()); if (level.boss?.who === 'wend') extras.push(createWend()); if (level.boss?.who === 'buttonby') extras.push(createButtonby()); if (level.boss?.who === 'fathom') extras.push(createShell()); /* in the Nursery she is one of the five */ if (!home?.house || !HOUSES[home.house].noCrumb) extras.push(createCrumb(() => save.records[level.id]?.relics ?? [])); if (level.secret) extras.push(createSecret()); extras.push(createDream(), createKitLook());
+  const w = worlds[level.id], extras = w.extras ? [w.extras()] : []; if (level.boss && !level.boss.who) extras.push(createBoss()); if (level.boss?.who === 'vigil') extras.push(createVigil()); if (level.boss?.who === 'folderol') extras.push(createFolderolArena()); if (level.boss?.who === 'wend') extras.push(createWend()); if (level.boss?.who === 'buttonby') extras.push(createButtonby()); if (level.boss?.who === 'fathom') extras.push(createShell()); /* in the Nursery she is one of the five */ if (!home?.house || !HOUSES[home.house].noCrumb) extras.push(createCrumb(() => save.records[level.id]?.relics ?? [])); if (level.secret) extras.push(createSecret()); extras.push(createDream(), createKitLook()); if (level.tumbles) extras.push(createTumbleLook());
   world = { scenery: w.scenery(), props: createProps(level.gates ? 0 : undefined), night: level.gates ? createProps(1) : null, actors: createActors(), extras, sea: null };
   // World 3: the sea lies over all of it, and every material learns of it.
   if (isNight()) { const { scenery } = world, small = scenery.panes === false ? [] : level.waters; for (const g of groups()) drenchAll(g, small.length > 0); world.sea = createSea(scenery.sea ?? seaOf(level.id), !!level.tide, small.map(w => ({ ...w, hangs: !level.solids.some(o => Math.abs(o.y + o.h - w.y) < 0.3 && o.x < w.x + w.w && o.x + o.w > w.x) }))); }
@@ -148,7 +150,7 @@ function layMap(fresh = -1, home = '') {
   stage.enter(w, true); show(true); U.uDawn.value = U.uNoon.value = U.uMirror.value = 0;
 }
 /** `fresh`: the level just finished for the first time; -1 for no news. `home`: a bonus house visited for the first time. The news is told once the map is there. */
-const toMap = (fresh = -1, home = '') => change(() => { layMap(fresh, home); opened = -1; lit = ''; mode = 'map'; audio.setPaused(false); audio.setPiece(LANDS[worldOf(save.at)].music); card();
+const toMap = (fresh = -1, home = '') => change(() => { if (trial) { reset(); mode = 'play'; audio.setPaused(false); ui.startLevel(level.name, level.line); return; } layMap(fresh, home); opened = -1; lit = ''; mode = 'map'; audio.setPaused(false); audio.setPiece(LANDS[worldOf(save.at)].music); card();
 });
 /** What the board knows. It is the board's own while he walks: it marks the roads he takes. */
 let steps: Progress = progressOf(save);
@@ -203,7 +205,7 @@ let opened = -1, /** the house whose light the board has to show when he comes o
 const ui = createUI({
   play() {
     if (mode !== 'title') return; audio.start(); if (heardNews(save)) store(save);
-    if (started()) toMap(); else { setSpot(save, 0, webOf(0)!.stopOf(level.id)); mode = 'play'; audio.setPiece(level.id); ui.startLevel(level.name, level.line); canvas.focus(); }
+    if (trial) { mode = 'play'; audio.setPiece(level.id); ui.startLevel(level.name, level.line); canvas.focus(); } else if (started()) toMap(); else { setSpot(save, 0, webOf(0)!.stopOf(level.id)); mode = 'play'; audio.setPiece(level.id); ui.startLevel(level.name, level.line); canvas.focus(); }
   },
   pause(on) { if (on && (mode === 'play' || mode === 'map')) { over = mode; mode = 'pause'; } else if (!on && mode === 'pause') { mode = over; if (mode === 'map') card(); } audio.setPaused(mode === 'pause'); if (!on) canvas.focus(); },
   restart() { keepKit(); reset(); mode = 'play'; audio.setPaused(false); audio.setPiece(level.id); ui.startLevel(level.name, level.line); canvas.focus(); },
@@ -270,7 +272,8 @@ function handle(e: GameEvent) {
   // In worlds 2 and 3 the advice given near a post comes back with the hero, and so does the last he was given: he has just failed at it.
   if (e.type === 'respawn' && (isNoon() || isNight() || isTall() || isAiry() || isCold() || isPiped() || isDusk())) { hinted.delete(spoke); spoke = -1; }
   if (e.type === 'respawn' && (isNoon() || isNight() || isTall() || isAiry() || isCold() || isPiped() || isDusk())) level.signs.forEach((h, i) => { if (Math.abs(s.x - h.x) < 4 && Math.abs(s.y - h.y) < 3) hinted.delete(i); });
-  if (e.type === 'relic') keepRelic(save, levelIndex, e.i!);
+  if (e.type === 'tumble-lit') { freeze = 0.04; stage.kick(0.35); } if (e.type === 'tumble-bowl') { freeze = 0.05; stage.kick(0.5); } if (e.type === 'tumble-bump' && Math.abs(e.x - s.x) < 12) stage.kick(0.15);
+  if (e.type === 'relic' && levelIndex >= 0) keepRelic(save, levelIndex, e.i!);
   // Kept at once as well, and for good.
   if (e.type === 'hook') { keepHook(save, CHESTS[level.turn ?? 0]); const n = hooks(save); freeze = 0.08; stage.kick(0.4); ui.hint(n === 1 ? 'A lamplighter\u2019s hook! On the map, hang yourself up by it. It holds once.' : `Another hook! Now you have ${n}, and each holds once.`, 'now'); }
   if (e.type === 'guard-out' || e.type === 'behind') { freeze = 0.05; stage.kick(0.45); }
@@ -286,7 +289,7 @@ function handle(e: GameEvent) {
     stage.kick(0.3); ui.hint(says, 'now'); ui.hint(level.secret ? 'The door is open. So is another, up on the boxes.' : 'The door is open. Stay as long as you like.'); const more = HOUSE_GIVES[level.house!]; if (more && giveOnce(kits, `house:${inside}`, more)) { ui.hint(`Something for your pocket, too: ${ITEMS[more].name}. Use it on the map.`); keepKit(); }
   }
   if (e.type === 'leave') void toMap(opened, lit);
-  if (e.type === 'win') { stage.kick(0.9); endAt = 5.2; finish(); }
+  if (e.type === 'win') { stage.kick(0.9); endAt = 5.2; if (trial) ui.hint('That was all of it. It begins again.', 'now'); else finish(); }
 }
 /** What happens to his shade, his wicks and his time. */
 function kitNews(e: GameEvent) {
@@ -379,7 +382,7 @@ export function advance(dt: number, inp: Input) {
     if (ran) held.jump = held.dash = held.act = false;
     if (mode === 'play') { hints(); if (isNight() && !level.house) help(dt); }
     if (endAt > 0 && (endAt -= dt) <= 0) {
-      if (startClosing()) mode = 'end';
+      if (trial) { reset(); ui.startLevel(level.name, level.line); } else if (startClosing()) mode = 'end';
       else { mode = 'end'; ui.showEnd(s, result!); }
     }
   }
@@ -451,7 +454,7 @@ function frame(now: number) {
   stage.measure(ms); if (mode !== 'map') advance(dt, inp); draw(dt);
 }
 // '#manual-harbor' opens a development build at that level; the test scripts then drive it frame by frame.
-const [, name = '', nth = '0'] = manual ? location.hash.split('-') : [], home = houseRoom(name, Number(nth) || 0); if (home) for (const web of [ONE, TWO, NIGHTS, FOUR, FIVE, SIX, SEVEN]) { const n = web.nodes.find(n => n.house === name); if (n) inside = web.kept(n.id); }
+const [, name = '', nth = '0'] = manual ? location.hash.split('-') : [], /** A build made with VITE_TRY=tumbling opens in the place for trying things, and stays there. */ trial = import.meta.env.VITE_TRY === tumbling.id || name === tumbling.id, home = trial ? tumbling : houseRoom(name, Number(nth) || 0); if (home) for (const web of [ONE, TWO, NIGHTS, FOUR, FIVE, SIX, SEVEN]) { const n = web.nodes.find(n => n.house === name); if (n) inside = web.kept(n.id); }
 if (manual && NIGHT_IDS.includes(name)) nightPlaces(true); if (manual && TALL_IDS.includes(name)) tallPlaces(true); if (manual && AIRY_IDS.includes(name)) airyPlaces(true); if (manual && COLD_IDS.includes(name)) coldPlaces(true); if (manual && PIPED_IDS.includes(name)) pipedPlaces(true); if (manual && DUSK_IDS.includes(name)) duskPlaces(true);
 const first = manual ? Math.max(0, levels.findIndex(l => l.id === location.hash.split('-')[1])) : 0;
 /** Builds what lies behind the title. This takes the browser's whole attention for a while, so the title and its line of waiting are let onto the screen first. */

@@ -112,7 +112,7 @@ export function createAudio(): Audio & LandAudio {
     setScene(t) { const scene = CLOSING[level.id]; if (!scene) return; if (t >= 0) piece = BOOK[scene].then!; if (ctx && engine) quietly(() => { engine!.setScene(t, undefined, scene); if (!t) rush(); }); },
     setPlaces(l, s) { lit = l; spot = s; quietly(() => engine?.setPlaces(l, s)); },
     board(kind, n) { if (ctx && engine && !muted && ctx.state === 'running') quietly(() => engine!.board(kind, n, ctx!.currentTime + 0.005)); },
-    setPiece(id) { if (id === piece) return; piece = id; ear = null; if (ctx && engine) quietly(() => { engine!.hold(null); engine!.setCue(0); }); if (ctx && engine) quietly(() => { engine!.setPiece(id); rush(); }); },
+    setPiece(id) { if (id === 'tumbling') id = 'grass'; if (id === piece) return; piece = id; ear = null; if (ctx && engine) quietly(() => { engine!.hold(null); engine!.setCue(0); }); if (ctx && engine) quietly(() => { engine!.setPiece(id); rush(); }); },
     setMood(p, d) {
       progress = p; dawn = d; quietly(() => {
         engine?.setMood(p, d); const roll = level.roll; let leg = 0; if (roll) while (leg < roll.speed.length - 1 && wheel.x > roll.stops[leg + 1] - 0.5) leg++;

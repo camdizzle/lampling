@@ -25,7 +25,7 @@ export function createActors(): Actors {
     update(s, f) {
       for (const a of all) a.update(s, f);
       // He makes himself small; and behind the scenery he walks further back than anybody (sim-secret.ts).
-      low += ((s.duck ? 1 : 0) - low) * Math.min(1, f.dt * 16); deep += ((s.secret?.back ? 1 : 0) - deep) * Math.min(1, f.dt * 9); const k = 1 - 0.38 * low; hero.group.visible = journey(s)?.phase !== 'along'; hero.group.scale.set(1 + 0.16 * low, k, 1 + 0.16 * low); hero.group.position.set(-0.16 * low * f.hx, f.hy * (1 - k), BEHIND * deep);
+      low += ((s.duck || s.slide && s.grounded ? 1 : 0) - low) * Math.min(1, f.dt * 16); deep += ((s.secret?.back ? 1 : 0) - deep) * Math.min(1, f.dt * 9); const k = 1 - 0.38 * low; hero.group.visible = journey(s)?.phase !== 'along'; hero.group.scale.set(1 + 0.16 * low, k, 1 + 0.16 * low); hero.group.position.set(-0.16 * low * f.hx, f.hy * (1 - k), BEHIND * deep);
     },
     onEvent(e) { for (const a of all) a.onEvent(e); },
     reset() { low = deep = 0; for (const a of all) a.reset(); },

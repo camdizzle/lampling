@@ -24,6 +24,14 @@ export function kitEffect(k: Kit, type: string, t: number, n = 0): boolean {
     case 'hurry': k.hush(0.35, 1.2, t); for (let i = 0; i < 6; i++) { k.note('block', penta(4 + (i % 2) * 2), t + i * 0.11, 0.44); k.note('glass', penta(9 + (i % 2) * 2), t + i * 0.11, 0.16); } return true;
     case 'time-up': k.note('bell', midi('D4'), t, 0.5, 1.4); k.whoosh(900, 200, 300, t, 0.7, 0.3, 0.6); return true;
     case 'blaze-off': k.whoosh(1700, 500, 700, t, 0.5, 0.2, 0.6); return true;
+    // Tumblelamps (sim-roll.ts): paper, wood and one small bell inside.
+    case 'tumble-lit': k.whoosh(400, 2400, 1100, t, 0.28, 0.3, 0.7); run(k, t, ['A4', 'E5', 'A5'], 0.045, 0.42); k.drum(50, t, 0.3, 1.2, 0.2); return true;
+    case 'tumble-bump': k.note('block', midi('E4'), t, 0.4, 0.7); k.drum(47, t, 0.3, 1.3, 0.2); return true;
+    case 'tumble-hop': k.note('kalimba', midi('A4'), t, 0.4); k.note('kalimba', midi('E5'), t + 0.05, 0.34); k.tone(52, 64, t, 0.004, 0.2, 0.2, 'triangle', 1400); return true;
+    case 'tumble-bowl': k.note('block', midi('A4'), t, 0.4, 0.6); k.note('block', midi('F#4'), t + 0.07, 0.34, 0.6); k.note('block', midi('D4'), t + 0.14, 0.3, 0.6); k.drum(45, t, 0.4, 1, 0.3); return true;
+    case 'tumble-out': k.whoosh(1500, 400, 600, t, 0.35, 0.14, 0.6); k.note('kalimba', midi('A4'), t, 0.16); k.note('kalimba', midi('E4'), t + 0.12, 0.14); return true;
+    case 'tumble-back': run(k, t, ['E5', 'A5'], 0.08, 0.18, 0.3); return true;
+    case 'slide': k.whoosh(500, 1500, 800, t, 0.45, 0.2, 0.5); return true;
     case 'prize': k.hush(0.4, 1.8, t); run(k, t, ['A4', 'D5', 'E5', 'A5', 'B5', 'E6'], 0.09, 0.42, 0.45); for (const m of [50, 57, 66]) k.tone(m, m, t + 0.5, 0.2, 1.6, 0.08, 'triangle', 1200); return true;
   }
   return false;
