@@ -1,4 +1,5 @@
 /** Mixer, music scheduler and effects. Works on a live or an offline context, so tools/audio-measure.cjs can render it. */
+import { kitEffect } from './audio-kit';
 import { HILL, hillPhase, hillRise, type GameEvent } from './sim';
 import type { Solid } from './level';
 import { midi, penta, type Chord } from './audio-score';
@@ -546,6 +547,7 @@ export class Engine {
     const gap = type === 'open' || type === 'inhale' || type === 'exhale' ? 0 : type === 'mote' ? 0.02 : 0.045, last = this.lastAt[type];
     if (last !== undefined && t - last < gap && t >= last) return;
     this.lastAt[type] = this.asked = t; this.key = this.keyAt(t); if (type === 'win' && this.current.name === 'hauler') this.key = this.current.score.key; // the captain's last chord leads into this one
+    if (kitEffect(this.kit, type, t, row)) return;
     if (OWN[this.current.name]) { const far = x === undefined ? 0 : (x - (this.land?.x ?? x)) / HILL.hear; if (far) this.bus = this.aside(far); const all = OWN[this.current.name].effect(this.kit, type, t, row, Math.abs(far), index); this.bus = null; if (all) return; }
     if (world === 2 && noonEffect(this.kit, type as GameEvent['type'], t, index, row)) return;
     if (world === 3 && nightEffect(this.kit, type, t, row, index)) return;

@@ -3,7 +3,9 @@ import type * as THREE from 'three';
 import type { Dir } from './board/web';
 import type { Now, Refused } from './board/words';
 import type { SeaLook } from './sea';
+import type { Prize } from './level';
 import type { GameEvent, State } from './sim';
+import type { Shade } from './sim-kit';
 
 export interface Frame { dt: number; time: number; /** interpolated hero position (feet, centre) */ hx: number; hy: number; dawn: number;
   /** Mirror levels: height scale of the day side, 1 while the hero is there, -1 while it is the reflection, passing through 0 as he crosses. The night side uses -day. */ day: number }
@@ -35,6 +37,9 @@ export interface SaveData { records: Record<string, LevelRecord>; at: number; /*
 /** What he may choose at a house on the board: the creature on his scarf, Crumb along or at home, the nightcap on or off, the dream that follows him or none. */
 export type Choice = 'scarf' | 'crumb' | 'cap' | 'dream';
 
+/** What the map says about his things. `items`: what is in his pocket, each kind once, with how many. `foe`: somebody stands in his way where he is. */
+export interface KitView { wicks: number; purse: number; shade: Shade | null; bright: boolean; wind: boolean; items: { what: Prize; n: number }[]; two: boolean; turn: 0 | 1; foe: Prize | null }
+
 /** ui.ts: export function createUI(h: UIHandlers): UI */
 export interface UIHandlers {
   /** Leaves the title for the map (or straight into level 1 on a first visit; main decides). */ play(): void;
@@ -48,10 +53,11 @@ export interface UIHandlers {
   /** Forget all progress, and gentle mode with it (asked for twice). */ eraseSave(): void;
   /** Gentle mode on or off; main keeps it. */ gentle(on: boolean): void; /** Gentle mode only: on to the next lamp post. */ carry(): void;
   /** On the board, at a bonus house: what he changes there. */ choose(what: Choice): void;
+  /** His things as they are now. */ kit(): KitView; /** He takes something out of his pocket, on the board. Why it would do nothing now, or null if it was used. */ use(what: Prize): string | null; /** two players, taking turns, or one */ two(on: boolean): void;
 }
 export interface EndInfo { /** which level was finished, and whether for the first time */ level: string; first: boolean; best: number; newBest: boolean; /** names of the levels of this world that finishing this one opened */ opened: string[]; /** gates of its board that open now, such as World 1's bridge */ gates: string[]; /** the last level of its world */ last: boolean; world: number; /** gentle mode was used, so the time does not count */ untimed: boolean }
 export interface UI {
-  /** merged keyboard, touch and gamepad state; call once per frame */ input(): { x: number; jump: boolean; dash: boolean; duck: boolean };
+  /** merged keyboard, touch and gamepad state; call once per frame */ input(): { x: number; jump: boolean; dash: boolean; duck: boolean; act: boolean };
   update(s: State): void; onEvent(e: GameEvent): void;
   /** A light beside the picture: -1 left of it, 1 right, 0 none; `y` from 0 at the top to 1. */ glow(side: number, y: number): void;
   /** Says a line of advice after the one that is showing. 'brief': it may be cut short by the next. 'now': it takes the place of whatever is showing or waiting. */ hint(text: string, how?: 'brief' | 'now'): void;
@@ -60,6 +66,7 @@ export interface UI {
   /** The part of the window the board may use: pixels kept free at the left, top, right and bottom. */ room(): [number, number, number, number]; /** The key, button or stick that walks is being held down. */ readonly holding: boolean; showEnd(s: State, info: EndInfo): void;
   /** How many pixels at the bottom of a level lie under the player's thumbs. */ readonly thumbs: number;
   /** Brief covered moment while a level is built: resolves once the cover is opaque. */ cover(): Promise<void>; uncover(): void;
+  /** On the board: a heading and a line in place of the card, for a few seconds. */ tell(head: string, line: string): void;
   /** A place or a map could not be built: says so where the player is now. */ sorry(): void;
   ready(hasSave: boolean, gentle: boolean): void;
   /** Closing scene: a large line in the middle of a clear screen (null clears it); everything else is hidden while one shows. */ caption(text: string | null): void;

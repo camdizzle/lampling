@@ -106,6 +106,13 @@ export class Fx {
     if (e.type === 'douse-puff') this.burst(x, y, 18, 3.5, [...dark, ...soot], { life: 0.5, size: 0.2, bright: 0.9 }); if (e.type === 'puff-pop') this.burst(x, y, 26, 4.5, [...dark, 0xffeccb], { life: 0.5, size: 0.17, g: -3 });
     if (e.type === 'douse-crack') this.burst(x, y, 18, 3.5, [...dust, 0xffd070], { life: 0.5, size: 0.15, up: 1.5, g: -10, spread: 1.4 }); if (e.type === 'douse-break') { this.burst(x, y - 0.3, 34, 5, dust, { life: 0.9, size: 0.24, g: -12, bright: 0.55, spread: 1.8 }); this.burst(x, y, 16, 5, ember, { life: 0.7, size: 0.15, up: 2, g: -9, spread: 1.4 }); }
     if (e.type === 'douse-fall') for (let i = 0; i < 40; i++) this.add(x + (Math.random() - 0.5) * 2.6, y + Math.random() * 2, 0.3, (Math.random() - 0.5) * 2.5, 2 + Math.random() * 5, (Math.random() - 0.4) * 2, 1.1, 0.24, i % 3 ? soot[i & 1] : 0xffb050, -3, i % 3 ? 0.4 : 1.4, 1.2); if (e.type === 'douse-done') { this.burst(x, y + 1.5, 150, 11, [...warm, 0xffeccb, 0xffb050], { life: 2.4, size: 0.21, up: 2.5, g: -1, spread: 3 }); this.petals.burst(x, y + 4); }
+    // His shades, what he throws, and the wicks.
+    const lamp = [0xffd070, 0xfff0c0, 0xff8a4a], worn = [[0xff7a3a, 0xffd070], [0xd8b8ff, 0xffffff], [0x60f0d0, 0xff9a5a], [0xc8e090, 0xb0a890], [0xb8c8ff, 0xf0b060]][e.n ?? 0] ?? lamp;
+    if (e.type === 'shade-on') this.burst(x, y, 46, 6, [...worn, 0xfff6e0], { life: 0.8, size: 0.18, up: 1 }); if (e.type === 'shade-off') this.burst(x, y + 1, 34, 6, worn, { life: 0.8, size: 0.2, up: 3, g: -9 });
+    if (e.type === 'spark') this.burst(x, y, 6, 2, [0xff8a3a, 0xffd070], { life: 0.25, size: 0.13 }); if (e.type === 'spark-pop') this.burst(x, y, e.n ? 12 : 18, 4, e.n ? [0xd0d8ff, 0xffd070] : [0xff8a3a, 0xffd070, 0xfff0c0], { life: 0.4, size: 0.15, g: -5 });
+    if (e.type === 'flap') this.burst(x, y + 0.5, 5, 1.6, [0xe8d8ff, 0xffffff], { life: 0.5, size: 0.12, g: -3 }); if (e.type === 'fly') this.burst(x, y + 0.3, 30, 5, [0xe8d8ff, 0xffffff, 0xffd070], { life: 0.7, size: 0.16 });
+    if (e.type === 'stone-on' || e.type === 'stone-off') this.burst(x, y + 0.5, 26, 4, dust, { life: 0.5, size: 0.22, g: -7, bright: 0.6, spread: 1.1 }); if (e.type === 'rang') this.burst(x, y + 0.9, 14, 5, [0xffffff, 0xffd070], { life: 0.3, size: 0.13 });
+    if (e.type === 'wick-up' || e.type === 'prize') this.burst(x, y, 54, 6, lamp, { life: 1.1, size: 0.18, up: 3, g: -4 }); if (e.type === 'dark') this.burst(x, y + 0.6, 40, 3, [0x8a90b8, 0x5a6088], { life: 1.6, size: 0.24, up: 1.5, bright: 0.6 });
     if (e.type === 'win') this.burst(x, y + 2.6, 220, 14, noon ? warm : [...warm, 0xe8587a, 0x59f0d8], { life: 2.6, size: 0.24, up: 3, g: -2.5 });
   }
   update(s: State, f: Frame) {

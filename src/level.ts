@@ -159,6 +159,8 @@ export interface BossData { x0: number; x1: number; y: number; lamps: Pt[]; /** 
 /** An opening in the floor of a mirror level, at y = 0. */
 export interface Gate { x: number; w: number }
 export interface Roll { stops: number[]; speed: number[]; r: number; y: number }
+/** What his pocket may hold (kit.ts). */
+export type Prize = 'spark' | 'moth' | 'carp' | 'stone' | 'tinker' | 'bright' | 'wind' | 'kite' | 'lullaby';
 /** The bonus houses there are. A new one is written in levels/houses.ts, sim-house.ts and houses.ts. */
 export type HouseKind = 'shadow' | 'moths' | 'drums' | 'drowsy' | 'dreams' | 'spare' | 'sail' | 'cup' | 'post' | 'drawers' | 'lost' | 'odd' | 'stove' | 'globes' | 'tangle' | 'practice' | /** no bonus houses, and on no board: the hidden room of the worlds, and the lamplighter's store */ 'row' | 'chest';
 /** A hidden door, and what stands before it: its foot is at (x, y). `turn`: which of the lamplighter's stores is behind it (levels/house-chest.ts). `duck`: only for whoever is behind the scenery, and he gets there by making himself small for `secs` seconds on the parcel from x0 to x1 whose top is at y; `back`: so many seconds he stays there. `gift`: only so many seconds after the house it is in has given its gift. `clears`: whoever goes through has finished the level. */
@@ -187,7 +189,7 @@ export interface LevelData {
   /** World 8. Between x0 and x1 the black sun keeps above him and dives (sim-dusk.ts). Father Douse, the storeys of his house from the top down (sim-douse.ts). */
   scowl?: { x0: number; x1: number; y: number }; douse?: { floors: number[] };
   /** Pools you fall through to the other side of the mirror. */ gates?: Gate[];
-  /** A bonus house (levels/houses.ts, sim-house.ts), which one of its versions, and the part of it that should be in the picture. */ house?: HouseKind; turn?: number; view?: { x0: number; x1: number; y0: number; y1: number; /** how steeply the camera looks down, in degrees; without it, hardly at all */ tilt?: number; /** at least this high it also shows whatever is `follow` above his feet */ follow?: number };
+  /** A bonus house (levels/houses.ts, sim-house.ts), which one of its versions, and the part of it that should be in the picture. */ house?: HouseKind; turn?: number; /** what is in the chest, if it is no hook */ prize?: Prize; view?: { x0: number; x1: number; y0: number; y1: number; /** how steeply the camera looks down, in degrees; without it, hardly at all */ tilt?: number; /** at least this high it also shows whatever is `follow` above his feet */ follow?: number };
   /** Heaps of stones (`star`): once the last of a heap is lit, all rise by their `mx`, `my`, then travel by `dx`, `dy` in `secs`, and lie down again `stay` seconds after they were lit; 0: never. */ heaps?: { stay: number; dx?: number; dy?: number; secs?: number }[];
   /** The long row: between x0 and x1 the house comes down behind him. It sets off `behind` him at `speed`, each time `slower`, but never under `least`; whoever it catches is set down at this post. */ rush?: { x0: number; x1: number; behind: number; speed: number; slower: number; least: number; post: number };
   /** One of the three hidden doors (sim-secret.ts). */ secret?: SecretData;

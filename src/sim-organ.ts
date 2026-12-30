@@ -5,6 +5,7 @@
  *   key     a wide key with a note in it: it throws him up, higher if he holds the jump.
  *   vane    a lift. It sets off when he stands on it and takes its next direction whenever he jumps off it; left alone it goes home.
  *   unseen  nothing at all until his head bumps into it from below; from then on it is a foothold (sim.ts). */
+import { unmoved } from './sim-kit';
 import { level, type Mouth, type Pipe } from './level';
 import { DT, HERO, clamp, ease, every, type Emit, type NoonState, type Rule } from './sim-base';
 import { isReed } from './sim-reed';
@@ -38,7 +39,7 @@ export function journey(s: State): { pipe: Pipe; from: Mouth; to: Mouth; dip: nu
   if (q.t < D) return { pipe, from, to, dip: q.t / D, along: 0, phase: 'in' }; if (q.t < D + m) return { pipe, from, to, dip: 1, along: (q.t - D) / m, phase: 'along' }; return { pipe, from, to, dip: clamp(1 - (q.t - D - m) / D, 0, 1), along: 1, phase: 'out' };
 }
 /** Whether he should not blink although nothing can touch him. */
-export const unblinking = (s: State) => { const q = s.noon?.organ; return !!q && (q.bright > 0 || q.out < PIPE.after || q.pipe >= 0); };
+export const unblinking = (s: State) => { const q = s.noon?.organ; return unmoved(s) || !!q && (q.bright > 0 || q.out < PIPE.after || q.pipe >= 0); };
 /** Before anything else in a step. True: he is in a pipe, and that was all. */
 export function stepPipes(s: State, inp: Input, emit: Emit): boolean {
   const q = s.noon?.organ, pipes = level.pipes; if (!q || !pipes) return false;

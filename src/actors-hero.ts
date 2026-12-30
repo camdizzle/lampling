@@ -1,4 +1,6 @@
 /** The Lampling: a walking paper lantern with boots, mittens and a long scarf. Model front is +z. */
+import { gifts } from './gifts';
+import { createWear } from './actors-shade';
 import { unblinking } from './sim-organ';
 import * as THREE from 'three';
 import { U, halo, lathe, merge, paint, std } from './art';
@@ -178,6 +180,8 @@ const KEYS = ['flx', 'fly', 'flz', 'flp', 'frx', 'fry', 'frz', 'frp', 'hlx', 'hl
 type Pose = Record<(typeof KEYS)[number], number>;
 const rest: Pose = { flx: 0.125, fly: 0, flz: 0.02, flp: 0, frx: -0.125, fry: 0, frz: 0.02, frp: 0, hlx: 0.4, hly: 0.12, hlz: 0.07, hrx: -0.4, hry: 0.12, hrz: 0.07, lean: 0, whole: 0, by: 0, roll: 0, sx: 0, nod: 0 };
 
+/** Whether it is the second player's turn: then he is the other lantern, everywhere he is drawn. */
+export const second = { on: false };
 export function createHero() {
   /** World 3 is full of things as it is: there his limbs are one drawing, and so are his afterimages. */
   const spare = isNight();
@@ -191,7 +195,7 @@ export function createHero() {
   const cloth = rimmed(std(0xffffff, { vertexColors: true, roughness: 0.85 }), { rim: 0xd86a48, fill: 0.1, edge: 0.45 });
   const limb = rimmed(std(0x3a2a4c, { roughness: 0.8 }), { rim: 0xc08a9a, fill: 0.1, edge: 0.3 });
   const scarfMat = rimmed(std(0xffffff, { vertexColors: true, roughness: 0.8, side: THREE.DoubleSide, emissive: 0xff4a20, emissiveIntensity: 0 }), { rim: 0xff7a52, fill: 0.2, edge: 0.3 });
-  body.add(mesh(paperG, paperMaterial(u)), mesh(brassG, brass), mesh(wrapGeometry(), scarfMat));
+  const paper = paperMaterial(u); body.add(mesh(paperG, paper), mesh(brassG, brass), mesh(wrapGeometry(), scarfMat));
   const ring = mesh(merge([paint(at(new THREE.TorusGeometry(0.062, 0.017, 8, 22), 0, 0.055, 0), 0xf0bd68)]), brass); ring.position.y = 0.785; body.add(ring);
 
   // Eyes sit on pivots at the lantern's axis, so looking about slides them round the paper.
@@ -231,6 +235,9 @@ export function createHero() {
   const trail = spare ? new THREE.InstancedMesh(ghostG.clone(), ghostMaterial(true), ghosts.length) : null, fade = new THREE.InstancedBufferAttribute(new Float32Array(ghosts.length), 1), shift = new THREE.Matrix4(), one = new THREE.Matrix4();
   if (trail) { trail.geometry.setAttribute('aA', fade); trail.frustumCulled = trail.visible = false; group.add(trail); }
   let ghostAt = 0, ghostNext = 0;
+  // The shade on his cap; and the second lantern, who takes turns with him, is made of blue paper.
+  const wear = createWear(ghostG); body.add(wear.group); whole.add(wear.stone); wear.stone.position.y = -0.5 + HIP;
+  const dye = { value: 0 }; for (const m of [paper, scarfMat, cloth]) { const was = m.onBeforeCompile, key = m.customProgramCacheKey; m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.uDye = dye; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDye;').replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, outgoingLight.bgr, uDye);\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => key.call(m) + '|dye'; }
 
   if (limbs) group.add(limbs);
 
@@ -362,7 +369,8 @@ export function createHero() {
       trail.count = n; trail.visible = n > 0; trail.instanceMatrix.needsUpdate = fade.needsUpdate = true;
     }
 
-    const shown = !(s.safe > 0 && !s.won && !unblinking(s) && Math.sin(s.safe * 44) < -0.25); squash.visible = shown; scarf.m.visible = shown; if (limbs) limbs.visible = shown;
+    wear.update(s, dt, T); dye.value = second.on ? 1 : 0; sleepy.group.visible = !!gifts.cap && !wear.worn; if (s.kit?.bright) u.uFlash.value = Math.max(u.uFlash.value, 0.35 + 0.25 * Math.sin(T * 14)); { const stone = !!s.kit && s.kit.stone > 0; yawG.visible = scarf.m.visible = !stone; }
+    const shown = !(s.safe > 0 && !s.won && !unblinking(s) && Math.sin(s.safe * 44) < -0.25); squash.visible = shown; scarf.m.visible = shown && yawG.visible; if (limbs) limbs.visible = shown && yawG.visible;
     fresh = false;
   }
   const new_q = new THREE.Quaternion(), flip = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI);
@@ -371,6 +379,7 @@ export function createHero() {
     group, update,
     onEvent(e: GameEvent) {
       if (e.type === 'jump') { q = -0.12; qv = 7.5; } else if (e.type === 'drum' || e.type === 'spring') { q = -0.28; qv = 12; spin = Math.PI * 2 * Math.sign(yaw || 1); }
+      else if (e.type === 'spin') spin = Math.PI * 2 * Math.sign(yaw || 1); else if (e.type === 'spark' || e.type === 'hammer' || e.type === 'flap') qv += 2.6; else if (e.type === 'stone-on' || e.type === 'rang') { q = 0.2; qv = -6; } else if (e.type === 'shade-on' || e.type === 'stone-off') { q = -0.2; qv = 6; } else if (e.type === 'shade-off') { hurtT = 0.3; qv = -4; }
       else if (e.type === 'land') qv -= 6.2; else if (e.type === 'stomp') { q = -0.2; qv = 7; } else if (e.type === 'dash') qv = 0;
       else if (e.type === 'hurt' || e.type === 'fall') { hurtT = 0.42; flash = 1; qv = -5; } else if (e.type === 'bloom' || e.type === 'relic' || e.type === 'power') qv += 3.5;
       else if (e.type === 'respawn') { fresh = true; hurtT = 0; q = -0.3; qv = 4; }

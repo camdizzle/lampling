@@ -28,8 +28,14 @@ import { createProps } from './props';
 import { createUI } from './ui';
 import { Fx } from './fx';
 import { createCrumb } from './crumb';
+import { second } from './actors-hero';
+import { awakeAt, foesOn, walkOn, NAP } from './foes';
+import { END_GIVES, HOUSE_GIVES, ITEMS, LEVEL_GIVES, bringHome, forgetKits, giveOnce, loadKits, mine, pocket, setOut, startAgain, storeKits, swap, use } from './kit';
+import { createKitLook } from './kit-look';
+import { KIT_HINTS } from './kit-words';
+import { SHADES } from './sim-kit';
 import { createSecret } from './secret';
-import { CHESTS } from './levels/house-chest';
+import { CHESTS, ambush } from './levels/house-chest';
 import { createDream } from './dream';
 import { createFolderolArena } from './folderol-arena';
 import { ARENA_SIGNS } from './levels/folds-arena';
@@ -55,6 +61,9 @@ const titleSky = createTitleSky(); stage.scene.add(fx.points, titleSky.group);
 
 type Mode = 'title' | 'map' | 'play' | 'pause' | 'end' | 'busy';
 let mode: Mode = 'title', save = loadSave(), s = create(), title = 1, dawn = 0, life = 0, freeze = 0, endAt = 0, gentle = loadGentle(), flip = 1, acc = 0, last = 0, time = 0;
+/** What he owns (kit.ts). `out`: he is in a level or a room with it, so `s.kit` is what counts. `moved`: something has been played, so on the map the others move and the turn goes on. */
+let kits = loadKits(), out = false, moved: '' | 'done' | 'lost' = ''; second.on = kits.turn === 1; const taught = new Set<string>();
+const keepKit = () => { if (out && s.kit) bringHome(kits, s.kit); storeKits(kits); };
 let px = s.x, py = s.y, spots: { x: number; y: number; r: number }[] = [], hinted = new Set<number>(), /** the sign that spoke last */ spoke = -1;
 
 /** Everything drawn for the level being played. Built on entry, thrown away on leaving. */
@@ -85,7 +94,7 @@ function build(i: number, home: LevelData | null = null) {
   stage.enter(worldOf(home ? save.at : i), false);
   if (world && (home ? level === home : levelIndex === i)) { stage.setLook(world.scenery.look); reset(); return; }
   drop(); extraPools.length = 0; if (home) useHouse(home); else useLevel(i);
-  const w = worlds[level.id], extras = w.extras ? [w.extras()] : []; if (level.boss && !level.boss.who) extras.push(createBoss()); if (level.boss?.who === 'vigil') extras.push(createVigil()); if (level.boss?.who === 'folderol') extras.push(createFolderolArena()); if (level.boss?.who === 'wend') extras.push(createWend()); if (level.boss?.who === 'buttonby') extras.push(createButtonby()); if (level.boss?.who === 'fathom') extras.push(createShell()); /* in the Nursery she is one of the five */ if (!home?.house || !HOUSES[home.house].noCrumb) extras.push(createCrumb(() => save.records[level.id]?.relics ?? [])); if (level.secret) extras.push(createSecret()); extras.push(createDream());
+  const w = worlds[level.id], extras = w.extras ? [w.extras()] : []; if (level.boss && !level.boss.who) extras.push(createBoss()); if (level.boss?.who === 'vigil') extras.push(createVigil()); if (level.boss?.who === 'folderol') extras.push(createFolderolArena()); if (level.boss?.who === 'wend') extras.push(createWend()); if (level.boss?.who === 'buttonby') extras.push(createButtonby()); if (level.boss?.who === 'fathom') extras.push(createShell()); /* in the Nursery she is one of the five */ if (!home?.house || !HOUSES[home.house].noCrumb) extras.push(createCrumb(() => save.records[level.id]?.relics ?? [])); if (level.secret) extras.push(createSecret()); extras.push(createDream(), createKitLook());
   world = { scenery: w.scenery(), props: createProps(level.gates ? 0 : undefined), night: level.gates ? createProps(1) : null, actors: createActors(), extras, sea: null };
   // World 3: the sea lies over all of it, and every material learns of it.
   if (isNight()) { const { scenery } = world, small = scenery.panes === false ? [] : level.waters; for (const g of groups()) drenchAll(g, small.length > 0); world.sea = createSea(scenery.sea ?? seaOf(level.id), !!level.tide, small.map(w => ({ ...w, hangs: !level.solids.some(o => Math.abs(o.y + o.h - w.y) < 0.3 && o.x < w.x + w.w && o.x + o.w > w.x) }))); }
@@ -96,7 +105,7 @@ function build(i: number, home: LevelData | null = null) {
 /** World 3's land never sleeps: it is only dark. */
 const ALL = [{ x: 95, y: 18, r: 1e5 }];
 function reset() {
-  s = create(gentle); if (s.house?.chest) s.house.chest.had = hasHook(save, CHESTS[level.turn ?? 0]); flip = 1; closing = null; tries = wrong = 0; lost.reset(); dawn = life = freeze = endAt = acc = 0; px = s.x; py = s.y; hinted = new Set(); spoke = -1; mood = 'sleep'; missed = false; full.length = 0; pecks = dusk = 0; again = false; U.uDawn.value = 0;
+  out = !viewing; s = create(gentle, viewing ? null : setOut(kits, !!level.house || mode === 'title')); if (out) storeKits(kits); if (s.house?.chest) s.house.chest.had = !level.prize && hasHook(save, CHESTS[level.turn ?? 0]); flip = 1; closing = null; tries = wrong = 0; lost.reset(); dawn = life = freeze = endAt = acc = 0; px = s.x; py = s.y; hinted = new Set(); spoke = -1; mood = 'sleep'; missed = false; full.length = 0; pecks = dusk = 0; again = false; U.uDawn.value = 0;
   // The boss's three lamps wake the land just as flowers do.
   U.uNoon.value = isNoon() ? 1 : 0; U.uMirror.value = level.gates ? 1 : 0;
   spots = [...level.blooms, ...(isNoon() || isNight() ? [] : level.boss?.lamps ?? []), ...(level.view ? [{ x: (level.view.x0 + level.view.x1) / 2, y: 2 }] : [])].map(b => ({ x: b.x, y: b.y + 1, r: 0 })); paintLife(isNight() ? ALL : spots); world?.sea?.reset();
@@ -104,6 +113,8 @@ function reset() {
   fx.clear(); stage.snap(s.x, s.y); audio.setMood(0, 0);
 }
 
+/** The closing scene is only looked at: nothing of his is at stake. */
+let viewing = false;
 /** Shaders for a new scene are being prepared behind the cover. */
 let warming = false;
 /** Runs a scene change behind the interface's cover. */
@@ -132,7 +143,8 @@ const hang = () => { if (mode !== 'map' || !board || board.walking || board.show
 let inside = '';
 /** The map of the world he is in, with him on it. */
 function layMap(fresh = -1, home = '') {
-  const w = worldOf(save.at); showBoard(w, fresh >= 0 ? webOf(w)!.stopOf(levels[fresh].id) : home);
+  const w = worldOf(save.at), web = webOf(w)!; keepKit(); out = false; const before = foesOn(kits, web, w).map(f => ({ ...f })), was = moved; if (moved) { walkOn(foesOn(kits, web, w), web, progressOf(save, w), spotOf(save, w)); if (kits.two) { swap(kits); second.on = kits.turn === 1; } moved = ''; storeKits(kits); }
+  showBoard(w, fresh >= 0 ? webOf(w)!.stopOf(levels[fresh].id) : home); board!.halt = id => !!awakeAt(foesOn(kits, web, w), id); board!.patrol(before, false); if (was) board!.patrol(foesOn(kits, web, w), true); board!.wear(mine(kits).shade); met = '';
   stage.enter(w, true); show(true); U.uDawn.value = U.uNoon.value = U.uMirror.value = 0;
 }
 /** `fresh`: the level just finished for the first time; -1 for no news. `home`: a bonus house visited for the first time. The news is told once the map is there. */
@@ -148,7 +160,11 @@ let news: string[] = [];
 function showBoard(w: number, fresh = '') {
   useMap(w); if (!fresh) before = null; news = []; board!.beyond = worldOpen(before ?? save, w + 1); steps = progressOf(save, w); const lit = !!fresh && steps.done.delete(fresh); /* the save has the sea already as this lamp turns it */ if (lit && steps.sea !== undefined && played(webOf(w)!.node(fresh))) steps.sea = before ? progressOf(before, w).sea : webOf(w)!.seaOf(steps.done, ''); board!.enter(steps, spotOf(save, w), Object.fromEntries(webOf(w)!.nodes.map(n => [n.id, save.records[n.level ?? '']?.relics.filter(Boolean).length ?? 0])), webOf(w)!.stopOf(levels[save.at].id)); if (lit) board!.finish(fresh, 0.7); else before = null; tellTune();
 }
-function arrive(id: string) { const w = worldOf(save.at); setSpot(save, w, id, [...steps.walked].map(webOf(w)!.roadName)); if (steps.sea !== undefined) keepSea(save, w, steps.sea); save.at = levelAt(save, w); store(save); news = []; tellTune(); if (mode === 'map') card(); }
+function arrive(id: string) { const w = worldOf(save.at); setSpot(save, w, id, [...steps.walked].map(webOf(w)!.roadName)); if (steps.sea !== undefined) keepSea(save, w, steps.sea); save.at = levelAt(save, w); store(save); news = []; tellTune(); if (awakeAt(foesOn(kits, webOf(w)!, w), id)) met = id; if (mode === 'map') card(); }
+/** A road snuffer stands where he has just arrived: there is no way round it. */
+let met = '';
+const foeHere = () => { const w = worldOf(save.at), web = webOf(w); return web && awakeAt(foesOn(kits, web, w), spotOf(save, w)); };
+const face = () => { const f = foeHere(); met = ''; if (f) board!.leave(() => void change(() => { inside = ''; build(-1, ambush(worldOf(save.at) > 2, f.prize)); show(false); title = 0; mode = 'play'; audio.setPaused(false); audio.setPiece(level.id); ui.startLevel(level.name, level.line); })); };
 /** The map's tune knows which places are lit, where he stands, and what he has drawn in the sky. While a board's sea is high, 'sea' stands among the lit places. */
 const tellTune = () => { setDrawing(gifts.sky.length ? gifts.sky : null); audio.setPlaces([...steps.done, ...(steps.sea ? ['sea'] : [])], spotOf(save, worldOf(save.at))); };
 /** The board's small sounds. A place joins the tune as its colour comes back. */
@@ -159,7 +175,7 @@ const hurryOn = () => { board!.skip(); tellTune(); told(); };
 /** A shut way is explained; everything else speaks for itself. */
 const answer = (r: Reply) => { if (r.kind === 'shut') ui.showBoard(save, r, false, { afar: board!.afar, marks: news }); else if (r.kind === 'known') { news = []; card(); } else if (r.kind === 'cross') cross(r.by); else if (r.kind === 'here') goIn(); };
 const goIn = () => {
-  if (!board || board.walking) return; const w = worldOf(save.at), { afar } = board, n = webOf(w)!.node(afar || spotOf(save, w)); if (n.house) { board.leave(() => void enterHouse(n)); return; }
+  if (!board || board.walking) return; if (!board.afar && foeHere()) { face(); return; } const w = worldOf(save.at), { afar } = board, n = webOf(w)!.node(afar || spotOf(save, w)); if (n.house) { board.leave(() => void enterHouse(n)); return; }
   const i = indexOfLevel(n.level ?? ''); if (i >= 0 && played(n)) { if (afar) void enter(i); else board.leave(() => void enter(i)); }
 };
 /** No road has reached this place yet: he plays it from where he stands, and stays there. */
@@ -190,7 +206,7 @@ const ui = createUI({
     if (started()) toMap(); else { setSpot(save, 0, webOf(0)!.stopOf(level.id)); mode = 'play'; audio.setPiece(level.id); ui.startLevel(level.name, level.line); canvas.focus(); }
   },
   pause(on) { if (on && (mode === 'play' || mode === 'map')) { over = mode; mode = 'pause'; } else if (!on && mode === 'pause') { mode = over; if (mode === 'map') card(); } audio.setPaused(mode === 'pause'); if (!on) canvas.focus(); },
-  restart() { reset(); mode = 'play'; audio.setPaused(false); audio.setPiece(level.id); ui.startLevel(level.name, level.line); canvas.focus(); },
+  restart() { keepKit(); reset(); mode = 'play'; audio.setPaused(false); audio.setPiece(level.id); ui.startLevel(level.name, level.line); canvas.focus(); },
   mute(on) { audio.muted = on; }, quality(q) { stage.setQuality(q); },
   boardMove(dir) { if (mode === 'map' && board) answer(board.move(dir)); },
   mapEnter() { if (mode === 'map') goIn(); },
@@ -199,10 +215,20 @@ const ui = createUI({
   skipShow() { if (mode !== 'map' || !board?.showing) return false; hurryOn(); return true; },
   watchEnding() { if (mode === 'map' && LANDS[worldOf(save.at)].ending && ended(save, worldOf(save.at))) void change(showEnding); },
   toMap() { void toMap(opened, lit); },
+  kit() { const p = mine(kits), items = Object.keys(ITEMS).map(k => ({ what: k as keyof typeof ITEMS, n: p.pocket.filter(q => q === k).length })).filter(i => i.n); return { wicks: p.wicks, purse: p.purse, shade: p.shade, bright: p.bright, wind: p.wind, items, two: kits.two, turn: kits.turn, foe: mode !== 'title' && !board?.afar && foeHere()?.prize || null }; },
+  use(what) {
+    const w = worldOf(save.at), web = webOf(w)!, spot = spotOf(save, w), foes = foesOn(kits, web, w); let why = '';
+    if (what === 'kite') { const n = web.node(spot), pass = `pass:${web.kept(spot)}`; if (board?.afar || !played(n) || progressOf(save, w).done.has(spot) || save.open?.includes(pass)) why = 'The kite carries you past a place that is still dark. Stand on one first.'; else if (spot === web.last) why = 'No kite flies past the last place of a world.'; else if (foeHere()) why = 'Not past a road snuffer.'; else { (save.open ??= []).push(pass); store(save); } }
+    if (what === 'lullaby') { if (!foes.some(f => !f.naps)) why = 'Nobody walks these roads now.'; else for (const f of foes) f.naps = NAP; }
+    if (!why && !use(kits, what)) why = what === 'bright' || what === 'wind' ? 'One is waiting for you already.' : 'You wear one already.'; if (why) return why;
+    storeKits(kits); audio.onEvent({ type: what === 'kite' ? 'fly' : what === 'lullaby' ? 'wick-out' : 'shade-on', x: 0, y: 0 }); board!.wear(mine(kits).shade);
+    if (what === 'kite') { layMap(); card(); ui.tell('Up and over', 'The road goes on behind this place. It stays dark until you come back for it.'); } else if (what === 'lullaby') { board!.patrol(foes, true); met = ''; card(); ui.tell('Good night', `They sleep while you play ${NAP} times.`); } return null;
+  },
+  two(on) { keepKit(); kits.two = on; kits.turn = 0; second.on = false; storeKits(kits); board?.wear(mine(kits).shade); },
   choose(what) { if (mode !== 'map' || !board) return; choose(save, what); card(); },
   gentle(on) { gentle = s.gentle = on; if (on) s.untimed = true; storeGentle(on); },
   carry() { if (mode === 'pause' && over === 'play' && gentle && carry(s)) { px = s.x; py = s.y; stage.snap(s.x, s.y); for (const e of [...s.events]) handle(e); s.events.length = 0; } },
-  eraseSave() { save = eraseData(); forgetGifts(); gentle = s.gentle = s.untimed = false; storeGentle(false); steps = progressOf(save); },
+  eraseSave() { save = eraseData(); kits = forgetKits(); second.on = out = false; moved = ''; forgetGifts(); gentle = s.gentle = s.untimed = false; storeGentle(false); steps = progressOf(save); if (world && !level.house) reset(); },
 });
 canvas.addEventListener('pointerup', e => {
   if (mode !== 'map' || !board) return; const x = (e.clientX / innerWidth) * 2 - 1, y = 1 - (e.clientY / innerHeight) * 2;
@@ -253,19 +279,32 @@ function handle(e: GameEvent) {
   if (e.type === 'lantern') stage.kick(0.3); if (e.type === 'warp') { warp(save, e.n!); void toMap(); }
   if (e.type === 'respawn' && s.vigil?.mode === 'sleep') audio.setPiece(level.id);
   if (e.type === 'boss-aim' && s.vigil) { pecks = s.vigil.dusk > dusk + 1.6 ? 0 : pecks + 1; dusk = s.vigil.dusk; if (pecks === 2) { pecks = -2; ui.hint('Keep all three flowers awake.', 'now'); } }
+  if (s.kit) kitNews(e);
   if (e.type === 'gift') {
     // Kept at once, like an Old Flame. The board shows the news when he comes out.
     const { first, says } = HOUSES[level.house!].give(save, inside, level.turn ?? 0, s.house); if (first) lit = webOf(worldOf(save.at))?.nodes.find(n => n.house === level.house)?.id ?? '';
-    stage.kick(0.3); ui.hint(says, 'now'); ui.hint(level.secret ? 'The door is open. So is another, up on the boxes.' : 'The door is open. Stay as long as you like.');
+    stage.kick(0.3); ui.hint(says, 'now'); ui.hint(level.secret ? 'The door is open. So is another, up on the boxes.' : 'The door is open. Stay as long as you like.'); const more = HOUSE_GIVES[level.house!]; if (more && giveOnce(kits, `house:${inside}`, more)) { ui.hint(`Something for your pocket, too: ${ITEMS[more].name}. Use it on the map.`); keepKit(); }
   }
   if (e.type === 'leave') void toMap(opened, lit);
   if (e.type === 'win') { stage.kick(0.9); endAt = 5.2; finish(); }
 }
+/** What happens to his shade, his wicks and his time. */
+function kitNews(e: GameEvent) {
+  const teach = (k: string, how?: 'brief' | 'now') => { if (!taught.has(k)) { taught.add(k); ui.hint(KIT_HINTS[k], how); } };
+  if (e.type === 'shade-on') { freeze = 0.08; stage.kick(0.25); teach(SHADES[e.n!], 'now'); } if (e.type === 'shade-off') { freeze = 0.07; stage.kick(0.6); stage.flashHurt(); teach('off'); }
+  if (e.type === 'wick-up') ui.hint(e.n! >= 99 ? 'Ninety-nine wicks. No more fit.' : 'One wick more!', 'brief'); if (e.type === 'hurry') ui.hint('Hurry! Your light is burning down.', 'now'); if (e.type === 'time-up') { stage.kick(0.6); stage.flashHurt(); }
+  if (e.type === 'stone-on') stage.kick(0.25);
+  if (e.type === 'wick-out') { if (kits.two) { moved = 'lost'; void toMap(opened, lit).then(() => ui.tell(`${kits.turn ? 'Second' : 'First'} lantern, your turn`, 'The other one is trimming the wick.')); } else ui.hint(e.n ? `A wick has burnt out. ${e.n} ${e.n === 1 ? 'is' : 'are'} left.` : 'That was the last spare wick. Careful now.', 'now'); }
+  if (e.type === 'dark') { freeze = 0.5; if (s.kit) bringHome(kits, s.kit); startAgain(kits); out = false; storeKits(kits); moved = 'lost'; void toMap(opened, lit).then(() => ui.tell(kits.two ? `${kits.turn ? 'Second' : 'First'} lantern, your turn` : 'All your wicks are out', kits.two ? 'The other one has burnt out, and starts again with four wicks.' : 'Here are four new ones. Your motes are gone, but every lamp you lit still burns.')); }
+  if (e.type === 'prize') { const w = worldOf(save.at), web = webOf(w)!, foes = foesOn(kits, web, w), i = foes.findIndex(f => f.at === spotOf(save, w)); if (i >= 0) foes.splice(i, 1); const got = pocket(kits, level.prize!); freeze = 0.08; stage.kick(0.4); ui.hint(got ? `${ITEMS[level.prize!].name}! It is in your pocket now. Use it on the map.` : 'Your pocket is full. It stays here.', 'now'); }
+  if (/^(shade-|wick-|prize|post|respawn|leave|hook|relic)/.test(e.type) && out) keepKit();
+}
 /** The level is finished. Kept at once, so leaving during the dawn doesn't lose it. */
 function finish() {
-  const w = worldOf(levelIndex), web = webOf(w)!; if (!isleNow(w, web.stopOf(level.id))) setSpot(save, w, web.stopOf(level.id)); /* played again before he went back to the map: that news is still to be told */ const untold = opened === levelIndex; if (!untold) before = structuredClone(save); const r = record(save, levelIndex, s);
+  moved = 'done';  const w = worldOf(levelIndex), web = webOf(w)!; if (!isleNow(w, web.stopOf(level.id))) setSpot(save, w, web.stopOf(level.id)); /* played again before he went back to the map: that news is still to be told */ const untold = opened === levelIndex; if (!untold) before = structuredClone(save); const r = record(save, levelIndex, s);
   const here = r.opened.filter(i => worldOf(i) === w); opened = r.first || untold ? levelIndex : -1;
   result = { level: level.id, first: r.first, best: r.best, newBest: r.newBest, opened: here.map(i => levels[i].name), gates: r.gates, last: web.stopOf(level.id) === web.last, world: w, untimed: s.untimed };
+  const end = web.stopOf(level.id) === web.last ? END_GIVES[w] : undefined, here2 = LEVEL_GIVES[level.id]; for (const [why, what] of [[`end:${w}`, end], [`level:${level.id}`, here2]] as const) if (what && giveOnce(kits, why, what)) ui.hint(`${ITEMS[what].name}! It is in your pocket now.`, 'now'); keepKit();
 }
 /** World 4's three encounters: each has its piece from its first moment to its end, or until he is back before it; and what to do is said again once it has gone wrong. */
 let wrong = 0;
@@ -328,16 +367,16 @@ function help(dt: number) {
 let mood: VigilMode = 'sleep', missed = false, pecks = 0, dusk = 0;
 /** Carried past the Ember Dash: its advice comes along. */
 const sayDash = () => { const i = level.signs.findIndex(h => h.needsDash); if (i >= 0) { hinted.add(i); ui.hint(level.signs[i].text, 'now'); } };
-const held = { jump: false, dash: false };
+const held = { jump: false, dash: false, act: false };
 export function advance(dt: number, inp: Input) {
   // Keep a tap until a simulation step has seen it, even across hit-stop or very fast displays.
-  held.jump ||= inp.jump; held.dash ||= inp.dash;
+  held.jump ||= inp.jump; held.dash ||= inp.dash; held.act ||= !!inp.act;
   if (freeze > 0 && !manual) freeze -= dt;
   else if (mode === 'play' || mode === 'end') {
     acc = Math.min(acc + dt, 0.1);
     let ran = false;
-    while (acc >= DT) { ran = true; px = s.x; py = s.y; step(s, { x: inp.x, duck: inp.duck, ...held }); held.jump = inp.jump; held.dash = inp.dash; acc -= DT; for (const e of s.events) handle(e); }
-    if (ran) held.jump = held.dash = false;
+    while (acc >= DT) { ran = true; px = s.x; py = s.y; step(s, { x: inp.x, duck: inp.duck, ...held }); held.jump = inp.jump; held.dash = inp.dash; held.act = !!inp.act; acc -= DT; for (const e of s.events) handle(e); }
+    if (ran) held.jump = held.dash = held.act = false;
     if (mode === 'play') { hints(); if (isNight() && !level.house) help(dt); }
     if (endAt > 0 && (endAt -= dt) <= 0) {
       if (startClosing()) mode = 'end';
@@ -353,7 +392,7 @@ function startClosing() {
 }
 /** The last level as it was left: bell rung, Old Vigil asleep, everything settled while the cover is down. */
 function showEnding() {
-  build(indexOfLevel(LANDS[worldOf(save.at)].ending!)); show(false); title = 0; again = true; audio.setPaused(false); audio.setPiece(level.id);
+  viewing = true; try { build(indexOfLevel(LANDS[worldOf(save.at)].ending!)); } finally { viewing = false; } show(false); title = 0; again = true; audio.setPaused(false); audio.setPiece(level.id);
   Object.assign(s, { x: level.goal.x, y: level.goal.y, won: true, post: level.posts.length - 1 }); px = s.x; py = s.y; if (s.vigil) Object.assign(s.vigil, { mode: 'calm', hp: 0 }); s.glow.fill(level.fade ?? 1); s.blooms.fill(true); dawn = 1; stage.snap(s.x, s.y);
   for (let i = 0; i < 110; i++) draw(0.05, false); startClosing(); mode = 'end';
 }
@@ -375,7 +414,7 @@ function besideHim() {
 export function draw(dt: number, paint = true) {
   time += dt; U.uTime.value = time;
   if (board?.group.visible) {
-    board.frame(...ui.room()); board.hurry = ui.holding; board.update(dt, time, stage.camera); stage.light(0, 0, board.day, board.day * 0.5, board.horizon); if (paint) stage.render(); return;
+    board.frame(...ui.room()); board.hurry = ui.holding; board.update(dt, time, stage.camera); if (met && mode === 'map' && !board.walking && !board.showing) face(); stage.light(0, 0, board.day, board.day * 0.5, board.horizon); if (paint) stage.render(); return;
   }
   if (!world) return;
   if (mode !== 'title') title = Math.max(0, title - dt * 0.9);
@@ -421,13 +460,14 @@ function begin() {
   if (begun) return; begun = true; stage.setQuality('auto'); readGifts(save); build(home ? -1 : first, home); void stage.warm().catch(() => {}); draw(0.016); ui.ready(started(), gentle);
   if (!manual) requestAnimationFrame(t => { last = t; frame(t); });
 }
+document.addEventListener('visibilitychange', () => { if (document.hidden) keepKit(); }); addEventListener('pagehide', keepKit);
 if (import.meta.env.DEV) Object.assign(window, { game: {
-  stage, ui, advance, draw, get s() { return s; }, get map() { return board; }, get save() { return save; }, get mode() { return mode; }, gifts,
+  stage, ui, advance, draw, get s() { return s; }, get map() { return board; }, get save() { return save; }, get mode() { return mode; }, gifts, get kits() { return kits; },
   start() { title = 0; mode = 'play'; ui.uncover(); },
   /** Into a level or a bonus house, as from the map. */
   open(id: string) { void enter(levels.findIndex(l => l.id === id)); }, openHouse(kind: HouseKind, turn = 0) { void change(() => { build(-1, houseRoom(kind, turn)); show(false); mode = 'play'; ui.startLevel(level.name, level.line); }); },
   /** The map of the world of level `at`, his place on it from `more` or that level's own; `fresh` as in `toMap`, both numbers in the list of levels. */
-  showMap(records: typeof save.records, at = 0, fresh = -1, more: Partial<typeof save> = {}) { save = { ...loadSave(), records, at, ...more }; const w = worldOf(at), web = webOf(w); if (web && !(w ? more.boards : more.spot)) setSpot(save, w, web.stopOf(levels[at].id)); layMap(fresh); mode = 'map'; ui.uncover(); card(); },
+  showMap(records: typeof save.records, at = 0, fresh = -1, more: Partial<typeof save> = {}) { save = { ...loadSave(), records, at, ...more }; kits = loadKits(); out = false; second.on = kits.turn === 1; const w = worldOf(at), web = webOf(w); if (web && !(w ? more.boards : more.spot)) setSpot(save, w, web.stopOf(levels[at].id)); layMap(fresh); mode = 'map'; ui.uncover(); card(); },
 } });
 if (manual) begin(); else {
   // The title's letters get a moment to arrive, then one picture of it, then the work. A page that is not shown gets no pictures.
