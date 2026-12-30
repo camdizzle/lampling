@@ -34,6 +34,7 @@ import { PIPED_ROUTES } from './routes/piped';
 import { DUSK_ROUTES } from './routes/dusk';
 import { TALL_ROUTES } from './routes/tall';
 import { airyClock, airyKey, isAiryKind } from '../src/sim-airy';
+import { isRoly, rolyKey } from '../src/sim-roly';
 import { coldClock, coldKey, isColdKind } from '../src/sim-cold';
 import { isReed, reedKey } from '../src/sim-reed';
 import { duskKey, isDuskKind } from '../src/sim-dusk';
@@ -58,9 +59,9 @@ const awakened = (s: State) => level.spawns.flatMap((sp, i) => { const e = s.ene
 const hoisting = (s: State) => (s.tallow && s.tallow.mode !== 'sleep' ? [s.tallow.mode, Math.round(s.tallow.t * 10), Math.round(s.tallow.x), Math.round(s.tallow.bx)] : level.solids.some(o => o.kind === 'hoist' && s.glow[o.lamp!] > 0 && s.woke[o.lamp!] < o.period! && Math.abs(o.x - s.x) < 14) ? [Math.round(s.y * 6)] : []);
 /** What moves in Worlds 2 and 3 and goes by a rule (each rule file says its own key), who lives in the cupboard, the shadows within reach and Miss Folderol: where they are, and what they are about. */
 const noonish = (s: State) => [...(s.noon ? [noonKey(s)] : []), ...level.spawns.flatMap((sp, i) => { const e = s.enemies[i]; return sp.kind === 'shade' && Math.abs(sp.x - s.x) < 14 ? [Math.ceil(e.roam * 8), Math.ceil((e.held ?? 0) * 6), sp.cart ? Math.round((e.cart ?? 0) * 3) : 0] : isCupboard(sp) && e.alive && Math.abs(e.x - s.x) < 14 ? [Math.round(e.x * 2), Math.round(e.y * 2)] : []; }), ...(s.folderol && s.folderol.mode !== 'sleep' ? [s.folderol.mode, s.folderol.hp, Math.round(s.folderol.x * 2), Math.round(s.folderol.t * 8)] : [])];
-const cold = () => level.world! > 5, piped = () => level.world! >= 7, dusk = () => level.world === 8, airy = () => level.world === 5 || cold(), /** he can make himself small, and in World 6 that gets him somewhere */ small: Input[] = [...acts, { x: 0, jump: false, dash: false, duck: true }];
+const tall = () => level.world === 4, cold = () => level.world! > 5, piped = () => level.world! >= 7, dusk = () => level.world === 8, airy = () => level.world === 5 || cold(), /** he can make himself small, and in World 6 that gets him somewhere */ small: Input[] = [...acts, { x: 0, jump: false, dash: false, duck: true }];
 interface Node { v: number; s: State; prev: Node | null; act: Input | null }
-export function solve(from: State, w: Way, beam = w.beam ?? 260, maxSteps = w.steps ?? 260): { state: State; inputs: Input[] } | null {
+export function solve(from: State, w: Way, beam = w.beam ?? 260, maxSteps = w.steps ?? 260, /** how many ways of getting there to pass over */ skip = 0): { state: State; inputs: Input[] } | null {
   let front: Node[] = [{ s: clone(from), prev: null, act: null, v: 0 }];
   const seen = new Set<string>();
   const score = (s: State) => Math.hypot((s.x - w.x), (s.y - w.y) * 1.3) - (s.grounded ? 0.6 : 0) + (s.y < w.y - 6 ? 8 : 0);
@@ -74,8 +75,8 @@ export function solve(from: State, w: Way, beam = w.beam ?? 260, maxSteps = w.st
       for (let i = 0; i < HOLD; i++) { step(s, a); if (s.hp < hp || s.events.some(e => e.type === 'thimble-off' || e.type === 'caught')) { ok = false; break; } if (w.done(s)) done = true; }
       if (!ok) continue;
       const child = { s, prev: node, act: a, v: 0 };
-      if (done) { const inputs: Input[] = []; for (let c: Node | null = child; c?.act; c = c.prev) for (let i = 0; i < HOLD; i++) inputs.unshift(c.act); return { state: s, inputs }; }
-      const key = [Math.round(s.x * 3), Math.round(s.y * 3), Math.round(s.vx / 4), Math.round(s.vy / 4), +s.canDash, +s.prevJump, s.side, level.gates ? Math.round(s.peak) : 0, s.roll ? Math.round(s.roll.x * 2) : 0, level.world ? woken(s) : 0, s.vigil ? s.vigil.mode + (s.vigil.dusk * 4 | 0) + '.' + Math.round(s.vigil.gaze) : 0, s.boss?.mode || level.solids.some(o => (o.kind === 'ferry' || o.kind === 'gear' || o.kind === 'shutter' || o.kind === 'hill' || o.kind === 'drift' || o.kind === 'whirl') && Math.abs(o.x - s.x) < 14) || level.winds.some(o => o.period && Math.abs(o.x - s.x) < 14) || level.waters.some(o => (o.period || o.rain) && Math.abs(o.x - s.x) < 16) || level.fade || airy() && airyClock(s) || cold() && coldClock(s) || level.world && busy(s) || s.enemies.some((e, i) => e.alive && !isAiryKind(level.spawns[i]) && !isColdKind(level.spawns[i]) && !isReed(level.spawns[i]) && !isDuskKind(level.spawns[i]) && Math.abs(e.x - s.x) < 6) ? n >> 1 : 0, ...awakened(s), ...hoisting(s), ...noonish(s), ...(airy() ? [airyKey(s)] : []), ...(piped() ? [reedKey(s)] : []), ...(dusk() ? [duskKey(s)] : []), ...(cold() ? [coldKey(s), +s.duck, level.solids.map((o, i) => ((o.kind === 'frost' || o.kind === 'unseen') && s.brambles[i] ? i : '')).join('')] : [])].join();
+      if (done && skip-- <= 0) { const inputs: Input[] = []; for (let c: Node | null = child; c?.act; c = c.prev) for (let i = 0; i < HOLD; i++) inputs.unshift(c.act); return { state: s, inputs }; }
+      const key = [Math.round(s.x * 3), Math.round(s.y * 3), Math.round(s.vx / 4), Math.round(s.vy / 4), +s.canDash, +s.prevJump, s.side, level.gates ? Math.round(s.peak) : 0, s.roll ? Math.round(s.roll.x * 2) : 0, level.world ? woken(s) : 0, s.vigil ? s.vigil.mode + (s.vigil.dusk * 4 | 0) + '.' + Math.round(s.vigil.gaze) : 0, s.boss?.mode || level.solids.some(o => (o.kind === 'ferry' || o.kind === 'gear' || o.kind === 'shutter' || o.kind === 'hill' || o.kind === 'drift' || o.kind === 'whirl') && Math.abs(o.x - s.x) < 14) || level.winds.some(o => o.period && Math.abs(o.x - s.x) < 14) || level.waters.some(o => (o.period || o.rain) && Math.abs(o.x - s.x) < 16) || level.fade || (airy() || tall()) && airyClock(s) || cold() && coldClock(s) || level.world && busy(s) || s.enemies.some((e, i) => e.alive && !isAiryKind(level.spawns[i]) && !isColdKind(level.spawns[i]) && !isReed(level.spawns[i]) && !isDuskKind(level.spawns[i]) && !isRoly(level.spawns[i]) && Math.abs(e.x - s.x) < 6) ? n >> 1 : 0, ...awakened(s), ...hoisting(s), ...noonish(s), ...(airy() || tall() ? [airyKey(s)] : []), ...(piped() || tall() ? [reedKey(s)] : []), ...(dusk() || tall() ? [duskKey(s)] : []), ...(tall() ? [coldKey(s), rolyKey(s)] : []), ...(cold() ? [coldKey(s), +s.duck, level.solids.map((o, i) => ((o.kind === 'frost' || o.kind === 'unseen') && s.brambles[i] ? i : '')).join('')] : [])].join();
       if (seen.has(key)) continue; seen.add(key); next.push(child);
     }
     if (!next.length) return null;
@@ -90,11 +91,13 @@ const routes: Record<string, () => Way[]> = { orchard, downs, sorting, fall, gla
 export function playthrough(id = 'orchard', log = false) {
   if (NIGHT_IDS.includes(id)) nightPlaces(true); if (TALL_IDS.includes(id)) tallPlaces(true); if (AIRY_IDS.includes(id)) airyPlaces(true); if (COLD_IDS.includes(id)) coldPlaces(true); if (PIPED_IDS.includes(id)) pipedPlaces(true); if (DUSK_IDS.includes(id)) duskPlaces(true);
   useLevel(levels.findIndex(l => l.id === id));
-  let s = create(); const inputs: Input[] = []; const marks: { name: string; frame: number }[] = [];
+  let s = create(); const inputs: Input[] = []; const marks: { name: string; frame: number }[] = []; let from: { s: State; w: Way } | null = null;
   for (const w of routes[id]()) {
-    const r = solve(s, w);
+    let r = solve(s, w);
+    // He may have got to the last place in such a hurry that nothing can be done from there: then he gets there some other way.
+    for (const skip of [40, 160, 500]) { if (r || !from) break; const again = solve(from.s, from.w, undefined, undefined, skip); if (!again) continue; r = solve(again.state, w); if (r) { inputs.length = marks.length > 1 ? marks[marks.length - 2].frame : 0; inputs.push(...again.inputs); marks[marks.length - 1].frame = inputs.length; s = again.state; } }
     if (!r) { if (log) console.log('STUCK', w.name, s.x.toFixed(1), s.y.toFixed(1)); return { state: s, inputs, marks, stuck: w.name }; }
-    s = r.state; inputs.push(...r.inputs); marks.push({ name: w.name, frame: inputs.length });
+    from = { s, w }; s = r.state; inputs.push(...r.inputs); marks.push({ name: w.name, frame: inputs.length });
     if (log) console.log(w.name.padEnd(14), (inputs.length / 120).toFixed(1) + 's', s.x.toFixed(1), s.y.toFixed(1), 'hp', s.hp);
   }
   return { state: s, inputs, marks, stuck: null as string | null };

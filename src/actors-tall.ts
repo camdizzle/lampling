@@ -3,16 +3,17 @@
 import * as THREE from 'three';
 import { lathe } from './art';
 import { clamp, damp, smooth } from './actors-kit';
-import { faces, rig, sew, sheet, type Joint, type Piece, type Rig, type V3 } from './actors-cupboard-kit';
+import { faces, rig, sew, sheet, type Joint, type Piece, type V3 } from './actors-cupboard-kit';
 import type { Actors, Frame } from './contracts';
 import { level, type CreatureKind, type Spawn } from './level';
 import { glowMat, gp, taper } from './props-kit';
+import { MORE, tallFixtures, type More } from './actors-tall-more';
+import { sizeOf } from './sim-kit';
 import { SPOON, spoonAt, spoonTime } from './sim-cupboard';
 import { tickerPhase, type Enemy, type GameEvent, type State } from './sim';
 
 const TAU = Math.PI * 2, C = new THREE.Color();
-type Kind = 'ant' | 'snail' | 'bee' | 'bird' | 'spider' | 'stag' | 'frog';
-interface Body { r: Rig; pose(s: State, f: Frame, e: Enemy, w: number, step: number, i: number, sp: Spawn): void }
+type Kind = 'ant' | 'snail' | 'bee' | 'bird' | 'spider' | 'stag' | 'frog' | More;
 const ball = (x: number, y: number, z: number, rx: number, ry = rx, rz = rx, n = 16) => new THREE.SphereGeometry(1, n, Math.round(n * 0.7)).scale(rx, ry, rz).translate(x, y, z);
 /** Two eyes, white with a dark middle that looks ahead; `lid`: how far the lids hang, which is most of a face. */
 function eyes(out: Piece[], j: number, x: number, y: number, z: number, r: number, lid = 0, lidC = 0x222222) {
@@ -25,7 +26,8 @@ const feeler = (out: Piece[], j: number, x: number, y: number, z: number, l: num
 const J = (b: [number, number], h: [number, number]): Joint[] => [[-1, 0, 0, 0], [0, b[0], b[1], 0], [0, 0, b[1], 0], [0, 0, b[1], 0], [1, h[0], h[1], 0], [1, h[0], h[1], 0]];
 const walk = (b: THREE.Bone[], y: number, step: number, w: number, way = 0.09, up = 0.07) => { for (const [j, o] of [[2, 0], [3, Math.PI]] as const) b[j].position.set(Math.cos(step + o) * way * w, y + Math.max(0, Math.sin(step + o)) * up * w, 0); };
 
-const MAKE: Record<Kind, () => { pieces: Piece[]; joints: Joint[]; reach?: number; pose: Body['pose'] extends (...a: infer A) => void ? (b: THREE.Bone[], ...a: A) => void : never }> = {
+const MAKE: Record<Kind, () => { pieces: Piece[]; joints: Joint[]; reach?: number; pose: (b: THREE.Bone[], s: State, f: Frame, e: Enemy, w: number, step: number, i: number, sp: Spawn) => void }> = {
+  ...MORE,
   /** On an errand, with a crumb of leaf held up like a parasol. */
   ant() {
     const out: Piece[] = [], a = 0xc8402a, d = 0x8a2420; out.push([gp(ball(-0.34, 0.4, 0, 0.29, 0.24, 0.24, 20), (x, _y, _z, o) => { o.set(Math.sin(x * 34) > 0.55 ? d : a); }, 0.1), 1], [gp(ball(0, 0.36, 0, 0.16, 0.14, 0.14), a, 0.1), 1], [gp(ball(0.31, 0.47, 0, 0.23, 0.22, 0.22, 20), a, 0.1), 1]); eyes(out, 1, 0.42, 0.53, 0.1, 0.085, 0.36, d); feeler(out, 1, 0.38, 0.64, 0.07, 0.2, d, 0xffc04a);
@@ -71,27 +73,27 @@ const MAKE: Record<Kind, () => { pieces: Piece[]; joints: Joint[]; reach?: numbe
     return { pieces: out, joints: [[-1, 0, 0, 0], [0, 0, 0, 0], [0, 0.24, -0.08, 0], [0, -0.24, -0.08, 0], [0, 0.22, 0.02, 0.16], [0, -0.22, 0.02, 0.16]], pose(b, s, f, _e, w, _step, _i, sp) { const u = clamp(spoonTime(sp, s.t)[1] / SPOON.air, 0, 1), rise = 1 - smooth(u, 0.25, 0.6), kick = w * Math.sin(f.time * 9) * 0.12; b[1].scale.set(1 - 0.12 * rise, 1 + 0.18 * rise, 1); for (const [j, q] of [[2, 1], [3, -1]] as const) { b[j].scale.y = 0.6 + 0.75 * rise; b[j].rotation.z = q * (0.5 - 0.7 * rise) + kick * q; } for (const [j, q] of [[4, 1], [5, -1]] as const) b[j].rotation.z = q * (rise * 0.5 - 0.6) + kick; } };
   },
 };
-const AS: Partial<Record<CreatureKind, Kind>> = { snuffer: 'ant', moth: 'bee', skater: 'bird', kitefish: 'spider', ticker: 'stag', spoon: 'frog' };
+const AS: Partial<Record<CreatureKind, Kind>> = { snuffer: 'ant', moth: 'bee', skater: 'bird', kitefish: 'spider', ticker: 'stag', spoon: 'frog', leaper: 'minnow', tosser: 'mouse', hotfoot: 'taper', darner: 'crane', roly: 'man' };
 const FACE_ON: Kind[] = ['spider', 'frog'];
 
 export function createTallfolk(): Actors {
   const group = new THREE.Group(), made = new Map<Kind, { g: THREE.BufferGeometry; m: ReturnType<(typeof MAKE)[Kind]> }>(), mat = glowMat({ life: false }, { roughness: 0.5, side: THREE.DoubleSide }); group.name = 'tallfolk';
-  const all = level.spawns.map(sp => { const kind: Kind | undefined = sp.big ? 'snail' : AS[sp.kind]; if (!kind) return null; let q = made.get(kind); if (!q) { const m = MAKE[kind](); made.set(kind, (q = { m, g: sew(m.pieces) })); } const r = rig(q.g, mat, q.m.joints, (q.m.reach ?? 1.6)); r.m.visible = false; group.add(r.m); return { kind, r, pose: q.m.pose, yaw: 0, step: 0, x: sp.x, dead: 0, how: 0, dir: 1, big: sp.big ?? 1 }; });
+  const all = level.spawns.map(sp => { const kind: Kind | undefined = sp.kind === 'moth' && level.waters.some(q => sp.x > q.x && sp.x < q.x + q.w && sp.y > q.y && sp.y < q.y + q.h) ? 'tadpole' : sp.big && sp.kind === 'snuffer' ? 'snail' : AS[sp.kind]; if (!kind) return null; let q = made.get(kind); if (!q) { const m = MAKE[kind](); made.set(kind, (q = { m, g: sew(m.pieces) })); } const r = rig(q.g, mat, q.m.joints, (q.m.reach ?? 1.6)); r.m.visible = false; group.add(r.m); return { kind, r, pose: q.m.pose, yaw: 0, step: 0, x: sp.x, dead: 0, how: 0, dir: 1, big: sp.big ?? 1, size: sp.big ?? 1 }; }), fixtures = tallFixtures(group);
   const ring = new THREE.InstancedMesh(new THREE.RingGeometry(0.72, 0.9, 32).rotateX(-1.45), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false }), Math.max(1, level.spawns.length * 2)), M = new THREE.Matrix4(); ring.frustumCulled = false; ring.renderOrder = 6; group.add(ring); let last: State | null = null;
   return { group,
     update(s, f) {
-      last = s; const dt = Math.min(f.dt, 0.05); let rings = 0;
+      last = s; const dt = Math.min(f.dt, 0.05); let rings = 0; fixtures(s, f);
       all.forEach((a, i) => { if (!a) return; const e = s.enemies[i], sp = level.spawns[i], m = a.r.m; if (e.alive) { a.dead = 0; a.how = 0; } else { if (!a.how) { a.how = 1; a.dir = s.face; } a.dead += dt; }
         const T = a.how === 2 ? 0.85 : 0.75, near = Math.abs(e.x - f.hx) < 28, front = FACE_ON.includes(a.kind); m.visible = near && a.dead < T;
         if (a.kind === 'frog' && near && e.alive) { const [, k] = spoonTime(sp, s.t), left = (sp.every ?? SPOON.every) - k; if (left < SPOON.ring) { for (const q of [0, 0.5]) { const u = (1 - left / SPOON.ring + q) % 1; ring.setMatrixAt(rings++, M.makeScale(0.35 + u * 1.1, 1, 0.35 + u * 1.1).setPosition(sp.x, level.id === 'dew' ? -3.1 : sp.y, 0.2)); } } if (!spoonAt(sp, s.t)[2]) m.visible = false; }
-        if (!m.visible) { a.x = e.x; return; } const dir = e.vx < 0 ? -1 : 1, still = Math.abs(e.x - a.x) > 1 ? 0 : e.x - a.x; a.x = e.x; a.step += Math.abs(still) * (a.big > 1 ? 3 : 8.5);
+        if (!m.visible) { a.x = e.x; return; } const dir = e.vx < 0 ? -1 : 1, still = Math.abs(e.x - a.x) > 1 ? 0 : e.x - a.x; a.x = e.x; a.step += Math.abs(still) * (a.size > 1.2 ? 3 : 8.5); a.size = damp(a.size, sizeOf(s, sp), 9, dt);
         const to = front ? clamp((f.hx - e.x) * 0.12, -0.6, 0.6) : dir > 0 ? -0.42 : Math.PI + 0.42; a.yaw = a.yaw === 0 ? to : damp(a.yaw, to, 7, dt); const lift = a.kind === 'spider' ? -0.1 : 0;
-        m.position.set(e.x, e.y + lift, 0); m.rotation.set(0, a.yaw, 0); m.scale.setScalar(a.big); a.pose(a.r.b, s, f, e, e.alive ? 1 : 0, a.step, i, sp);
-        if (a.how) { const t = a.dead, gone = 1 - smooth(t, T - 0.2, T); if (a.how === 1) { const y = (0.24 + 0.76 * (1 - smooth(t, 0, 0.08)) + Math.sin(t * 36) * Math.exp(-t * 8) * 0.18), w = (1 + (1 - y) * 0.5) * gone * a.big; m.scale.set(w, Math.max(0.05, y) * gone * a.big, w); if (a.kind === 'bee' || a.kind === 'spider' || a.kind === 'frog') m.position.y -= t * t * 9; } else { m.position.set(e.x + a.dir * t * 12 * (1 - t * 0.4), e.y + 7.5 * t - 14 * t * t + 0.4, t * 2.5); m.rotation.set(t * 5, a.yaw + t * 8, -a.dir * t * 15); m.scale.setScalar(gone * a.big); } }
+        m.position.set(e.x, e.y + lift, 0); m.rotation.set(0, a.yaw, 0); m.scale.setScalar(a.size); a.pose(a.r.b, s, f, e, e.alive ? 1 : 0, a.step, i, sp);
+        if (a.how) { const t = a.dead, gone = 1 - smooth(t, T - 0.2, T); if (a.how === 1) { const y = (0.24 + 0.76 * (1 - smooth(t, 0, 0.08)) + Math.sin(t * 36) * Math.exp(-t * 8) * 0.18), w = (1 + (1 - y) * 0.5) * gone * a.size; m.scale.set(w, Math.max(0.05, y) * gone * a.size, w); if (a.kind === 'bee' || a.kind === 'spider' || a.kind === 'frog' || a.kind === 'crane' || a.kind === 'minnow') m.position.y -= t * t * 9; } else { m.position.set(e.x + a.dir * t * 12 * (1 - t * 0.4), e.y + 7.5 * t - 14 * t * t + 0.4, t * 2.5); m.rotation.set(t * 5, a.yaw + t * 8, -a.dir * t * 15); m.scale.setScalar(gone * a.size); } }
       });
       ring.count = rings; ring.visible = rings > 0; ring.instanceMatrix.needsUpdate = true;
     },
-    onEvent(e: GameEvent) { if (e.type !== 'stomp' || e.i === undefined || !all[e.i]) return; const a = all[e.i]!, dash = !!last && (last.dashT > 0 || Math.abs(last.vx) > 12); a.how = dash ? 2 : 1; a.dir = last ? (dash ? last.dashDir : last.face) || 1 : 1; },
+    onEvent(e: GameEvent) { if (e.type !== 'stomp') return; const i = e.i ?? all.findIndex((a, k) => !!a && !!last && Math.abs(last.enemies[k].x - e.x) < 0.02 && Math.abs(last.enemies[k].y - e.y) < 0.02), a = all[i]; if (!a) return; const dash = !!last && (last.dashT > 0 || Math.abs(last.vx) > 12); a.how = dash ? 2 : 1; a.dir = last ? (dash ? last.dashDir : last.face) || 1 : 1; },
     reset() { last = null; for (const a of all) if (a) { a.dead = a.how = a.yaw = 0; } },
   };
 }
