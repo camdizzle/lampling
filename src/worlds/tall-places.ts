@@ -3,9 +3,10 @@ import * as THREE from 'three';
 import type { Look, Scenery } from '../contracts';
 import { U, lathe, lifeAt, noise, rng } from '../art';
 import { level, type Solid } from '../level';
-import { C, Chunks, Glows, HAZE, V, clamp, h1, lerp, sceneMat, smoothstep } from '../scenery-kit';
+import { slopeTop } from '../sim-roll';
+import { C, Chunks, Glows, HAZE, V, clamp, h1, leaning, lerp, sceneMat, smoothstep } from '../scenery-kit';
 import { glowCards } from '../scenery-sky';
-import { blade, box, clock, clover, flower, fuzz, lump, meadow, mixc, parasol, pebble, sheet, stalk, woodCol, type Bags, type P3, type Theme } from './tall-kit';
+import { blade, box, clock, clover, flower, fuzz, bank, lump, meadow, mixc, parasol, pebble, sheet, stalk, woodCol, type Bags, type P3, type Theme } from './tall-kit';
 import { hexes, litter, solid, thinFloor, type Floor } from './tall-stuff';
 import { AIR, dampen, dewdrops, glass, pollen, pool, shafts, sky, type SkyLook } from './tall-sky';
 
@@ -50,6 +51,7 @@ function tobias(b: Bags) {
 
 const PLACES: Record<string, Place> = {
   grass: { th: theme({}), sky: { low: 0x5f9a3c, mid: 0xc2dc6c, top: 0x6cc4c4, sun: 0xffe58a, leaf: 0x4c8f34, mode: 'garden' }, floor: 'leaf', dust: 0xfff0a0, dew: 0x9fdc9a, dress(b, _g, p) { cup(b); garden(b, p.th, ['daisy', 'daisy', 'poppy'], 24, 3); scatter(9, 8, (x, r, i) => clock(b, x, lowAt(x) + 7 + r() * 4, -9 - r() * 4, 1.7, [x + 1, lowAt(x) - 1, -10], i, 1, 90)); } },
+  tumbling: { th: theme({ blade: [[0x2f7a3a, 0xb6dc54], [0x3a8a44, 0xd6e866], [0x2a6a48, 0x92cc70]], petal: [0xffd22a, 0xf07a3a, 0xffffff], moss: [0x4a8a3a, 0xb8dc5a] }), sky: { low: 0x6fa850, mid: 0xcfe6a0, top: 0x58b4dc, sun: 0xffe08a, leaf: 0x5a9a44, mode: 'garden' }, floor: 'leaf', dust: 0xfff0a0, dew: 0xaee4c0, dress(b, _g, p) { garden(b, p.th, ['daisy', 'star', 'poppy'], 20, 91); scatter(7, 93, (x, r, i) => clock(b, x, lowAt(x) + 8 + r() * 4, -9 - r() * 4, 1.6, [x + 1, lowAt(x) - 1, -10], i, 1, 90)); } },
   dew: { th: theme({ blade: [[0x1f6a5a, 0x8fd9a6], [0x2a7a70, 0xb9ecc0], [0x3a8a5a, 0xd4f0a0]], moss: [0x3a8a60, 0xa4e08a], petal: [0x4a5fe0, 0xf0f4ff, 0xe05a9a], stem: 0x4f9a70 }), sky: { low: 0x3f9a94, mid: 0x8fdcc4, top: 0x4fa8dc, sun: 0xfff3c0, leaf: 0x2f8a70, mode: 'pond' }, floor: 'pad', dust: 0xd8fff0, dew: 0x8fe0d8,
     dress(b, g, p) { garden(b, p.th, ['star', 'star', 'bell'], 14, 13); g.add(water(-3.2, 0x5fd0c4, 0x14506a)); scatter(34, 23, (x, r) => { const z = -6 - r() * 9, h = 9 + r() * 9; stalk(b.firm.at(x), [[x, -5, z], [x + 0.2, h * 0.5, z], [x + (r() - 0.5) * 2, h, z]], 0.16, 0.08, p.th.stem, 10, 6); if (r() < 0.6) b.firm.at(x).add(new THREE.CapsuleGeometry(0.36, 1.9, 5, 12).translate(x + 0.1, h * 0.86, z), (X, Y, Z, o) => mixc(o, 0x5a3020, 0x9a6038, noise(X * 9, Y * 9, Z * 9))); }); scatter(16, 31, (x, r, i) => { const y = -3.15, z = -5 - r() * 10; thinFloor(b, { kind: 'leaf', x: x - 1.6, y: y - 0.3, w: 3.2, h: 0.3 }, 'pad', p.th, i); if (r() < 0.6) flower(b, [x, y + 0.3, z * 0 - 0.2 - 3], 0.9, [0, 1, 0.45], { ...p.th, petal: [0xffe3f0, 0xffffff] }, 'star', i); }); } },
   pots: { th: theme({ moss: [0x5f7a34, 0xa9b858], petal: [0xe8412c, 0xf4b32a, 0x3558c8] }), sky: { low: 0x4a2c20, mid: 0xb0713f, top: 0xe0a860, sun: 0xffd98a, leaf: 0x8fc45a, mode: 'shed' }, floor: 'shelf', dust: 0xffd890, dew: 0xc0e0b0, grass: 0, look: { key: [0xc0c8d8, 0xffdca0], ground: [0x4a4048, 0xb87850] }, dress(b) { shed(b); } },
@@ -73,8 +75,8 @@ export const themeOf = (id: string) => PLACES[id].th;
 export const place = (id: string) => (): Scenery => {
   const p = PLACES[id], th = p.th, group = new THREE.Group(), horizon = HAZE.value; group.name = id; AIR.wake.value = AIR.rain.value = 0;
   const b: Bags = { firm: new Chunks(26), thin: new Chunks(26), far: new Chunks(70), glow: new Chunks(50), glows: new Glows(), dew: [] }, S = level.solids;
-  const joins = (o: Solid, x: number) => S.some(q => q !== o && q.kind === 'ground' && !q.skin && Math.abs(q.y + q.h - o.y - o.h) < 0.05 && (Math.abs(q.x - x) < 0.05 || Math.abs(q.x + q.w - x) < 0.05));
-  S.forEach((o, i) => { if (o.kind === 'ground') { solid(b, o, th, i + 1.3, joins(o, o.x), joins(o, o.x + o.w)); if (!o.skin && p.grass !== 0) litter(b, o.x, o.x + o.w, o.y + o.h, th, i); } else if (o.kind === 'leaf') { if (p.floor === 'leaf') broad(b, o, th, i); else thinFloor(b, o, p.floor, th, i + 0.7); } });
+  const joins = (o: Solid, x: number) => S.some(q => q !== o && (q.kind === 'ground' || (q.kind === 'slope' && Math.abs((q.up! > 0 ? q.x + q.w : q.x) - x) < 0.05)) && !q.skin && Math.abs(q.y + q.h - o.y - o.h) < 0.05 && (Math.abs(q.x - x) < 0.05 || Math.abs(q.x + q.w - x) < 0.05));
+  S.forEach((o, i) => { if (o.kind === 'ground') { solid(b, o, th, i + 1.3, joins(o, o.x), joins(o, o.x + o.w)); if (!o.skin && p.grass !== 0) litter(b, o.x, o.x + o.w, o.y + o.h, th, i); } else if (o.kind === 'slope') { const top = o.y + o.h, deep = o.h + 0.4, steep = (o.up! * o.h) / o.w, face = (x: number) => clamp(slopeTop(o, x) + (x < o.x ? (x - o.x) * steep : x > o.x + o.w ? (x - o.x - o.w) * steep : 0), o.y - 0.1, top); bank({ ...b, firm: leaning(b.firm, top, deep, o.y, face, steep), thin: leaning(b.thin, top, deep, o.y, face, steep) }, { ...o, x: o.x - 0.6, w: o.w + 1.2, y: o.y - 0.4, h: deep }, th, i + 1.3, true, true); } else if (o.kind === 'leaf') { if (p.floor === 'leaf') broad(b, o, th, i); else thinFloor(b, o, p.floor, th, i + 0.7); } });
   p.dress?.(b, group, p); const k = p.grass ?? 1, x1 = X1();
   if (k > 0) {
     const foot = (x: number) => Math.max(-9, lowAt(x)); meadow(b.thin.at(0), -13, -12.9, foot, [-5, -5], 1, [4, 5], th, 1);

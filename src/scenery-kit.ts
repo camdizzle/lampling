@@ -42,6 +42,12 @@ export class Chunks {
   }
 }
 
+/** Bends whatever is drawn into it: it is drawn level, with its top at `top`, and comes out lying against the face `face(x)` of a slope that stands on `base`. `steep`: how much the face rises in one unit to the right. */
+export function leaning(into: Chunks, top: number, deep: number, base: number, face: (x: number) => number, steep: number): Chunks {
+  const l = Math.hypot(steep, 1), out = new Chunks(into.size, into.uv); out.at = x => {
+    const m = new Mesher(into.uv), to = into.at(x); m.vert = (x, y, z, nx, ny, nz, ...rest) => { const f = face(x), d = top - y, room = Math.max(0.5, f - base + 0.4); to.vert(x, f - (d < 0.5 ? d : 0.5 + ((d - 0.5) * (room - 0.5)) / Math.max(0.1, deep - 0.5)), z, (nx - steep * ny) / l, (ny + steep * nx * 0.2) / l, nz, ...rest); }; return m;
+  }; return out;
+}
 export interface SceneMatOpts extends EnlivenOpts {
   /** Move by the aSway attribute. */ sway?: boolean;
   /** Keep the stored normal on back faces (leaves, blades). */ noFlip?: boolean;

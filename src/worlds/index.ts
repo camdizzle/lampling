@@ -100,7 +100,7 @@ export const worlds: Record<string, World> = {
   // World 3, and its two houses.
   town: { scenery: town, extras: townX }, beds: { scenery: beds, extras: bedsX }, ferry: { scenery: ferry, extras: ferryX }, doors: { scenery: doors, extras: doorsX }, upstairs: { scenery: upstairs, extras: upstairsX }, pears: { scenery: pears, extras: pearsX }, letters: { scenery: letters, extras: lettersX }, market: { scenery: market, extras: marketX }, gorge: { scenery: gorge, extras: gorgeX }, cloaks: { scenery: cloaks, extras: cloaksX }, stairs: { scenery: stairs, extras: stairsX }, fathom: { scenery: fathom, extras: fathomX },
   // World 4.
-  ...Object.fromEntries(['grass', 'dew', 'pots', 'comb', 'roots', 'clocks', 'weather', 'sizes', 'tobias'].map(id => [id, tall(id)])),
+  ...Object.fromEntries(['grass', 'dew', 'pots', 'comb', 'roots', 'clocks', 'weather', 'sizes', 'tobias', /* on no board: levels/tumbling.ts */ 'tumbling'].map(id => [id, tall(id)])),
   // World 5.
   ...Object.fromEntries(['green', 'chute', 'pins', 'mangle', 'winding', 'airers', 'suds', 'geese', 'linen', 'copper', 'burrs', 'skyline', 'flatiron'].map(id => [id, airy(id)])),
   // World 6.
