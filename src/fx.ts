@@ -62,6 +62,10 @@ export class Fx {
     if (e.type === 'respawn') this.burst(x, y + 0.6, 34, 3.4, warm, { life: 0.8 });
     if (e.type === 'tide') { for (let i = 0; i < 30; i++) { const a = (i / 30) * 6.283; this.add(x, y + 1.9, 0, Math.cos(a) * 5, Math.sin(a) * 3.4, Math.sin(a) * 1.5, 1, 0.17, [0xffb0a8, 0xfff0dc, 0xa8ecd0][i % 3], 0, 1.1, 2.2); } }
     if (e.type === 'draw') for (let i = 0; i < 9; i++) this.add(x + (Math.random() - 0.5) * 1.2, y + Math.random() * 0.8, 0.3, (Math.random() - 0.5) * 0.8, 1.2 + Math.random(), 0.2, 0.7, 0.14, 0xfff0dc, 0, 0.8, 1.5);
+    // World 2: sunbeams strike sparks, paper moons tear, a dust devil takes sand along, a shadow is dazzled.
+    const beam = [0xffd23a, 0xff8a2a, 0xfff2b8]; if (e.type === 'ray-hop') this.burst(x, y + 0.1, 5, 1.8, beam, { life: 0.35, size: 0.11, up: 1 }); if (e.type === 'ray-curl') this.burst(x, y + 0.4, 12, 1.4, [0x8f9cff, 0xffd23a], { life: 0.7, size: 0.12, up: 0.6 });
+    if (e.type === 'moon-pop') this.burst(x, y, 22, 4.5, [0x4a63d8, 0xfff2b8, 0xffffff], { life: 0.6, size: 0.15, g: -5 }); if (e.type === 'dazzle') this.burst(x, y + 0.3, 30, 5, [0xffffff, 0xffe08a, 0x6a5ac8], { life: 0.6, size: 0.15 }); if (e.type === 'scowl-lost') this.burst(x, y - 0.4, 10, 1.6, beam, { life: 0.8, size: 0.13, g: -3 });
+    if (e.type === 'twist') for (let i = 0; i < 34; i++) { const a = i * 0.7; this.add(x + Math.cos(a) * 0.8, y + i * 0.06, Math.sin(a) * 0.8, -Math.sin(a) * 4, 3 + Math.random() * 6, Math.cos(a) * 3, 0.8, 0.16, [0xf6cf96, 0xe09a62, 0xffffff][i % 3], -5, 0.8, 1.4); }
     // World 4. What grows sheds dust, what is told its size again gives off a puff of green; seeds, wax, water and one very large sneeze.
     if (e.type === 'shrink' || e.type === 'sprout') { const up = e.type === 'sprout'; for (let i = 0; i < 16; i++) this.add(x + (Math.random() - 0.5) * 2.4, y + (up ? -0.4 : 0.2), 0.5, (Math.random() - 0.5) * 2.5, up ? 2 + Math.random() * 2.5 : 0.6, 0.6, 0.7, 0.15, [0xc9f07a, 0xfff0a0, 0x8fe0a0][i % 3], up ? -3 : 0, 0.9, 1.8); }
     if (e.type === 'pan') this.burst(x, y - 0.3, 8, 1.2, dust, { life: 0.6, g: -5, bright: 0.5, spread: 1.2 });

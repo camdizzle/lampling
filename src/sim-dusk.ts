@@ -16,6 +16,7 @@
 import { level, type Solid, type Spawn } from './level';
 import { HERO, clamp, every, type Emit, type Rule } from './sim-base';
 import { apart, floorBelow } from './sim-airy';
+import { inNight } from './sim-glint';
 import type { Enemy, State } from './sim';
 
 declare module './sim-base' { interface NoonState {
@@ -80,7 +81,7 @@ export function stepDusk(s: State, e: Enemy, sp: Spawn, _i: number, dt: number, 
     const b = glareBeam(e, sp); if (!b || b.aim) return false; for (let k = 0; k <= 10; k++) if (apart(s, b.x0 + (b.x1 - b.x0) * k / 10, b.y0 + (b.y1 - b.y0) * k / 10) < GLARE.r) return true; return false;
   }
   if (sp.kind === 'leaper') {
-    if (!e.alive) return false; const before = leaperAt(e, sp); e.clock = duskTime(e, sp) + dt; const a = leaperAt(e, sp); if (far < 18) { if (a && !before) emit('leap', a.x, a.y); if (before && !a) emit('leap-back', before.x, before.y); } if (!a) { e.y = sp.y; return false; }
+    if (!e.alive) return false; const before = leaperAt(e, sp); e.clock = sp.beat ? s.t + (sp.phase ?? 0) * usual(sp) : duskTime(e, sp) + dt; const a = leaperAt(e, sp); if (far < 18) { if (a && !before) emit('leap', a.x, a.y); if (before && !a) emit('leap-back', before.x, before.y); } if (!a) { e.y = sp.y; return false; }
     e.vx = Math.abs(a.angle) > Math.PI / 2 ? -1 : 1; e.x = a.x; e.y = a.y; const dy = s.y - e.y; if (Math.abs(s.x - e.x) > 0.7 || dy > 0.9 || dy < -HERO.h) return false; const landed = s.dashT <= 0 && s.vy < 0 && dy > 0.3;
     if (landed || s.dashT > 0) { e.alive = false; e.clock = 0; s.canDash = true; if (landed) bounce(s); emit('stomp', e.x, e.y, undefined, landed ? ++s.chain : undefined); return false; } return !s.chain || s.vy <= 0 || dy < 0.3;
   }
@@ -136,16 +137,18 @@ export const SCOWLS: Rule = {
     if (q.mode === 'sleep') { if (s.x > L.x0 && s.x < L.x1 && !s.won) { set('hang'); q.t = K.hang - K.first; q.side = 1; q.x = s.x + K.off + 3; q.y = L.y + 7; emit('scowl-wake', q.x, L.y); } return; }
     if (q.mode === 'gone') { if (q.t < K.leave) q.y += 7 * dt; return; }
     if (s.x > L.x1 || s.won) { set('gone'); emit('scowl-end', q.x, q.y); return; } if (s.x < L.x0 - 6) { set('sleep'); return; }
+    // World 2: who is in the night cannot be seen from the day. It hangs about and waits.
+    const lost = !!L.hides && inNight(s, s.x, s.y + 0.5); if (lost && q.mode === 'aim') { set('hang'); emit('scowl-lost', q.x, q.y); }
     // Over high ground it keeps higher.
     const top = Math.max(L.y, s.noon!.feet + K.above), reach = q.y - s.y;
     if (q.mode === 'dive') {
       const k = Math.min(1, q.t / (K.dive * (s.gentle ? 1.25 : 1))), [x, y] = q.from, [tx, ty] = q.to; q.x = x + 2 * (tx - x) * k; q.y = y - (y - ty) * 4 * k * (1 - k); if (k >= 1) { q.side = q.x < s.x ? -1 : 1; set('hang'); } return;
     }
     q.x += clamp((s.x + q.side * K.off - q.x) * K.lag, -K.top, K.top) * dt; q.y += clamp((top - q.y) * 3, -7, 7) * dt;
-    if (q.mode === 'hang') { if (q.t > K.hang * (s.gentle ? 1.4 : 1) && s.safe <= 0 && reach < 16 && Math.abs(q.x - s.x) < 14) set('aim'); }
+    if (q.mode === 'hang') { if (lost) q.t = Math.min(q.t, K.hang * 0.45); else if (q.t > K.hang * (s.gentle ? 1.4 : 1) && s.safe <= 0 && reach < 16 && Math.abs(q.x - s.x) < 14) set('aim'); }
     else if (q.t > K.aim) { const d = s.x - q.x, way = d < 0 ? -1 : 1; q.from = [q.x, q.y]; q.to = [q.x + way * clamp(Math.abs(d), 3, 10), Math.min(q.y - 1, s.y + 0.55)]; set('dive'); emit('scowl-dive', q.x, q.y); }
   },
-  touch(s) { const q = s.noon!.scowl!; return q.mode !== 'sleep' && q.mode !== 'gone' && s.dashT <= 0 && apart(s, q.x, q.y) < SCOWL.r - 0.08 ? q.x : null; },
+  touch(s) { const q = s.noon!.scowl!; return q.mode !== 'sleep' && q.mode !== 'gone' && s.dashT <= 0 && apart(s, q.x, q.y) < SCOWL.r - 0.08 && !(level.scowl!.hides && inNight(s, s.x, s.y + 0.5)) ? q.x : null; },
   back(s) { const q = s.noon!.scowl!, L = level.scowl!; q.mode = s.x < L.x1 ? 'sleep' : 'gone'; q.t = s.x < L.x1 ? 0 : SCOWL.leave; q.y = L.y + 10; },
   key: s => { const q = s.noon!.scowl!; return q.mode === 'sleep' || q.mode === 'gone' ? q.mode[0] : `${q.mode[0]}${Math.round(q.t * 5)},${Math.round(q.x)},${q.side}`; },
 };

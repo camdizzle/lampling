@@ -21,6 +21,8 @@ row(53, 95, D, { fences: () => [[74, 2.3]] }); ground(70.8, 77.2, D, 38); ground
 // 4. The run home.
 ground(135, 256, 0, 9); gallop(153, 5, 4); ground(256, 258, 9, 18);
 const r = (kind: Spawn['kind'], x: number, y = 0): Spawn => ({ kind, x, y, range: 0, roams: true }), /** To and fro in one place, so that it can be seen from the back of a sheep. */ pace = (kind: Spawn['kind'], x: number, range: number, y = 0): Spawn => ({ kind, x, y, range }), fly = (x: number, y: number, range: number): Spawn => ({ kind: 'drifter', x, y, range });
+/** A paper fish. It comes up once for every two sheep, `phase` says when. */
+const fish = (x: number, phase: number): Spawn => ({ kind: 'leaper', x, y: -6.5, range: 0.8, over: 7.4, every: 12 / WALK, phase, beat: true });
 const pts = (a: [number, number][]) => a.map(([x, y]) => ({ x, y })) as Pt[];
 export const sheep: LevelData = {
   id: 'sheep', name: 'Four Million Sheep', line: 'Everybody has been counting. Here they all are.', world: 2, dashFromStart: true, pool: 9,
@@ -31,13 +33,16 @@ export const sheep: LevelData = {
     ...line(107.5, 111.5, 0.7, 2), ...arc(111.6, 116.4, 1.4, 2.2, 3), ...line(118.4, 121.6, 0.7, 2), ...arc(123.6, 128.4, 1.4, 2.2, 3), ...line(131, 134, 0.7, 2),
     ...line(158, 198, 1.95, 9), ...line(210, 238, 1.95, 7),
   ], relics: pts([[25.2, 5.4], [74, 6], [204, 5.4]]), drums: [], thorns: [], dash: null, waters: [], bubbles: [], winds: [],
-  goal: { x: 250, y: 0 },
-  spawns: [pace('peep', 50, 1.3), fly(85, 4.9, 1.4), pace('peep', 100, 1.3), fly(120, 4.8, 1.2), pace('squint', 142, 0.7), pace('peep', 144.4, 0.6), pace('squint', 146.8, 0.7), r('squint', 182), r('squint', 220)],
+  goal: { x: 250, y: 0 }, /** in front of three in a row */ tumbles: [{ x: 138, y: 0 }],
+  spawns: [pace('peep', 50, 1.3), fly(85, 4.9, 1.4), pace('peep', 100, 1.3), fly(120, 4.8, 1.2), pace('squint', 142, 0.7), pace('peep', 144.4, 0.6), pace('squint', 146.8, 0.7), r('squint', 182), r('squint', 220),
+    // Paper fish: the gorge has no water, so they leap for the light, always between two sheep.
+    fish(64.5, 0.83), fish(82.5, 0.85)],
   signs: [
     { x: -9, y: 0, text: 'Nobody can sleep, so everybody counts. Touch the flower.' },
     { x: 11, y: 0, text: 'Sit down. They know the way.' },
     { x: 54.5, y: 0, text: 'Mind the wool. It is deeper than it looks.' },
     { x: 100, y: 0, text: 'The odd ones jump. The even ones creep.' },
+    { x: 136, y: 0, text: 'A lamp that fell asleep on the way. Give it your light: dash.' },
     { x: 150, y: 0, text: 'They are going home. Get on.' },
     { x: 246, y: 0, text: 'And one more.' },
   ],

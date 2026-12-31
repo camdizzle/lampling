@@ -30,12 +30,15 @@ export const stare: LevelData = {
   spawns: [
     { kind: 'squint', x: 14.6, y: LOW, range: 1.3 }, r('squint', 30.6, BANK), r('squint', 34, BANK), r('squint', 37.4, BANK),
     { kind: 'peep', x: 60, y: 0.4, range: 3 }, /* far enough from the hollow that he is up on the bank before they come */ { kind: 'peep', x: 88, y: BANK, range: 0.7 }, { kind: 'peep', x: 90.6, y: BANK, range: 0.7 }, r('squint', 94, BANK),
+    // Sunbeams in the grass, and between them a paving stone that is none. The second beam lies where the flower's night will put it to bed.
+    { kind: 'ray', x: 79.4, y: BANK, range: 2.4 }, { kind: 'hopper', x: 84.4, y: BANK, range: 1.8 }, { kind: 'ray', x: 97.6, y: BANK, range: 1.8 },
     { kind: 'drifter', x: 132, y: 12, range: 0.5 },
     r('squint', 187.6, CROWN), r('squint', 191, CROWN), r('squint', 194.4, CROWN), r('peep', 203, CROWN), r('peep', 204.6, CROWN),
   ],
   signs: [
     { x: 3, y: LOW, text: 'Go on. Touch it. They never look at anything else.' },
     { x: 16.6, y: LOW, text: 'They bend down to see you. Hop on.' },
+    { x: 76.4, y: BANK, text: 'Stray sunbeams. They only lie down in the dark.' },
     { x: 103, y: BANK, text: 'Go to the edge. Let it find you.' },
   ],
 };

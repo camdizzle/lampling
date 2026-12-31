@@ -20,7 +20,7 @@ export function play(s: State, habit: Habit, late: number, o: { rest?: number; u
     else if (on >= 0) { // on a back
       ridden = on; left = s.ride; const me = back(s, herd[on]); const o0 = level.solids[herd[on]], fast = Math.abs(o0.mx!) / o0.period! > 4;
       if (habit === 'ride' && !fast) x = Math.abs(me.x - s.x) > 0.5 && s.x < me.x ? Math.sign(me.x - s.x) : 0;
-      else { x = 1; const next = seen.some((b, k) => k !== on && b.x - 1.4 > s.x - 0.3 && b.x - 1.4 < me.x + 2.2); const over = (o0.fences ?? []).some(([f]) => me.x > f - 2.8 && me.x < f + 1.9); if (over) x = s.x > me.x + 0.3 ? 0 : 1; if (!next && !over && s.x > me.x + (fast ? 0.7 : 0.9)) hold = 0.42; }
+      else { x = 1; /** a paper fish is up in the gap, or about to be */ const fish = level.spawns.some((p, i) => p.kind === 'leaper' && s.enemies[i].alive && p.x > s.x && p.x - s.x < 6 && s.enemies[i].y > p.y + 0.1); const next = seen.some((b, k) => k !== on && b.x - 1.4 > s.x - 0.3 && b.x - 1.4 < me.x + 2.2); const over = (o0.fences ?? []).some(([f]) => me.x > f - 2.8 && me.x < f + 1.9); if (over) x = s.x > me.x + 0.3 ? 0 : 1; if (!next && !over && s.x > me.x + (fast ? 0.7 : 0.9) && !fish) hold = 0.42; }
     } else if (s.grounded) {
       left = -1; if (ridden >= 0) { r.put++; ridden = -1; }
       const slow = seen.map((b, k) => ({ ...b, k })).filter(b => { const q = level.solids[herd[b.k]]; return b.x > s.x + 0.9 && b.x < s.x + 3.1 && b.y < s.y + 2 && b.y > s.y - 1.2 && (q.lamp === undefined || s.glow[q.lamp] > 0); })[0];

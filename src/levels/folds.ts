@@ -54,11 +54,13 @@ export const folds: LevelData = {
   spawns: [
     walker('peep', 40.4, 0, 0.7), walker('peep', 42.6, 0, 0.7), walker('peep', 44.8, 0, 0.7), walker('squint', 50.5, 0, 0.7),
     walker('drifter', 131, 5.4, 1.6), walker('drifter', 136, 6, 1.4), walker('squint', 157, 12.5, 0.6), walker('squint', 159.4, 12.5, 0.7),
+    // Two nights that got out of their folds, two dummies from the fitting room, and the big press over the way out.
+    { kind: 'shy', x: 74.5, y: 4.4, range: 6 }, { kind: 'shy', x: 192, y: 13.4, range: 5 }, { kind: 'roly', x: 66.6, y: 0, range: 1.6 }, { kind: 'roly', x: 158, y: 3.9, range: 2 }, { kind: 'press', x: 134, y: 5.4, over: 5.4, range: 1 },
     walker('squint', 190, 9, 0.7), walker('peep', 192, 9, 0.5), walker('squint', 194, 9, 0.7), walker('peep', 196, 9, 0.5),
   ],
   signs: [
     { x: 5, y: 0, text: 'Night down, door up.' }, { x: 17.4, y: 0, text: 'Do not stop under the linen.' }, { x: 60, y: 0, text: 'What comes down goes up again. So could you.' },
-    { x: 83, y: 0, text: 'This row was never very steady. Run.' }, { x: 148.2, y: 9, text: 'Upstairs, nothing is put back.' }, { x: 170, y: 9, text: 'Call one down. Then step on it.' },
+    { x: 72.4, y: 0, text: 'One got loose. Look at it, and it is not there.' }, { x: 83, y: 0, text: 'This row was never very steady. Run.' }, { x: 148.2, y: 9, text: 'Upstairs, nothing is put back.' }, { x: 170, y: 9, text: 'Call one down. Then step on it.' },
     ...ARENA_SIGNS,
   ],
 };

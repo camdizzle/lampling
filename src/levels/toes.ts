@@ -42,12 +42,13 @@ export const toes: LevelData = {
     ...pts([[169.2, 1.6], [170.4, -2], [172.6, -4.4]]), ...line(179.4, 182.6, -4.6, 3), ...pts([[186.6, 1.6]]), ...line(194, 197, 0.9, 2), ...line(202.3, 203.7, 1.5, 3), ...line(212.8, 214.2, 1.5, 3), ...line(230.3, 231.7, 1.5, 3), ...line(235, 241, 0.9, 3),
   ],
   relics: pts([[65, 0.8], [177.6, -3.2], [208.7, 3.7]]), drums: [], thorns: [], dash: null, waters: [], bubbles: [], winds: [],
-  goal: { x: 248.6, y: 0 }, spawns,
+  goal: { x: 248.6, y: 0 }, spawns, /** each has a shadow in its way, and a row of walkers behind that */ tumbles: [{ x: 93, y: 0 }, { x: 131.5, y: 0 }],
   signs: [
     { x: 12.9, y: 0, text: 'No light, no shadow.' },
     { x: 24, y: 0, text: 'Mind its toes. No, do not. Stand on them.' },
     { x: 43, y: 0, text: 'It can only reach where the hedge is dark.' },
-    { x: 128.5, y: 0, text: 'That gate is a long way off. Stand a little longer.' },
+    { x: 90.6, y: 0, text: 'A lamp asleep. Dash, and it goes ahead of you.' },
+    { x: 128.5, y: 0, text: 'That gate is a long way off. Stand a little longer, or send a light.' },
     { x: 218, y: 0, text: 'This one has waited for evening the longest. Hold it, then run.' },
   ],
 };

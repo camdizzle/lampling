@@ -51,7 +51,7 @@ export function play(k: Kind): Tale {
     }
     // Creatures come first: on to the plain ones, through the prickly ones, or over them.
     for (let i = 0; i < s.enemies.length; i++) {
-      const e = old.enemies[i], sp = L.spawns[i]; if (!e.alive || !s.enemies[i].alive || sp.kind === 'drifter' || Math.abs(e.y - s.y) > 1.6) continue; const ahead = e.x + e.vx * (e.roam > 0.4 ? 3 : 0) * k.late - s.x, sharp = sp.sharp && !inPool(old, e.x, e.y);
+      const e = old.enemies[i], sp = L.spawns[i]; if (!e.alive || !s.enemies[i].alive || sp.kind === 'drifter' || Math.abs(e.y - s.y) > 1.6) continue; const ahead = e.x + e.vx * (e.roam > 0.4 ? 3 : 0) * k.late - s.x, night = inPool(old, e.x, e.y), sharp = (sp.sharp || sp.kind === 'ray') && !night; if (sp.kind === 'ray' && night) continue; // a sunbeam that lies down is nothing to him
       if (Math.abs(ahead) > 5 || !s.grounded && !(sharp && !k.walks)) { if (!s.grounded && !sharp && Math.abs(ahead) < 2.2 && s.vy < 2) { x = Math.abs(ahead) < 0.2 ? 0 : Math.sign(ahead); hold = Math.max(hold, 2); } continue; }
       if (sharp && !k.walks) { if (Math.abs(ahead) < 2.9 && dash <= 0) { x = Math.sign(ahead); d = true; dash = 60; } }
       else if (sharp) { if (Math.abs(ahead) < 2.6) { x = Math.sign(ahead); press(50); } else x = 0; }

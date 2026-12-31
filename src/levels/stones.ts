@@ -40,10 +40,12 @@ export const stones: LevelData = {
   ],
   // At the boat's bow when it has arrived; under the snail; on its chimney when it has arrived.
   relics: pts([[112.8, DECK + 3.4], [187, 5.3], [194.6, 12.1]]), drums: [], thorns: [], dash: null, waters: [], bubbles: [], winds: [],
-  goal: { x: 230, y: CLIFF },
+  goal: { x: 230, y: CLIFF }, /** in front of five in a row */ tumbles: [{ x: 113.6, y: MID }],
   spawns: [r('peep', 50, LEDGE), r('peep', 52.4, LEDGE), /* paces outside the pool, so that its point is up */ { kind: 'squint', x: 66, y: LEDGE, range: 0.8, sharp: true }, r('squint', 95, MID), r('squint', 98.4, MID),
     r('squint', 117.6, MID), r('squint', 121, MID), r('squint', 124.4, MID), r('peep', 127.3, MID), r('peep', 129.7, MID), { kind: 'drifter', x: 143.7, y: MID + 6, range: 2 },
-    r('squint', 187, 0, true), r('peep', 190, 0), r('squint', 193, 0, true)],
+    r('squint', 187, 0, true), r('peep', 190, 0), r('squint', 193, 0, true),
+    // Sunbeams, the first one half in the flower's night; and a stone that has remembered something else.
+    { kind: 'ray', x: 16, y: 0, range: 2 }, { kind: 'ray', x: 109, y: MID, range: 1.2 }, { kind: 'hopper', x: 45, y: LEDGE, range: 2 }],
   signs: [
     { x: 3, y: 0, text: 'Every stone here has been something.' },
     { x: 18.6, y: 0, text: 'Touch them all. They are trying to remember.' },
