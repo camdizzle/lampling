@@ -105,7 +105,7 @@ it('wherever one can come to rest, day or night, there is a way on to the bell',
 }, 120000);
 
 it('the walkers: three on the long roof, three between the third post and the wide gap, none within reach of the bell', () => {
-  const w = level.spawns.filter(e => e.kind === 'squint' || e.kind === 'peep'); expect(w.filter(e => e.x > 71 && e.x < 80 && e.y === 7.2).length).toBe(3); expect(w.filter(e => e.x > 105 && e.x < 150).length).toBe(3);
+  const w = level.spawns.filter(e => e.kind === 'squint' || e.kind === 'peep' || e.kind === 'curler'); expect(w.filter(e => e.x > 71 && e.x < 80 && e.y === 7.2).length).toBe(3); expect(w.filter(e => e.x > 105 && e.x < 150).length).toBe(3);
   for (const e of w) { expect(level.goal.x - e.x).toBeGreaterThan(40); for (const g of level.gates!) expect(e.y === 0 && e.x > g.x && e.x < g.x + g.w, JSON.stringify(e)).toBe(false); }
 });
 it('no walker ever stands on open water, whoever wakes it and from wherever', () => {

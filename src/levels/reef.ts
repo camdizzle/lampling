@@ -16,7 +16,7 @@ ground(30, 57.6, 0, 9); shoal(1, 42, 45, 0, 9); fan(1, 0.6, 36.6, 39.6, 8.8); fa
 ground(57.6, 85, 8, 17); fan(2, 0.3, 69, 72, 10.8); fan(2, 0.6, 65.2, 67.8, 13); ground(58.4, 64, 14, 1);
 fan(3, 1.2, 77.4, 80.4, 10.8); fan(3, 1.5, 81.2, 84.2, 13.2); ground(85, 90, 15, 24);
 // 4. The great shell: three turns down to the flower at its heart, and the same turns back up on two shoals.
-ground(90, 104, 0, 9); ground(90, 99, 10, 1); ground(95, 104, 5, 1); shoal(4, 91, 94, 0, 8); shoal(4, 100.4, 103.4, 5, 18); ground(104, 111, 17, 26);
+ground(90, 104, 0, 9); ground(90, 99, 10, 1); ground(95, 104, 5, 1); /** grown shut */ bramble(98, 5, 4); shoal(4, 91, 94, 0, 8); shoal(4, 100.4, 103.4, 5, 18); ground(104, 111, 17, 26);
 // 5. The islets, on two heights: fans unroll ahead of a runner, a shoal lifts him back over his own path, and a longer wave runs out above it. The last flower also opens a way down to the Old Flame, in a hollow under the first islet that can only be entered from below, so nobody falls into it by chance. One more islet halfway along the long wave gives a post and a flower of its own.
 fan(5, 0.2, 113.8, 116.8, 17.4); fan(5, 0.5, 119.4, 122.4, 17.8); ground(124.8, 130.8, 17, 1.2); ground(124.8, 125.7, 15.8, 1.8); ground(129.5, 130.8, 15.8, 1.8);
 fan(6, 0.2, 132.8, 135.8, 17.6); fan(6, 0.5, 138.2, 141.2, 18.2); ground(143.8, 149, 18.6, 2.2);
@@ -53,13 +53,13 @@ export const reef: LevelData = {
   // In groups of one to three with a rest after each. Four sleep when a flower opens; the ones that `roam` get up and come.
   spawns: [
     { kind: 'squint', x: 17.6, y: 0, range: 0, roams: true },
-    { kind: 'squint', x: 38, y: 0, range: 1.6, wake: 1 }, { kind: 'squint', x: 49, y: 0, range: 2 }, { kind: 'drifter', x: 51.1, y: 6.5, range: 0.3 },
+    { kind: 'squint', x: 38, y: 0, range: 1.6, wake: 1 }, { kind: 'roly', x: 49, y: 0, range: 2 }, { kind: 'drifter', x: 51.1, y: 6.5, range: 0.3 },
     // Spaced so that a bounce off one comes down on the next, and the last leaves you at the flower.
     { kind: 'squint', x: 70.4, y: 8, range: 0, roams: true }, { kind: 'squint', x: 73.8, y: 8, range: 0, roams: true }, { kind: 'squint', x: 77.2, y: 8, range: 0, roams: true },
     { kind: 'squint', x: 82, y: 8, range: 1.6, wake: 2 }, { kind: 'squint', x: 62, y: 14, range: 0.9 },
     // Nobody inside the shell: its shelves are short and entered by falling, so any creature there hits whoever lands. Its thorns are enough.
     { kind: 'squint', x: 147.6, y: 18.6, range: 0.9, wake: 7 }, { kind: 'drifter', x: 125.8, y: 23.5, range: 0.5 },
-    { kind: 'squint', x: 189.6, y: 19.8, range: 0, roams: true }, { kind: 'squint', x: 192.8, y: 19.8, range: 1.4, wake: 9 }, { kind: 'squint', x: 197, y: 19.8, range: 2 },
+    { kind: 'squint', x: 189.6, y: 19.8, range: 0, roams: true }, { kind: 'squint', x: 192.8, y: 19.8, range: 1.4, wake: 9 }, { kind: 'roly', x: 197, y: 19.8, range: 2 }, { kind: 'roly', x: 26, y: 6, range: 1.6 },
     { kind: 'drifter', x: 180.1, y: 34.3, range: 0.3 }, { kind: 'squint', x: 199.6, y: 35.4, range: 0, roams: true }, { kind: 'squint', x: 203, y: 35.4, range: 0, roams: true },
   ] as Spawn[],
   signs: [
@@ -67,7 +67,7 @@ export const reef: LevelData = {
     { x: 10.4, y: 0, text: 'Nightcaps walk in their sleep. Hop on.' },
     { x: 40, y: 0, text: 'Shoals swim up. Step in and be carried.' },
     { x: 79, y: 8, text: 'The root runs back. Climb the fans behind you.' },
-    { x: 88, y: 15, text: 'The shell winds down. Its flower is at the bottom.' },
+    { x: 88, y: 15, text: 'The shell winds down and is grown shut. Its flower is below.' },
     { x: 109, y: 17, text: 'Hop from fan to fan. The next one is already opening.' },
     { x: 145, y: 18.6, text: 'This shoal swims back over your own path. Ride it.' },
     { x: 115, y: 27, text: 'Fans open far below, by the Old Flame. The long run is ahead.' },

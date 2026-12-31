@@ -19,6 +19,7 @@ import { stepPipes } from './sim-organ';
 import { calmDusk, isDuskKind, stepDusk } from './sim-dusk';
 import { calmReed, isReed, stepReed } from './sim-reed';
 import { isRoly, stepRoly } from './sim-roly';
+import { calmGlint, isGlint, stepGlint } from './sim-glint';
 import { CREEP, beltOf, grip, heightOf, pressedDown } from './sim-frost';
 import { breathless, cloneKit, kitAct, kitAfter, kitAir, kitBack, kitBefore, newKit, paceOf, shaded, sizeOf, type Ground, type KitStart, type KitState } from './sim-kit';
 import { goesOn, newTumbles, onSlopes, paceUp, slide, slideInto, slopeTop, slopesOf, stepTumbles, wakes, type Lay, type Tumble } from './sim-roll';
@@ -62,6 +63,7 @@ export type GameEvent = { type: HouseEvent | 'jump' | 'land' | 'dash' | 'bloom' 
   /** The bees: they begin, cell `n` is danced, he steps on the right one (`n`), on a wrong one, they fly at him, a round is done, the end */ | 'dance-wake' | 'dance-cell' | 'dance-step' | 'dance-wrong' | 'swarm' | 'dance-round' | 'dance-done'
   /** The weather house: rain, sun, a drop or a ray is coming, strikes; bud `n` has drunk, is open; they meet */ | 'weather-wake' | 'rain' | 'sun' | 'omen' | 'strike' | 'bud-wet' | 'bud-open' | 'weather-done'
   /** A little wooden man falls over, is up again */ | 'roly-down' | 'roly-up'
+  /** World 2 (sim-glint.ts). A sunbeam hops, curls up in the night; a paper moon is thrown, caught, breaks; a dust devil has him; the sun has lost sight of him; a lamp dazzles shadow `i` */ | 'ray-hop' | 'ray-curl' | 'moon-off' | 'moon-back' | 'moon-pop' | 'twist' | 'scowl-lost' | 'dazzle'
   /** Tall Tobias: he is near, a clock tickles him, he breathes in, sneezes, is still again, opens his eyes */ | 'tobias-near' | 'tickle' | 'inhale-nose' | 'sneeze' | 'sniff' | 'tobias-wakes'
   /** The white parcel lets him through, and he is behind the scenery; he is back in front; he is through a hidden door. */ | 'behind' | 'front' | 'secret'
   /** World 5 (sim-airy.ts). A peg takes aim, snaps, is giddy; soap is thrown, bursts; a towel comes down; somebody falls out of his thimble; a burr is dropped, is trodden on; a kite spits; a scald leaps; a reel is shot, is out; an iron plate shakes, is down */ | 'snap-aim' | 'snap' | 'giddy' | 'toss' | 'soap-pop' | 'flop' | 'bumped' | 'burr-drop' | 'burr-out' | 'spit' | 'scald' | 'reel' | 'reel-out' | 'press-shake' | 'press-down'
@@ -209,7 +211,7 @@ function respawn(s: State) {
   const py = p.y + aloft(p, s.t);
   Object.assign(s, { x: p.x, y: py, vx: 0, vy: 0, grounded: true, ride: -1, foot: -1, hill: -1, dashT: 0, canDash: true, safe: 1.5, stun: 0.25, jumping: false, wet: false, bob: 0, breath: TUNE.breath, side: 0, peak: py, chain: 0, slide: false }); if (s.tumbles) s.tumbles = newTumbles();
   level.spawns.forEach((sp, i) => { if (sp.roams && s.enemies[i].alive) goHome(s, s.enemies[i], sp); });
-  s.enemies.forEach((e, i) => { calmAiry(e, level.spawns[i]); calmCold(e, level.spawns[i]); calmReed(e, level.spawns[i]); calmDusk(e, level.spawns[i]); if (e.down) e.down = 0; if (level.spawns[i].kind === 'shade') e.roam = e.held = e.stood = 0; });
+  s.enemies.forEach((e, i) => { calmAiry(e, level.spawns[i]); calmCold(e, level.spawns[i]); calmReed(e, level.spawns[i]); calmDusk(e, level.spawns[i]); calmGlint(e, level.spawns[i]); if (e.down) e.down = 0; if (level.spawns[i].kind === 'shade') e.roam = e.held = e.stood = 0; });
   if (s.hp <= 0) { s.hp = 3; if (s.boss && s.boss.mode !== 'calm') s.boss = newBoss(); if (s.vigil && s.vigil.mode !== 'calm') s.vigil = { ...newVigil(), /** gentle: the suns already down stay down */ hp: s.gentle ? s.vigil.hp : 3 }; if (s.tallow && s.tallow.hp > 0) s.tallow = newTallow(s.gentle ? s.tallow.hp : 3); if (s.folderol && s.folderol.mode !== 'calm') s.folderol = newFolderol(s.gentle ? s.folderol.hp : 3); }
   s.sunk.fill(0); if (s.noon) noonBack(s, out);
   if (s.roll) s.roll = nightAtStop(Math.max(0, level.roll!.stops.findIndex(x => x > s.x)));
@@ -427,6 +429,7 @@ export function step(s: State, inp: Input) {
     if (isReed(sp)) { if (stepReed(s, e, sp, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
     if (isDuskKind(sp)) { if (stepDusk(s, e, sp, i, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
     if (isRoly(sp)) { if (stepRoly(s, e, sp, DT, (type, x, y) => emit(s, type, x, y, i))) hurt(s, e.x); continue; }
+    if (isGlint(sp)) { if (stepGlint(s, e, sp, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
     if (s.roll) nod(s, e); const nap = napping(s, e); if (nap) e.roam = 0; else if (sp.roams) roam(s, e, sp, i);
     if (!e.alive || !sp.roams && Math.abs(sp.x - s.x) > 26) continue;
     if (sp.roams) { /* has walked already */ }

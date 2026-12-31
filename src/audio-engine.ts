@@ -19,6 +19,7 @@ import { FALL_SOUNDS, fallEffect } from './audio-fall';
 import { SORTING_SOUNDS, sortingEffect, stamperEffect } from './audio-sorting';
 import { HAULER_SOUNDS, haulerEffect } from './audio-hauler';
 import { cycle, fuse } from './audio-tallow';
+import { GLINT_SOUNDS, glintEffect } from './audio-noon-more';
 import { HOURS_SOUNDS, NOON_SOUNDS, noonEffect, type Kit } from './audio-noon-fx';
 import { Bank, WINDS, hz, impulseIn, type NoiseName, type TineName, type Want, type WindName } from './audio-synth';
 import { spread } from './audio-score';
@@ -179,7 +180,7 @@ export class Engine {
       const p: Mood = { ...mood, progress: whole ? 1 : this.progress, ...(whole ? { places: BOARD_MUSIC[d.name]?.places } : null), ...m, bar };
       d.score.play(hands, s, 0, { ...p, chord: this.chords(d, p)[bar], bright: d.bright, step: d.len, on: whole ? all : now });
     }
-    if (whole && LANDS_TWO[d.name]) NOON_SOUNDS.forEach(add); if (whole && LANDS_THREE[d.name]) NIGHT_SOUNDS.forEach(add); if (whole && LANDS_FOUR[d.name]) TALL_SOUNDS.forEach(add); if (whole && LANDS_FIVE[d.name]) AIRY_SOUNDS.forEach(add); if (whole && LANDS_SIX[d.name]) COLD_SOUNDS.forEach(add); if (whole && LANDS_SEVEN[d.name]) PIPED_SOUNDS.forEach(add);
+    if (whole && LANDS_TWO[d.name]) [...NOON_SOUNDS, ...GLINT_SOUNDS].forEach(add); if (whole && LANDS_THREE[d.name]) NIGHT_SOUNDS.forEach(add); if (whole && LANDS_FOUR[d.name]) TALL_SOUNDS.forEach(add); if (whole && LANDS_FIVE[d.name]) AIRY_SOUNDS.forEach(add); if (whole && LANDS_SIX[d.name]) COLD_SOUNDS.forEach(add); if (whole && LANDS_SEVEN[d.name]) PIPED_SOUNDS.forEach(add);
     if (whole && OWN[d.name]) OWN[d.name].sounds.forEach(add); else if (whole && BOARD_MUSIC[d.name]) BOARD_MUSIC[d.name].sounds.forEach(add); else if (whole && d.name in HOUSE_SCORES) [...HOUSE_SOUNDS, ...houseSounds(d.name)].forEach(add); else if (whole && d.score.live) { NOON_SOUNDS.forEach(add); if (d.name === 'hours') HOURS_SOUNDS.forEach(add); }
     return out;
   }
@@ -550,6 +551,7 @@ export class Engine {
     if (kitEffect(this.kit, type, t, row)) return;
     if (OWN[this.current.name]) { const far = x === undefined ? 0 : (x - (this.land?.x ?? x)) / HILL.hear; if (far) this.bus = this.aside(far); const all = OWN[this.current.name].effect(this.kit, type, t, row, Math.abs(far), index); this.bus = null; if (all) return; }
     if (world === 2 && noonEffect(this.kit, type as GameEvent['type'], t, index, row)) return;
+    if (world === 2 && glintEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
     if (world === 3 && nightEffect(this.kit, type, t, row, index)) return;
     if (world === 4 && tallEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
     if (world === 5 && airyEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;

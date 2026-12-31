@@ -20,7 +20,7 @@ const sheep: Solid = { kind: 'flock', x: 0, y: -0.6, w: 2.8, h: 0.6 };
 
 describe('what moves in World 2', () => {
   it('is null where there is nothing of it, and is there in the five new places', () => {
-    for (const [i, l] of levels.entries()) { useLevel(i); const own = l.rush || l.world === 3 || l.solids.some(o => ['gazer', 'flock', 'bolt', 'hatch', 'star'].includes(o.kind)); expect(!!newNoon(), l.id).toBe(!!own); }
+    for (const [i, l] of levels.entries()) { useLevel(i); const own = l.rush || l.scowl || l.sweep || l.world === 3 || l.solids.some(o => ['gazer', 'flock', 'bolt', 'hatch', 'star'].includes(o.kind)); expect(!!newNoon(), l.id).toBe(!!own); }
     for (const id of ['stare', 'sheep', 'folds', 'stones']) { useLevel(levels.findIndex(l => l.id === id)); expect(create().noon, id).not.toBeNull(); }
   });
   it('carries him far beyond its own place in the level data, over nothing at all', () => {

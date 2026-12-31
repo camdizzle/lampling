@@ -62,7 +62,7 @@ export const flats: LevelData = {
   // Sleepwalkers doze a little more than 11 from the post before them, so that nobody who waits there is walked into. Whoever is awake from 105 to 134 lies down when the flower beside its beat opens: one
   // meeting, then quiet to look at the pools.
   spawns: [
-    { kind: 'squint', x: 34.4, y: 0, range: 0.9 }, { kind: 'squint', x: 53.4, y: 0, range: 1.6 }, { kind: 'drifter', x: 54, y: 3.4, range: 1.4 }, { kind: 'squint', x: 110.6, y: 0, range: 1.3, wake: 9 }, { kind: 'squint', x: 76.7, y: 7.2, range: 0, roams: true },
+    { kind: 'squint', x: 34.4, y: 0, range: 0.9 }, { kind: 'curler', x: 54.4, y: 0, range: 1 }, { kind: 'drifter', x: 54, y: 3.4, range: 1.4 }, { kind: 'curler', x: 113.5, y: 0, range: 0.6, wake: 9 }, { kind: 'squint', x: 76.7, y: 7.2, range: 0, roams: true },
     { kind: 'skimmer', x: 75, y: 0, range: 4 }, { kind: 'skimmer', x: 90, y: 0, range: 4 }, { kind: 'skimmer', x: 100.9, y: 0, range: 4 }, { kind: 'peep', x: 116.5, y: 0, range: 0, roams: true, wake: 9 },
     /* the other two of three on the long roof. They notice a runner one after the other and end up 1.5 apart, which is how far they walk during one small bounce */ { kind: 'squint', x: 78.18, y: 7.2, range: 0, roams: true }, { kind: 'squint', x: 79.65, y: 7.2, range: 0, roams: true },
     { kind: 'squint', x: 131, y: 7.2, range: 1, wake: 11 },

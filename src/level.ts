@@ -137,13 +137,14 @@ export type CreatureKind = 'snuffer' | 'moth' | 'skater' | 'kitefish' | 'ticker'
   /** World 6: see the head of sim-cold.ts. */ | 'seal' | 'mole' | 'bowler' | 'shy' | 'slab' | 'jet'
   /** World 7: see the head of sim-reed.ts. */ | 'reed' | 'spitter'
   /** World 8: see the head of sim-dusk.ts. */ | 'glare' | 'hotfoot' | 'rocket' | 'leaper'
-  /** World 4: a little wooden man with a round foot (sim-roly.ts). Landed on or dashed he falls over, and after a while he is up again. */ | 'roly';
+  /** World 4: a little wooden man with a round foot (sim-roly.ts). Landed on or dashed he falls over, and after a while he is up again. */ | 'roly'
+  /** World 2: see the head of sim-glint.ts. */ | 'ray' | 'curler' | 'twister';
 export interface Spawn { kind: CreatureKind; x: number; y: number; range: number; /** falls asleep when this flower wakes */ wake?: number;
   /** A sleepwalker (squint, peep, snuffer): dozes at (x, y), which must be the top of `ground` or a `leaf`, until the hero comes within 11 units and roughly level, starts up for 0.4 s, then walks towards
    * the side he was on. It never turns to follow him, only at a wall, thorns, a pool or a ledge. 'drops': where there is floor up to 6 below a ledge, it floats down and walks on. `range` is not used. */ roams?: true | 'drops';
   /** squint: its parasol has a long point, held up. Landing on it hurts, a dash does not mind; in a pool of night it is shut. */ sharp?: true;
   /** shade: its bush stands on a cart that rolls `way` to each side of x, there and back in so many seconds. */ cart?: [way: number, seconds: number];
-  /** spoon: seconds between two leaps, and how high; `range` is half its leap. */ every?: number; over?: number; /** spoon, swing: where in its time it begins, 0 to 1 */ phase?: number;
+  /** spoon: seconds between two leaps, and how high; `range` is half its leap. */ every?: number; /** a leaper that keeps time with the land, whatever else happens */ beat?: true; over?: number; /** spoon, swing: where in its time it begins, 0 to 1 */ phase?: number;
   /** swing: the length of its rope, and how far it swings, in radians. `hangs`: the `tow` (number in `solids`) whose lurch sets it going. */ cord?: number; swing?: number; hangs?: number;
   /** sleeve, steam: from the ceiling. */ down?: true; /** gun: 1 shoots to the right, -1 to the left. */ way?: number;
   /** World 4: so many times the usual size. Landed on, it throws him higher. */ big?: number; /** while this flower is awake it is as small as the others */ shrinks?: number }
@@ -185,11 +186,11 @@ export interface LevelData {
   /** World 4. The cells the bees dance on (sim-dance.ts). The two pads of the weather house and its three pots (sim-weather.ts). The three dandelion clocks under Tall Tobias's nose, and the hairs one may hide behind (sim-sneeze.ts). */
   dance?: Pt[]; weather?: { rain: Pt; sun: Pt; pots: Pt[] }; sneeze?: { clocks: Pt[]; hides: number[] };
   /** World 5. The picture goes on by itself from x0 to x1 (sim-sweep.ts); `up`: how high its floor lies when its left edge is at x; `slow`: from this left edge on, that speed. The keeper of the strongholds (sim-starch.ts), and the mistress of the airship (sim-flatly.ts). */
-  sweep?: { x0: number; x1: number; speed: number; up?: [x: number, y: number][]; slow?: [x: number, speed: number][] }; starch?: 'walks' | 'flies'; flatly?: true; /** World 6: Pip Rime on his ball (sim-pip.ts). */ pip?: true;
+  sweep?: { x0: number; x1: number; speed: number; up?: [x: number, y: number][]; slow?: [x: number, speed: number][]; loose?: true }; starch?: 'walks' | 'flies'; flatly?: true; /** World 6: Pip Rime on his ball (sim-pip.ts). */ pip?: true;
   /** World 7. Pipes that he goes in at and comes out of, lights that nothing can touch him in, and stops to pull (sim-organ.ts). Maestro Bombard, and the three mouths in his floor (sim-bombard.ts). */
   pipes?: Pipe[]; brights?: Pt[]; stops?: Pt[]; bombard?: { mouths: number[] };
   /** World 8. Between x0 and x1 the black sun keeps above him and dives (sim-dusk.ts). Father Douse, the storeys of his house from the top down (sim-douse.ts). */
-  scowl?: { x0: number; x1: number; y: number }; douse?: { floors: number[] };
+  scowl?: { x0: number; x1: number; y: number; /** World 2: it does not see him while he is in the night */ hides?: true }; douse?: { floors: number[] };
   /** Pools you fall through to the other side of the mirror. */ gates?: Gate[];
   /** A bonus house (levels/houses.ts, sim-house.ts), which one of its versions, and the part of it that should be in the picture. */ house?: HouseKind; turn?: number; /** what is in the chest, if it is no hook */ prize?: Prize; view?: { x0: number; x1: number; y0: number; y1: number; /** how steeply the camera looks down, in degrees; without it, hardly at all */ tilt?: number; /** at least this high it also shows whatever is `follow` above his feet */ follow?: number };
   /** Heaps of stones (`star`): once the last of a heap is lit, all rise by their `mx`, `my`, then travel by `dx`, `dy` in `secs`, and lie down again `stay` seconds after they were lit; 0: never. */ heaps?: { stay: number; dx?: number; dy?: number; secs?: number }[];

@@ -53,8 +53,10 @@ export function walk(w: Walker, limit = 240) {
         else if (back === i && Math.abs(d) > 0.4) x = Math.sign(d);
         if (Math.abs(d) < 0.5 && s.grounded) { if (on !== i || t - stuck > 6) { on = i; stood = 0; } back = -1; if (stood < (gate >= 0 ? w.gate : w.stand) + more) { x = 0; stood += DT; stuck = t; } }
       });
+      // A sleeping lamp that he pushes along may lie between him and it.
+      const lamp = s.tumbles?.some(q => q.x > s.x && q.x - s.x < 1.2 && Math.abs(q.y - s.y) < 1);
       // A gate that is shut: back to the toes it hangs on, and longer this time.
-      level.solids.forEach((o, i) => { if (o.kind === 'hatch' && !isGone(s, i) && o.x - s.x > 0 && o.x - s.x < 0.5 && back < 0) { back = o.held!; more = Math.min(1, more + 0.35); on = -1; shut++; } });
+      level.solids.forEach((o, i) => { if (o.kind === 'hatch' && !isGone(s, i) && o.x - s.x > 0 && o.x - s.x < (lamp ? 1.8 : 0.5) && back < 0) { back = o.held!; more = Math.min(1, more + 0.35); on = -1; shut++; } });
     }
     // Low walls and creatures are jumped, whenever they are near enough.
     const wall = level.solids.some((o, i) => o.kind === 'ground' && !isGone(s, i) && o.x > s.x && o.x - s.x < 1.3 && o.y < s.y + 0.9 && o.y + o.h > s.y + 0.25 && o.y + o.h < s.y + 2.5);

@@ -24,7 +24,7 @@ ferry(57.8, 24, 4, 16, 4, 9); feather(4, 61.9, 64.2, 24.6, 0.3); leaf(65.6, 68.2
 // 4. The tail walk: quills over open sky.
 ground(79.2, 86.4, 28, 1.2); feather(5, 90.4, 93, 29.4, 0.4);
 ground(97.4, 106, 30, 1.2); feather(6, 107.4, 110.6, 32.2, 0.4);
-ground(112.6, 120.2, 34.6, 1.2); feather(6, 122.6, 125.6, 34.4, 0.8);
+ground(112.6, 120.2, 34.6, 1.2); leaf(122.6, 125.6, 34.4);
 feather(6, 102.4, 104.8, 34.8, 0.6); ground(92, 100.4, 37, 1.2);
 ground(131.6, 138, 30.8, 1.2); feather(7, 139.8, 142.6, 32.9, 0.4); crumble(134.8, 137.2, 35.5);
 // 5. The bank, and the floor where he lays his head.
@@ -46,18 +46,20 @@ export const legs: LevelData = {
   ],
   relics: pts([[31.4, 22], [94.2, 38], [134.4, 38.3]]),
   drums: [], thorns: [], dash: null, waters: [], bubbles: [], winds: [],
-  goal: { x: 161, y: 34 }, boss: { who: 'vigil', x0: 150, x1: 172, y: 34, lamps: [], flowers: [8, 9, 10] },
+  goal: { x: 161, y: 34 }, /** the tail swings: whoever is on it goes along */ sweep: { x0: 78.5, x1: 146, speed: 2.4, slow: [[86, 0.9], [98, 2.2]], loose: true, up: [[78.5, 25], [96, 27], [108, 30], [126, 29.5]] }, boss: { who: 'vigil', x0: 150, x1: 172, y: 34, lamps: [], flowers: [8, 9, 10] },
   spawns: [
     { kind: 'squint', x: 30, y: 6.8, range: 1.2 }, { kind: 'peep', x: 35.8, y: 6, range: 1 }, { kind: 'squint', x: 52, y: 6, range: 2, wake: 1 }, { kind: 'peep', x: 47, y: 12, range: 1, wake: 2 },
     { kind: 'drifter', x: 47.4, y: 24.4, range: 1.2 }, { kind: 'drifter', x: 88.4, y: 33.6, range: 1 }, { kind: 'peep', x: 103.8, y: 30, range: 1.2, wake: 6 },
     { kind: 'peep', x: 117.2, y: 34.6, range: 1.2 }, { kind: 'drifter', x: 28.4, y: 22.4, range: 0.8 }, { kind: 'peep', x: 136, y: 30.8, range: 0.8, wake: 7 },
+    // Hollow quills that puff out sunflower seeds.
+    { kind: 'gun', x: 97.9, y: 31, range: 10, way: -1, every: 3 }, { kind: 'gun', x: 145.3, y: 35, range: 11, way: -1, every: 3.2 },
   ] as Spawn[],
   signs: [
     { x: 9.6, y: 0, text: 'Night wears off up here. Touch the flower to wake it again.' },
     { x: 40.6, y: 6, text: 'Climb. If you slip, you land one floor down.' },
     { x: 55, y: 24, text: 'This step moves on its own. Go and meet it at the ribbon.' },
-    { x: 82, y: 28, text: 'Wake the flower, then go before the feathers fold.' },
-    { x: 100, y: 30, text: 'One flower for the next two gaps. Do not stop between.' },
+    { x: 82, y: 28, text: 'The tail swings, and will not wait. Wake the flower and go.' },
+    { x: 100, y: 30, text: 'Wake it, and up. The tail is still swinging.' },
     { x: 148.6, y: 34, text: 'Wake all three flowers. When he yawns, sit beside him.' },
   ],
 };

@@ -15,7 +15,7 @@ it('has the parts a world 2 level needs', () => {
   expect(l.world).toBe(2); expect(l.dashFromStart).toBe(true); expect(l.start).toEqual({ x: 0, y: 0 }); expect(l.gates).toBeUndefined(); expect(l.fade).toBeUndefined();
   for (const [n, min, max] of [[l.blooms.length, 9, 14], [l.posts.length, 5, 9], [l.motes.length, 45, 75], [l.relics.length, 3, 3], [l.spawns.length, 14, 20]]) { expect(n).toBeGreaterThanOrEqual(min); expect(n).toBeLessThanOrEqual(max); }
   for (const o of l.solids) { expect(o.x).toBeGreaterThanOrEqual(-14); expect(o.x + o.w).toBeLessThanOrEqual(210); expect(o.y).toBeGreaterThanOrEqual(-10); expect(top(o)).toBeLessThanOrEqual(45); }
-  for (const s of l.spawns) expect(['squint', 'drifter']).toContain(s.kind);
+  for (const s of l.spawns) expect(['squint', 'drifter', 'roly']).toContain(s.kind);
   for (const s of l.signs) { expect(s.text.length).toBeLessThanOrEqual(62); expect(s.text).not.toMatch(/[–—]/); }
 });
 

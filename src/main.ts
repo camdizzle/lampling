@@ -256,7 +256,7 @@ function handle(e: GameEvent) {
   // World 3's three encounters: each has its piece from the first sign of it to its end, or until he is back at a post before it.
   if (e.type === 'wend-light') audio.setPiece('wend'); if (e.type === 'buttonby-seen') audio.setPiece('buttonby'); if (e.type === 'fright' || e.type === 'eye') audio.setPiece('shell');
   if (e.type === 'wend-done' || e.type === 'buttonby-done' || (e.type === 'respawn' && isNight() && level.boss && s.x < level.boss.x0 + 3)) audio.setPiece(level.id);
-  if (isTall()) tallNews(e); if (isAiry()) airyNews(e); if (isCold()) coldNews(e); if (isPiped()) pipedNews(e); if (isDusk()) duskEvents(e);
+  if (isNoon()) noonNews(e); if (isTall()) tallNews(e); if (isAiry()) airyNews(e); if (isCold()) coldNews(e); if (isPiped()) pipedNews(e); if (isDusk()) duskEvents(e);
   if (e.type === 'caught') { freeze = 0.07; stage.kick(0.75); stage.flashHurt(); }
   if (e.type === 'rush') stage.kick(0.6); else if (e.type === 'unroll' && Math.abs(e.x - s.x) < 14) stage.kick(0.25);
   if (e.type === 'boss-land') stage.kick(0.6);
@@ -308,6 +308,11 @@ function finish() {
   const here = r.opened.filter(i => worldOf(i) === w); opened = r.first || untold ? levelIndex : -1;
   result = { level: level.id, first: r.first, best: r.best, newBest: r.newBest, opened: here.map(i => levels[i].name), gates: r.gates, last: web.stopOf(level.id) === web.last, world: w, untimed: s.untimed };
   const end = web.stopOf(level.id) === web.last ? END_GIVES[w] : undefined, here2 = LEVEL_GIVES[level.id]; for (const [why, what] of [[`end:${w}`, end], [`level:${level.id}`, here2]] as const) if (what && giveOnce(kits, why, what)) ui.hint(`${ITEMS[what].name}! It is in your pocket now.`, 'now'); keepKit();
+}
+/** What is heavy in World 2, and the sun, which is said to have seen him. */
+function noonNews(e: GameEvent) {
+  const near = Math.abs(e.x - s.x) < 12; if (e.type === 'press-down' && near) stage.kick(0.35); if (e.type === 'twist') stage.kick(0.3); if (e.type === 'scowl-wake') stage.kick(0.3); if (e.type === 'sweep') stage.kick(0.25);
+  if (e.type === 'roly-down' || e.type === 'reel-out') { freeze = 0.04; stage.kick(0.2); }
 }
 /** World 4's three encounters: each has its piece from its first moment to its end, or until he is back before it; and what to do is said again once it has gone wrong. */
 let wrong = 0;

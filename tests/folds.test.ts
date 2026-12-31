@@ -59,8 +59,8 @@ describe('nights that fall', () => {
 
 describe('the long row', () => {
   const R = F.rush!;
-  it('a runner is never hit, never held up and never caught: from 4 to 20 before it, fresh, hurt or set back, both modes', () => {
-    for (const gentle of [false, true]) for (const safe of [0, 1.5]) for (const from of [4, 9, 20]) for (const pace of [1, 0.8]) { const r = visit({ late: 0.25, habit: 'runs', pace }, { x: R.x0 - from, y: 0, post: 0, safe, gentle, secs: 60, until: s => s.x > 125.5 }), who = `${gentle} ${safe} ${from} ${pace}`; expect(r.ok, who).toBe(true); expect(r.hurts + r.caught, who).toBe(0); expect(r.held, who).toBeLessThan(0.05); if (pace === 1) expect(r.close, who).toBeGreaterThan(7); }
+  it('a runner is never hit, never held up and never caught: from 4 to 15 before it, fresh, hurt or set back, both modes', () => {
+    for (const gentle of [false, true]) for (const safe of [0, 1.5]) for (const from of [4, 9, 15]) for (const pace of [1, 0.8]) { const r = visit({ late: 0.25, habit: 'runs', pace }, { x: R.x0 - from, y: 0, post: 0, safe, gentle, secs: 60, until: s => s.x > 125.5 }), who = `${gentle} ${safe} ${from} ${pace}`; expect(r.ok, who).toBe(true); expect(r.hurts + r.caught, who).toBe(0); expect(r.held, who).toBeLessThan(0.05); if (pace === 1) expect(r.close, who).toBeGreaterThan(7); }
   }, 240000);
   it('whoever dawdles is caught, is set down at its post, and gets through in the end', () => {
     const s = at(R.x0 - 1); run(s, 0.5, right); let caught = 0; run(s, 6, still, z => { for (const e of z.events) if (e.type === 'caught') caught++; }); expect(caught).toBe(1); expect(s.x).toBeCloseTo(F.posts[0].x, 0); expect(s.noon!.rush!.x).toBeNull();

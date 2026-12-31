@@ -24,9 +24,9 @@ export const KIT = {
   spark: { v: 11.5, drop: -3, g: 32, hop: 7.6, r: 0.24, lasts: 2.3, most: 2, cool: 0.17 }, hammer: { v: 6.2, up: 12.2, g: 27, r: 0.36, lasts: 3, most: 2, cool: 0.3 },
 };
 /** Nothing he throws does anything to these: they are things rather than creatures, or only shadows. */
-const FIRM = new Set<Spawn['kind']>(['flail', 'press', 'steam', 'gun', 'slab', 'jet', 'glare', 'rocket', 'shade', 'sleeve', 'shy']);
+const FIRM = new Set<Spawn['kind']>(['flail', 'press', 'steam', 'gun', 'slab', 'jet', 'glare', 'rocket', 'shade', 'sleeve', 'shy', 'twister']);
 /** Made of fire, or in armour: a spark runs off them. */
-const PROOF = new Set<Spawn['kind']>(['cinder', 'hotfoot', 'thimbler']);
+const PROOF = new Set<Spawn['kind']>(['cinder', 'hotfoot', 'thimbler', 'ray']);
 
 /** A shade that hangs in a level, on its thread. */
 export interface Find { x: number; y: number; shade: Shade }

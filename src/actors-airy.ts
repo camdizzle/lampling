@@ -127,8 +127,8 @@ export function createFixtures(group: THREE.Group, /** what a gun sends out, if 
 
 export const createAiryfolk = (): Actors => createFolk('airyfolk', MAKE, sp => AS[sp.kind], { front: FACE_ON, flies: FLIES }, createFixtures);
 /** Everybody in a place: `as` says which model a creature has. */
-export function createFolk<K extends string>(name: string, make: Record<K, Maker>, as: (sp: Spawn) => K | undefined, how: { /** they look at the picture */ front: K[]; flies: K[] }, createFixtures: (g: THREE.Group) => (s: State, f: Frame) => void): Actors {
-  const group = new THREE.Group(), made = new Map<K, { g: THREE.BufferGeometry; m: ReturnType<Maker> }>(), mat = glowMat({ life: false }, { roughness: 0.55, side: THREE.DoubleSide }), fixtures = createFixtures(group); group.name = name;
+export function createFolk<K extends string>(name: string, make: Record<K, Maker>, as: (sp: Spawn) => K | undefined, how: { /** they look at the picture */ front: K[]; flies: K[] }, createFixtures: (g: THREE.Group) => (s: State, f: Frame) => void, own?: THREE.Material): Actors {
+  const group = new THREE.Group(), made = new Map<K, { g: THREE.BufferGeometry; m: ReturnType<Maker> }>(), mat = own ?? glowMat({ life: false }, { roughness: 0.55, side: THREE.DoubleSide }), fixtures = createFixtures(group); group.name = name;
   const all = level.spawns.map(sp => { const kind = as(sp); if (!kind) return null; let q = made.get(kind); if (!q) { const m = make[kind](); made.set(kind, (q = { m, g: sew(m.pieces) })); } const r: Rig = rig(q.g, mat, q.m.joints, q.m.reach ?? 1.6); r.m.visible = false; group.add(r.m); return { kind, r, pose: q.m.pose, yaw: 0, step: 0, x: sp.x, dead: 0, how: 0, dir: 1 }; }); let last: State | null = null;
   return { group,
     update(s, f) {

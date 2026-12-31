@@ -30,6 +30,8 @@ export function visit(who: Guest, o: Visit = {}) {
       else if (up < 2.9) jump(); else if (step1 !== undefined) { back = Math.round((s.x - mid(step1)) * 15); jump(26); } else x = 0;
     } else stuck = 0;
     if (s.ride >= 0 && NIGHTS.includes(s.ride) && !shaft && !ledge && s.x > 150 && s.x < 162) { x = 1; back = 0; if (F.solids.some(b => b.kind === 'ground' && b.x > s.x && b.x - s.x < 2.6 && b.y + b.h > s.y + 1)) jump(50); }
+    // The same on his way back, below.
+    if (x < 0 && s.grounded && s.enemies.some((e, i) => q.enemies[i].alive && s.x - q.enemies[i].x > 0.4 && s.x - q.enemies[i].x < 2.7 && Math.abs(q.enemies[i].y - s.y) < 0.6)) jump(30);
     if (foe && s.grounded && !shaft && back <= 0) jump(30);
     if (shiver && back <= 0 && !shaft && !ledge && s.x < 150) x = who.habit === 'runs' ? x : who.habit === 'stops' ? 0 : -1;
     dash = who.dashes && s.grounded && x > 0 && !ledge && !shaft && n % 90 === 0 && wall < 0 ? 4 : dash - 1;

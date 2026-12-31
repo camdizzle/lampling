@@ -3,6 +3,7 @@ import { level, levels, useLevel, type Solid } from '../src/level';
 import { VIGIL, besideVigil, clone, create, isGone, solidOffset, step, sunDown, type State } from '../src/sim';
 import { solve } from '../tools/bot';
 import { at, fan, type Way } from '../tools/routes/ways';
+import { SWEEPS } from '../src/sim-sweep';
 import { checkLevel } from './check';
 
 checkLevel('legs');
@@ -11,7 +12,7 @@ const index = levels.findIndex(l => l.id === 'legs'), L = levels[index];
 const top = (o: Solid) => o.y + o.h;
 /** Number of the platform whose top is at (x, y). */
 const find = (x: number, y: number) => { const i = L.solids.findIndex(o => x >= o.x && x <= o.x + o.w && Math.abs(top(o) - y) < 0.01); if (i < 0) throw new Error(`nothing to stand on at ${x}, ${y}`); return i; };
-const startAt = (post: number, t = 0) => { const s = create(); s.t = t; if (post >= 0) Object.assign(s, { post, x: L.posts[post].x, y: L.posts[post].y }); return s; };
+const startAt = (post: number, t = 0) => { const s = create(); s.t = t; if (post >= 0) Object.assign(s, { post, x: L.posts[post].x, y: L.posts[post].y }); if (post >= 0) SWEEPS.back!(s); return s; };
 const STEP = L.solids.findIndex(o => o.kind === 'ferry');
 /** Where the Step is met: always there, halfway out. */
 const RIBBON = find(67, 25.8);
@@ -26,7 +27,7 @@ describe('legs: the data', () => {
     expect(L.start).toEqual({ x: 0, y: 0 }); expect(L.world).toBe(2); expect(L.fade).toBe(9); expect(L.dashFromStart).toBe(true); expect(L.relics).toHaveLength(3);
     for (const [n, lo, hi] of [[L.blooms.length, 9, 14], [L.posts.length, 5, 8], [L.motes.length, 45, 75], [L.spawns.length, 8, 14]]) { expect(n).toBeGreaterThanOrEqual(lo); expect(n).toBeLessThanOrEqual(hi); }
     for (const o of L.solids) { expect(o.x).toBeGreaterThanOrEqual(-14); expect(o.x + o.w).toBeLessThan(210); expect(o.y).toBeGreaterThanOrEqual(-10); expect(top(o)).toBeLessThan(45); }
-    for (const s of L.spawns) expect(['squint', 'peep', 'drifter']).toContain(s.kind);
+    for (const s of L.spawns) expect(['squint', 'peep', 'drifter', 'gun']).toContain(s.kind);
   });
   it('every wake number names a flower, and its feathers open within a second, but for the stair that builds itself', () => {
     for (const o of [...L.solids, ...L.winds, ...L.spawns]) if (o.wake !== undefined) expect(L.blooms[o.wake], `flower ${o.wake}`).toBeDefined();
@@ -125,7 +126,7 @@ function latePlayer(t: number, late: number, limit = 200) {
   }
   return s;
 }
-it.each([0, 1.3, 2.9, 4.4, 6.1, 7.7])('legs: someone who sees everything 0.25 s late still finishes (starting at %f s)', t => { const s = latePlayer(t, 0.25); expect(s.won).toBe(true); expect(s.falls).toBe(0); });
+it.each([0, 1.3, 2.9, 4.4, 6.1, 7.7])('legs: someone who sees everything 0.25 s late still finishes (starting at %f s)', t => { const s = latePlayer(t, 0.25); expect(s.won, `${s.x.toFixed(1)}, ${s.y.toFixed(1)}`).toBe(true); expect(s.falls).toBe(0); });
 
 /** Tends the nearest dark flower, but only `wait` seconds (give or take a third) after seeing that it is dark; steps aside when he takes aim. */
 function tend(wait: number, seed: number, gentle = false, limit = 180) {
