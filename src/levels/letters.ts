@@ -38,7 +38,7 @@ export const LETTERS_AT = { pool: POOL, barrel: BARREL, row: ROW, back: BACK, on
   /** Where paper birds sit until he comes. */ birds: [[4.9, 1, 0.5], [44.9, 3.6, -0.7], [45.5, 3.6, 0.7], [67.8, 5.2, -0.8], [87, 6.8, 0.8], [101.6, 8, -1.2], [125.4, 8.6, 0.7], [137.3, 18.4, -0.9], [147.4, 22.6, 0.8], [178.6, 36.4, -0.8], [189.8, 36.8, -1.4], [193, 36.8, 0.6]] as [number, number, number][] };
 export const letters: LevelData = {
   ...none3(), id: 'letters', name: 'Dear Night', line: 'Everybody wrote. Nobody posted.',
-  start: { x: 1, y: 1 }, solids, tide: { start: -14 }, waters: [POOL, { x: BARREL.x + 0.1, y: BARREL.y, w: BARREL.w - 0.2, h: BARREL.h }], floor: -11, goal: { x: 191, y: 36.8 },
+  start: { x: 1, y: 1 }, solids, tide: { start: -14 }, waters: [POOL, { x: BARREL.x + 0.1, y: BARREL.y, w: BARREL.w - 0.2, h: BARREL.h }], floor: -11, sweep: { x0: 48, x1: 112, speed: 2.6, loose: true, up: [[48, -1.4], [62, 0], [82, 0.4], [101, 3]] }, goal: { x: 191, y: 36.8 },
   floors: [{ x0: 118, x1: 141, y: 0 }, { x0: 141, x1: 156, y: 8 }, { x0: 156, x1: 210, y: 13 }],
   blooms: pts([[5.6, 1], [24.8, -3], [45.6, 3.6], [66.8, 5.2], [86, 6.8], [104.2, 8], [136, 18.4], [150, 22.6]]),
   posts: pts([[41, 3.6], [83, 6.8], [121, 8.6], [146.4, 22.6]]),
@@ -55,5 +55,5 @@ export const letters: LevelData = {
     one('spoon', BARREL.x + BARREL.w / 2, BARREL.y + BARREL.h, 0.35, { over: 3 }), one('brolly', 61.4, 10.6, 1.1, { phase: 0 }), one('swing', 182, 42.6, 0, { cord: 3.7, swing: 0.62, every: 3.2 }),
     one('brolly', 71, 9, 1.7, { phase: 0.5 }), one('brolly', 113.4, 15.8, 1.2, { phase: 0.2 }), one('brolly', 139.3, 17.6, 3.2, { phase: 0.4 }), one('brolly', 166.5, 34.8, 1, { phase: 0.7 }),
   ],
-  signs: [{ x: 8.4, y: 1, text: 'It will not hold you long. It has somewhere to go.' }, { x: 42.4, y: 3.6, text: 'Dear Night, please come back. We have kept your side of the bed.' }, { x: 187, y: 36.8, text: 'Dear all. I was only late. Thank you for the post.' }],
+  signs: [{ x: 8.4, y: 1, text: 'It will not hold you long. It has somewhere to go.' }, { x: 42.4, y: 3.6, text: 'Dear Night, please come back. We have kept your side of the bed.' }, { x: 46.8, y: 3.6, text: 'Last collection. The wind does not wait.' }, { x: 187, y: 36.8, text: 'Dear all. I was only late. Thank you for the post.' }],
 };

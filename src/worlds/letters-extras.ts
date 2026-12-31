@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { Extras, Frame } from '../contracts';
 import { U } from '../art';
 import { level } from '../level';
+import { blow, galeMesh } from './airy-extras';
 import { LETTERS_AT as A } from '../levels/letters';
 import { noonAt, type State } from '../sim';
 import { LETTERS, holdOf, isStream, letterThere } from '../sim-letter';
@@ -25,7 +26,7 @@ function wind() {
 
 export function createExtras(): Extras {
   const group = new THREE.Group(), near = new Letters(48, true, true), far = new Letters(MOST + 4, false), glow = new Glows(120), all = level.solids.flatMap((o, i) => (o.kind === 'letter' ? [i] : [])), flights: Flight[] = [], cam = new THREE.Vector3(), at = { x: 0, y: 0, far: 0, size: 0 }, ray = new THREE.Vector3(), way = new THREE.Vector3(), fwd = new THREE.Vector3();
-  const birds = createBirds(); group.add(near.mesh, far.mesh, glow.mesh, wind(), birds.mesh);
+  const birds = createBirds(); group.add(near.mesh, far.mesh, glow.mesh, wind(), birds.mesh); const gale = level.sweep ? galeMesh() : null; if (gale) group.add(gale);
   /** What happened since the last picture is drawn by the event, where it happened. */
   const gone = (i: number, x: number, y: number) => { const o = level.solids[i]; flights.unshift({ x, y, t: 0, size: o.w / 2.6, who: i, q: 0, many: o.w > 3.5 ? 1 : 0, roll: 0 }); if (flights.length > MOST) flights.pop(); };
   function draw(s: State, f: Frame) {
@@ -46,7 +47,7 @@ export function createExtras(): Extras {
       const tall = camera ? Math.min(1, 0.55 + camera.aspect * 0.45) : 1, size = e.size ** 0.5 * (1 + (at.size * tall - 1) * k), wag = Math.sin(e.t * 0.7 + e.who * 2.1), lit = 0.62 + 0.3 * Math.exp(-e.t * 0.5), dist = camera ? camera.position.z - z : 24; if (dist < 34) near.add(x, y, z, size, e.who, lit, { roll: wag * 0.09, turn: 0.3 * Math.sin(e.t * 0.31 + e.who), lean: -0.12, many: e.many }); else far.add(x, y, z, size, e.who, lit + 0.1, { roll: wag * 0.11, turn: 0.34 * Math.sin(e.t * 0.27 + e.who), lean: -0.16, many: e.many, far: 0.2 + 0.8 * Math.min(1, dist / 130) });
       glow.add(x, y - HALF.h * size, z - 0.8, size * (2.7 + dist * 0.012), LIGHTS[kindOf(e.who)], 0.17 + 0.16 * Math.min(1, dist / 90));
     });
-    near.end(); far.end(); glow.end(); birds.update(f); if (EYE.free >= 0) EYE.free += dt;
+    near.end(); far.end(); glow.end(); birds.update(f); if (gale) blow(gale, s, f); if (EYE.free >= 0) EYE.free += dt;
   }
   return { group, reset() { flights.length = 0; EYE.free = -1; birds.reset(); }, onEvent(e) { if (e.type === 'win') EYE.free = 0; if (e.type === 'letter-gone') gone(e.i!, e.x, e.y); }, update: draw };
 }

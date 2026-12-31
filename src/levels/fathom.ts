@@ -16,6 +16,9 @@ const lamp = (q: Quay, dx: number, top: number, swing?: number): Spawn => ({ kin
 /** A spoon in the gap before a quay, where there is water whether that has lurched or not. */
 const spoon = (q: Quay, dx: number, phase: number, over = 3.4): Spawn => ({ kind: 'spoon', x: q.x - dx, y: SEA, range: 1.1, over, phase, every: 3.4 });
 
+/** A bottle that shoots its cork to the left, out over the gap before its pier (`gun` in sim-airy.ts). */
+const bottle = (x: number): Spawn => ({ kind: 'gun', x, y: 0.75, range: 9, way: -1, every: 3.4 });
+
 // The bed of the sea, and an end to it on both sides.
 block(-24, 270, BED - 8, BED); block(-24, -14, BED, 30);
 // 1. Her silver road, high and dry. It hums, and it goes on under his feet.
@@ -55,13 +58,14 @@ export const fathom: LevelData = {
   ],
   goal: shell.goal, shell: shell.shell, boss: shell.boss,
   spawns: [
-    { kind: 'bolster', x: P1[0] + 6, y: 0, range: 1.2 }, { kind: 'bolster', x: P2[0] + 5.4, y: 0, range: 0.8 },
+    bottle(P1[0] + 6.4), bottle(P2[0] + 5.2),
     lamp(A2, 4.8, 0.9), spoon(B2, 1.2, 0), spoon(B3, 1.2, 0.3), lamp(B3, 4, 1.2), lamp(B3, 6.1, 1.2),
     lamp(C2, 3.6, 6.8, 0.55), lamp(C3, 3.6, 5.2, 0.55), spoon(C4, 1.2, 0.4, 7), lamp(C4, 3.6, 4, 0.55), spoon(C5, 0.6, 0.15, 3.4), { ...spoon(C5, 0, 0.1, 4.6), x: FOOT - 1.1 },
   ],
+  sweep: { x0: 19, x1: P2[0] + 7, speed: 3, loose: true, up: [[19, -2.7], [120, -2.7]] },
   signs: [
     { x: 2.6, y: 3, text: 'She left in a hurry. The harbour was still tied on.' },
-    { x: 21.8, y: 0, text: 'When a rope goes tight, go with it.' },
+    { x: 21.8, y: 0, text: 'When a rope goes tight, go with it. She is not waiting.' },
     ...shell.signs,
   ],
 };

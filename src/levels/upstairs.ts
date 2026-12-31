@@ -41,7 +41,7 @@ export const upstairs: LevelData = {
   blooms: pts([[8, 1.2], [42.6, 4], [58, 1.2], [98, 5.4], [107, 3.6], [150.4, 14.4], [201.4, 5.8], [213.5, 2.4]]),
   posts: pts([[52, 1.2], [104, 3.6], [156, 14.4], [206, 2.4]]),
   waters: [...SEAS, { x: 55, y: 1.2, w: 6, h: 9.9, wake: 2 }, { x: 106, y: 3.6, w: 6, h: 7.5, wake: 4 }, { x: 217, y: 2.4, w: 6, h: 8.7, wake: 7 }],
-  calm: true, fade: 9, aunt: { x0: 14, x1: 205 }, pillows: { lie: pts([[32, 0]]), asks: 9, at: { x: 21.6, y: 1.2 }, bed: { ...UP.heap, flower: 7 } },
+  calm: true, fade: 9, aunt: { x0: 14, x1: 205 }, pillows: { pins: [106, 194, 7], lie: pts([[32, 0]]), asks: 9, at: { x: 21.6, y: 1.2 }, bed: { ...UP.heap, flower: 7 } },
   frames: [{ x0: -30, x1: 260, y0: -1.4, y1: 34, high: 14.4 }], floors: [{ x0: 160, x1: 187, y: -3 }],
   relics: pts([[64.6, 13.2], [95.1, 10.3], [171.5, 9.2]]),
   motes: [
@@ -52,9 +52,9 @@ export const upstairs: LevelData = {
   // Nobody where he comes down from a leap, and never two cups together: she throws, he lands, and a cup that hops then is one thing too many.
   spawns: [
     one('bolster', 28, 0, 1.7), one('bolster', 80.6, 1.2, 2), one('cup', 96, 5.4, 1.1), one('bolster', 122.4, 1.2, 2.2), one('bolster', 143.4, 10, 1.5),
-    one('bolster', 192.2, 1.2, 1.6), one('bolster', 113.4, 3.6, 1.6),
+    // From the cairns on she drops pincushions as well (`pins`), so nobody else walks there but these two.
   ],
   signs: [
-    { x: 2.5, y: 0, text: 'Do not look for the sky. It is behind the sea.' }, { x: 14, y: 2.4, text: '"Who is that?"' }, { x: 30, y: 0, text: 'Pillows slide, if you are in a hurry.' }, { x: 83.4, y: 1.2, text: 'She throws at noises. You may need one.' },
+    { x: 2.5, y: 0, text: 'Do not look for the sky. It is behind the sea.' }, { x: 14, y: 2.4, text: '"Who is that?"' }, { x: 30, y: 0, text: 'Pillows slide, if you are in a hurry.' }, { x: 83.4, y: 1.2, text: 'She throws at noises. You may need one.' }, { x: 101.6, y: 3.6, text: 'She is out of pillows. Mind the pincushions.' },
   ],
 };

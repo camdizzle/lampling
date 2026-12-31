@@ -34,7 +34,7 @@ draught(L0 - 1, HE + 0.4, S, D, 2.5, 0); draught(HE, HE + SHAFT, 1.7, TOP, 0, 15
 // Dry steps down to the bell.
 block(180, 182, -30, 8.3); block(182, 184, -30, 7.4); block(184, 200, -30, J); block(200, 206, -30, 24);
 
-const at = (x: number, y: number): Pt => ({ x, y }), brolly = (x: number, y: number, range: number): Spawn => ({ kind: 'brolly', x, y, range });
+const at = (x: number, y: number): Pt => ({ x, y }), brolly = (x: number, y: number, range: number): Spawn => ({ kind: 'brolly', x, y, range }), /** the black one, that comes after whoever swims (sim-sea-folk.ts) */ gamp = (x: number, y: number, range: number, over: number): Spawn => ({ kind: 'gamp', x, y, range, over });
 export const town: LevelData = {
   ...none3(), id: 'town', name: 'The Town That Slept Through', line: 'It has been waiting to be asked.',
   start: at(1, J), solids, winds, tide: { start: -7.5, steps: [-5, -0.5, 3.1] },
@@ -50,12 +50,12 @@ export const town: LevelData = {
   ],
   goal: at(194, J),
   // In the house that breathes in there is nobody: whoever is pushed cannot stop, and on a narrow screen he would not see them in time. The first umbrella hangs in still water, before the first door.
-  spawns: [brolly(24.8, 4.1, 0.85), brolly(96, 1.4, 0.85), { kind: 'spoon', x: 107, y: W, range: 1.4, every: 3.4, over: 3.4 }, brolly(144, 1.4, 0.85), brolly(157.6, R + 1.3, 0.7), { kind: 'bolster', x: 162.6, y: R, range: 1.6 }],
+  spawns: [brolly(24.8, 4.1, 0.85), gamp(96, 1.2, 4, 1.4), { kind: 'spoon', x: 107, y: W, range: 1.4, every: 3.4, over: 3.4 }, gamp(143, 1.2, 4.6, 1.4), brolly(157.6, R + 1.3, 0.7), { kind: 'bolster', x: 162.6, y: R, range: 1.6 }],
   signs: [
     { x: 4.4, y: J, text: 'Touch it. It has been waiting to be asked.' },
     { x: 26.6, y: S, text: 'Light the stove. The house will do the rest.' },
     { x: 53.4, y: R, text: 'This one breathes in.' },
-    { x: 85.6, y: J, text: 'Upstairs there is a stove. Downstairs there is a way.' },
+    { x: 85.6, y: J, text: 'The black one goes for swimmers. Upstairs there is a stove.' },
     { x: 133, y: S, text: 'Seven beds and one hearth. Keep low, or go up.' },
     { x: 191, y: J, text: 'Nobody has noticed. Ring it gently.' },
   ],

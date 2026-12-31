@@ -63,6 +63,8 @@ leaf(185.8, 188, -5); block(185.8, 211.8, HIS.top, ROOF); block(211.8, 212.6, -6
 
 const pts = (a: [number, number][]) => a.map(([x, y]) => ({ x, y })) as Pt[];
 const sleeve = (x: number, y: number, range: number, down?: true): Spawn => ({ kind: 'sleeve', x, y, range, ...(down ? { down } : {}) });
+/** A nightshirt nobody is in: it comes after him while he looks away (`shy` in sim-cold.ts). */
+const shirt = (x: number, y: number, range: number): Spawn => ({ kind: 'shy', x, y, range });
 /** The two flowers that call the sea, by their numbers in `blooms`. */
 export const CALLS = { low: 0, high: 1 };
 export const cloaks: LevelData = {
@@ -79,14 +81,14 @@ export const cloaks: LevelData = {
   relics: pts([[59.4, -2], [109.4, 8.4], [158.2, -5]]),
   goal: { x: 217, y: FLOOR }, boss: { who: 'buttonby', x0: HIS.x0, x1: HIS.x1, y: FLOOR, lamps: [] }, hands: { x: HIS.x0 + 1, y: FLOOR },
   spawns: [
-    sleeve(38.6, FLOOR, 2), sleeve(51, FIRST.top, 5.5, true), sleeve(65, FLOOR, 5), sleeve(82.6, FLOOR, 6), sleeve(89, HALL.top, 6, true),
-    sleeve(121.4, CEIL, 5.5, true), sleeve(130.4, FLOOR, 5.5), sleeve(139, CEIL, 5.5, true), sleeve(153.4, PAIR.shelf, 4.5), sleeve(182.6, -5, 2), sleeve(163, PAIR.shelf, 4.5),
+    sleeve(38.6, FLOOR, 2), sleeve(51, FIRST.top, 5.5, true), sleeve(65, FLOOR, 5), sleeve(82.6, FLOOR, 6), shirt(88, -3, 9),
+    sleeve(121.4, CEIL, 5.5, true), shirt(130.4, -5, 9), sleeve(139, CEIL, 5.5, true), sleeve(153.4, PAIR.shelf, 4.5), sleeve(182.6, -5, 2), sleeve(163, PAIR.shelf, 4.5),
     { kind: 'brolly', x: 70.4, y: -8, range: 0.9 },
     // Nobody ever sees this one. It is the hand with which Old Buttonby opens his wardrobe: sim-buttonby.ts shakes it for him.
     sleeve(216, -90, 2), { kind: 'brolly', x: 144.2, y: -3.4, range: 1.4 },
   ],
   signs: [
     { x: 2.4, y: COUNTER, text: 'Back soon.' }, { x: 33.6, y: FLOOR, text: 'Somebody is holding out a hand.' }, { x: 45.6, y: FLOOR, text: 'They reach as far as they can. Then they tremble. Then it is your turn.' },
-    { x: 60, y: FLOOR, text: 'They are only cold.' }, { x: 74.4, y: -4.6, text: 'Without the sea they are only coats.' }, { x: 178.6, y: -5, text: 'Somebody is humming in there.' }, { x: 214, y: FLOOR, text: 'He had eight hands, and nobody had ever held one.' },
+    { x: 60, y: FLOOR, text: 'They are only cold.' }, { x: 74.4, y: -4.6, text: 'Without the sea they are only coats. The nightshirt is shy. Look at it.' }, { x: 178.6, y: -5, text: 'Somebody is humming in there.' }, { x: 214, y: FLOOR, text: 'He had eight hands, and nobody had ever held one.' },
   ],
 };

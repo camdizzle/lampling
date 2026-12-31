@@ -273,6 +273,7 @@ function handle(e: GameEvent) {
   if (e.type === 'respawn' && (isNoon() || isNight() || isTall() || isAiry() || isCold() || isPiped() || isDusk())) { hinted.delete(spoke); spoke = -1; }
   if (e.type === 'respawn' && (isNoon() || isNight() || isTall() || isAiry() || isCold() || isPiped() || isDusk())) level.signs.forEach((h, i) => { if (Math.abs(s.x - h.x) < 4 && Math.abs(s.y - h.y) < 3) hinted.delete(i); });
   if (e.type === 'tumble-lit') { freeze = 0.04; stage.kick(0.35); } if (e.type === 'tumble-bowl') { freeze = 0.05; stage.kick(0.5); } if (e.type === 'tumble-bump' && Math.abs(e.x - s.x) < 12) stage.kick(0.15);
+  if (e.type === 'alarm-bang' && Math.abs(e.x - s.x) < 16) stage.kick(0.5); if (e.type === 'bag-gulp') stage.kick(0.4);
   if (e.type === 'relic' && levelIndex >= 0) keepRelic(save, levelIndex, e.i!);
   // Kept at once as well, and for good.
   if (e.type === 'hook') { keepHook(save, CHESTS[level.turn ?? 0]); const n = hooks(save); freeze = 0.08; stage.kick(0.4); ui.hint(n === 1 ? 'A lamplighter\u2019s hook! On the map, hang yourself up by it. It holds once.' : `Another hook! Now you have ${n}, and each holds once.`, 'now'); }

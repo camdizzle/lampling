@@ -31,7 +31,7 @@ describe('the rows of quays', () => {
 
 describe('what hurts can be seen or heard before', () => {
   it('no lamp and spoon at one gap, and nobody near a post', () => {
-    const lamps = level.spawns.filter(p => p.kind === 'swing'), spoons = level.spawns.filter(p => p.kind === 'spoon'); expect([lamps.length, spoons.length, level.spawns.filter(p => p.kind === 'bolster').length]).toEqual([6, 5, 2]);
+    const lamps = level.spawns.filter(p => p.kind === 'swing'), spoons = level.spawns.filter(p => p.kind === 'spoon'); expect([lamps.length, spoons.length, level.spawns.filter(p => p.kind === 'gun').length]).toEqual([6, 5, 2]);
     // A lamp belongs to the gap it stands beside: closer than 3 to the edge.
     for (const l of lamps) for (const p of spoons) expect(Math.abs(l.x - p.x), `${l.x} and ${p.x}`).toBeGreaterThan(3);
     for (const p of level.posts) expect(level.spawns.filter(e => e.x > p.x - 3 && e.x < p.x + 6), `post at ${p.x}`).toEqual([]);
@@ -54,9 +54,9 @@ describe('people', () => {
 
 describe('the sea shuts nobody in', () => {
   const inside = (x: number, y: number) => level.solids.some(o => o.kind === 'ground' && x + 0.4 > o.x && x - 0.4 < o.x + o.w && y + 1 > o.y && y < o.y + o.h);
-  for (const gentle of [false, true]) it(`from every place in the water, high and low, he is at the next post within 20 s, gentle ${gentle}`, () => {
+  for (const gentle of [false, true]) it(`from every place in the water, high and low, he is at the next post within 25 s, gentle ${gentle}`, () => {
     let n = 0, worst = 0; for (let x = -12; x < F.foot + 4; x += 1.7) for (const y of [F.bed, -3.5, -1.6]) { if (inside(x, y)) continue; n++; const s = from(-1, gentle); Object.assign(put(s, x, y), { post: -1 }); const next = level.posts.findIndex(p => p.x > x + 1), r = person(s, { late: 0.35, blind: true, secs: 60, to: q => q.post >= next }); worst = Math.max(worst, r.t); expect(s.post, `from ${x.toFixed(1)}, ${y}: stands at ${s.x.toFixed(1)}, ${s.y.toFixed(1)}`).toBeGreaterThanOrEqual(next); }
-    say('from the water:', n, 'places, at most', worst.toFixed(1), 's'); expect(n).toBeGreaterThan(250); expect(worst).toBeLessThan(20);
+    say('from the water:', n, 'places, at most', worst.toFixed(1), 's'); expect(n).toBeGreaterThan(250); expect(worst).toBeLessThan(25) /* whoever takes no notice of anything meets a cork or two */;
   }, 120000);
   it('nor somebody who has pressed anything at all for 40 s, whatever he has pulled away by then', () => {
     for (let seed = 1; seed <= 40; seed++) { let q = seed * 7919, x: -1 | 0 | 1 = 0, jump = false, dash = false; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) rnd(); const s = from((seed % 4) - 1); run(s, 40, (_s, i) => { if (i % 20 === 0) { x = rnd() < 0.55 ? 1 : rnd() < 0.6 ? -1 : 0; jump = rnd() < 0.5; dash = rnd() < 0.1; } return { x, jump, dash }; }); const was = `${s.x.toFixed(1)}, ${s.y.toFixed(1)}`; person(s, { late: 0.35, secs: 120, to: u => u.post >= 3 }); expect(s.post, `seed ${seed} from ${was}, stands at ${s.x.toFixed(1)}, ${s.y.toFixed(1)}`).toBe(3); }

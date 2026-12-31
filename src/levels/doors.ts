@@ -85,14 +85,14 @@ export const doors: LevelData = {
   boss: ARENA.boss ?? { who: 'wend', x0: 214, x1: 233, y: 0, lamps: [] }, wend: ARENA.wend, goal: ARENA.goal ?? { x: 232, y: 0 },
   spawns: [
     // The third stays off the end of the landing over the trapdoor: whoever comes up there after a wrong door cannot see it.
-    walker('bolster', 46, 5, 2), walker('bolster', 54, 5, 1.6), walker('bolster', 83.6, 5, 1.2), walker('cup', 91, 0, 1.6),
+    walker('bolster', 46, 5, 2), walker('roly', 54, 5, 1.6), walker('bolster', 83.6, 5, 1.2), walker('roly', 91, 0, 1.6),
     // Not so high that they come up through the landings over them.
     { kind: 'spoon', x: 78.4, y: 4.7, range: 0.7, over: 1.9, phase: 0.1 }, { kind: 'spoon', x: 90.2, y: 4.7, range: 0.7, over: 1.9, phase: 0.6 },
-    walker('cup', 133.6, 0, 2), walker('cup', 147.4, 0, 1.8), { kind: 'brolly', x: 136.6, y: 6.4, range: 1.4 }, walker('bolster', 154.4, 0, 1.4), walker('bolster', 206, 0, 1.6),
+    walker('cup', 133.6, 0, 2), walker('cup', 147.4, 0, 1.8), { kind: 'brolly', x: 136.6, y: 6.4, range: 1.4 }, walker('roly', 154.4, 0, 1.4), walker('roly', 206, 0, 1.6),
   ],
   signs: [
     { x: 4, y: 0, text: 'Every house here has two front doors. This one got carried away.' }, { x: 17.6, y: 0, text: 'Light like honey: somebody is home.' }, { x: 31.4, y: 0, text: 'Light like the sea: guess.' },
-    { x: 30, y: 5, text: 'A front door opens when the sea is on its step.' }, { x: 105.4, y: 10, text: 'Dinner is laid. Do come in, it is only wet.' }, { x: 132, y: 10, text: 'Somebody is home. Under the sea, just now.' },
+    { x: 49.6, y: 5, text: 'The valet falls to pieces. Then he pulls himself together.' }, { x: 30, y: 5, text: 'A front door opens when the sea is on its step.' }, { x: 105.4, y: 10, text: 'Dinner is laid. Do come in, it is only wet.' }, { x: 132, y: 10, text: 'Somebody is home. Under the sea, just now.' },
     { x: 172, y: 0, text: 'Doors that are still looking for a house.' }, { x: 201.6, y: 0, text: 'He has checked this one. Twice.' }, ...(ARENA.signs ?? []),
   ],
 };
