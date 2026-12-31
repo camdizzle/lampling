@@ -66,10 +66,12 @@ export const makeSpoon: Make = (i, sp, air) => {
 
 const GORES: [a: number, b: number, hem: number][] = [[0xee3c26, 0xfff0d8, 0xb01c18], [0x2458e8, 0xfff0d8, 0x1a2c98], [0xf8a818, 0xfff0d8, 0xb85a10], [0x10a8a0, 0xfff0d8, 0x0a5a70], [0xf0559a, 0xfff0d8, 0x9a2468]];
 const HUB = 0.6, RIBS = 8, R = 0.77;
-const U: Joint[] = [[-1, 0, 0, 0], ...Array.from({ length: RIBS }, (): Joint => [0, 0, HUB, 0]), [0, 0, 0.14, 0], [0, 0, 0, 0]];
+export const U: Joint[] = [[-1, 0, 0, 0], ...Array.from({ length: RIBS }, (): Joint => [0, 0, HUB, 0]), [0, 0, 0.14, 0], [0, 0, 0, 0]];
 const dome = (u: number): [number, number] => [(R * Math.sin(u * 1.36)) / Math.sin(1.36), HUB - 0.4 * (1 - Math.cos(u * 1.5))];
-function brollyGeometry(look: number) {
-  const [ca, cb, hem] = GORES[look], out: Piece[] = [], G = 6, V = 8, N = RIBS * G, at0 = (f: number, u: number, k = 1): V3 => { const a = (f / RIBS) * TAU, q = f - Math.floor(f), sag = Math.sin(q * Math.PI), [r, y] = dome(u), rr = r * (1 - 0.13 * sag * u * u) * k; return [Math.sin(a) * rr, y + (0.07 * sag * u * u) * k, Math.cos(a) * rr]; };
+const brollyGeometry = (look: number) => sew(brollyPieces(...GORES[look]));
+/** An umbrella: joint 0 its stick, 1 to 8 its ribs, 9 its eyes. The black ones (actors-cupboard-more.ts) are made of the same. */
+export function brollyPieces(ca: number, cb: number, hem: number, eye = 0xffdc90) {
+  const out: Piece[] = [], G = 6, V = 8, N = RIBS * G, at0 = (f: number, u: number, k = 1): V3 => { const a = (f / RIBS) * TAU, q = f - Math.floor(f), sag = Math.sin(q * Math.PI), [r, y] = dome(u), rr = r * (1 - 0.13 * sag * u * u) * k; return [Math.sin(a) * rr, y + (0.07 * sag * u * u) * k, Math.cos(a) * rr]; };
   const cloth = sheet((u, v) => at0(u * RIBS, 0.02 + v * 0.98), N, V); { const p = cloth.attributes.position, n = cloth.attributes.normal; for (let j = 0; j <= V; j++) { const a = j * (N + 1), b = a + N; n.setXYZ(b, n.getX(a), n.getY(a), n.getZ(a)); } for (let i = 0; i < p.count; i++) if (n.getY(i) < 0) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); }
   const seat = Array.from(cloth.index!.array, q => ((q % (N + 1)) / N) * RIBS); let c = 0;
   out.push([faces(cloth, (_x, _y, _z, k, o) => { const col = Math.floor((k % (N * 2)) / 2), row = Math.floor(k / (N * 2)); o.set(row === V - 1 ? hem : Math.floor(col / G) % 2 ? cb : ca); }, (_x, _y, _z, k) => (Math.floor(k / (N * 2)) === V - 1 ? 0.12 : 0.2)), () => { const f = seat[c++], i = Math.floor(f) % RIBS; return [1 + i, 1 + ((i + 1) % RIBS), f - Math.floor(f)]; }]);
@@ -77,8 +79,8 @@ function brollyGeometry(look: number) {
   // A stick of dark wood, a brass tip, a handle bent like a question.
   out.push([gp(taper([[0, HUB + 0.24, 0], [0, 0.1, 0], [0, -0.42, 0]], () => 0.026, 4, 8), 0x7a3a2a, 0.06), 0], [gp(lathe([[0.001, HUB + 0.32], [0.018, HUB + 0.24], [0.03, HUB + 0.08], [0.062, HUB + 0.04], [0.085, HUB - 0.01], [0.001, HUB - 0.02]], 12), 0xffa224, METAL * 0.7), 0], [gp(taper([[0, -0.4, 0], [0, -0.56, 0], [0.03, -0.68, 0], [0.13, -0.73, 0], [0.22, -0.67, 0], [0.235, -0.57, 0]], u => 0.038 * (1 - 0.2 * u), 16, 9), 0xc8582a, 0.1), 0], [gp(at(new THREE.TorusGeometry(0.038, 0.014, 6, 12), 0, -0.41, 0, 1, 1, 1, Math.PI / 2), 0xffc850, 0.5), 0, true], [gp(new THREE.SphereGeometry(0.04, 8, 6).translate(0.235, -0.555, 0), 0xffa224, METAL * 0.7), 0, true]);
   // Under the cloth it is warm, and two lights look out.
-  out.push([gp(new THREE.CylinderGeometry(0.052, 0.04, 0.1, 10).translate(0, HUB - 0.36, 0), 0xffa224, METAL * 0.7), 0, true]); for (const s of [1, -1]) out.push([light(s * 0.115, 0.1, 0.2, 0.05, 0xffdc90, 2.5, 1.2), 9, true]);
-  return sew(out);
+  out.push([gp(new THREE.CylinderGeometry(0.052, 0.04, 0.1, 10).translate(0, HUB - 0.36, 0), 0xffa224, METAL * 0.7), 0, true]); for (const s of [1, -1]) out.push([light(s * 0.115, 0.1, 0.2, 0.05, eye, 2.5, 1.2), 9, true]);
+  return out;
 }
 const axis = new THREE.Vector3();
 export const makeBrolly: Make = (i, sp, air) => {

@@ -19,7 +19,7 @@ const stand = (k: number, x: number, y: number, post = -1) => { const s = create
 describe('the Deep End', () => {
   beforeEach(() => useLevel(index));
   it('has what the plan asks for', () => {
-    expect(L.blooms.filter(b => b.tide)).toHaveLength(4); expect(L.blooms).toHaveLength(9); expect(L.posts).toHaveLength(3); expect(L.guests).toHaveLength(3); expect(L.spawns.map(e => e.kind).sort()).toEqual(['bolster', 'brolly', 'brolly', 'spoon']); expect(L.motes.length).toBeGreaterThan(40); for (const s of L.signs) expect(s.text.length).toBeLessThanOrEqual(70);
+    expect(L.blooms.filter(b => b.tide)).toHaveLength(4); expect(L.blooms).toHaveLength(9); expect(L.posts).toHaveLength(3); expect(L.guests).toHaveLength(3); expect(L.spawns.map(e => e.kind).sort()).toEqual(['bag', 'bolster', 'brolly', 'spoon']); expect(L.motes.length).toBeGreaterThan(40); for (const s of L.signs) expect(s.text.length).toBeLessThanOrEqual(70);
   });
   it('every flower stands on something that is there at the sea it belongs to, and no post or mote inside a wall', () => {
     for (const [i, b] of L.blooms.slice(0, 4).entries()) { const s = stand(i, -20, 24); run(s, 0.5); expect(L.solids.some((o, k) => { const [x, y] = noonAt(s, k); return b.x > o.x + x && b.x < o.x + x + o.w && Math.abs(o.y + y + o.h - b.y) < 0.35; }), `flower ${i}`).toBe(true); }

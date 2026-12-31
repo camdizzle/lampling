@@ -4,6 +4,7 @@ import { clamp, smooth } from '../actors-kit';
 import type { Extras } from '../contracts';
 import { F } from '../levels/fathom';
 import { level } from '../level';
+import { blow, galeMesh } from './airy-extras';
 import type { State } from '../sim';
 import { noonAt } from '../sim-noon';
 import { swingOf, train } from '../sim-tow';
@@ -32,7 +33,7 @@ export function createExtras(): Extras {
   const group = new THREE.Group(), all = QUAYS.map((q, n) => { const m = buildQuay(n), v = { m, q, i: q.i, w: q.end - q.x, tilt: 0, vt: 0, x: 0, k: 0, sag: [1.1, 0.9], hum: 0 }; group.add(m); return v; }), chair = seat(), cart = wagon(), clapper = new Kit(); group.add(chair, cart); bell(clapper);
   const tower = clapper.build(true, true); tower.matrixAutoUpdate = true; tower.position.set(BELL.x, BELL.y, BELL.z); const church = all.find((_, n) => n === 6)!; church.m.add(tower);
   const lights: Glow[] = [], of: number[] = []; all.forEach((a, n) => flames(a.m).forEach(([x, y, z]) => { lights.push({ x, y, z: z + 0.25, s: 1.6, c: 0xff9a3a, a: 0.4 }); of.push(n); })); const glow = glows(lights), at = glow.mesh.geometry.attributes.aP as THREE.InstancedBufferAttribute; group.add(glow.mesh);
-  const ropes = createRopes(26), drops = createDrops(F.sea), foam = createFoam(16, F.sea); group.add(ropes.mesh, drops.points, foam.mesh);
+  const ropes = createRopes(26), gale = level.sweep ? galeMesh() : null, drops = createDrops(F.sea), foam = createFoam(16, F.sea); if (gale) group.add(gale); group.add(ropes.mesh, drops.points, foam.mesh);
   const hook = level.solids.findIndex(o => o.kind === 'tow' && o.my !== undefined), H = level.solids[hook]; let hum = 0, first = true;
   /** The other end of the rope of each quay: the next one, or behind the pier to the row after it, or up on her tail. */
   const Z = [0.72, BACK + 0.6], line = (a: typeof all[number], k: 0 | 1): Rope => { const n = all.indexOf(a), b = all[n + 1], near = !!b && b.q.x - a.q.end < 7, x0 = a.q.end - 0.5 + a.x, y0 = a.q.top + 0.5 + a.m.position.y; return near ? { a: [x0, y0, Z[k]], b: [b.q.x + 0.5 + b.x, b.q.top + 0.5 + b.m.position.y, Z[k]], sag: a.sag[k], hum: a.hum, r: 0.075 } : b ? { a: [x0, y0, Z[1] - (k ? 0.7 : 0)], b: [b.q.x + 0.5 + b.x, b.q.top + 0.5, Z[1] - (k ? 0.7 : 0) - 0.3], sag: 0.15 + 0.35 * a.sag[k], hum: a.hum * 0.6, r: 0.075 } : { a: [x0, y0, Z[k]], b: [F.foot + 3.6, 2.7, -8.4 + k * -0.8], sag: 0.25 + 0.4 * a.sag[k], hum: a.hum, r: 0.1 }; };
@@ -58,7 +59,7 @@ export function createExtras(): Extras {
       // The seat, its wire, and the wagon that goes along above it. It swings a little on the way.
       const [hx, hy] = noonAt(s, hook), cx = H.x + H.w / 2 + hx, cy = H.y + H.h + hy, up = clamp(hy / 3, 0, 1), way = clamp(hx / F.lift.over, 0, 1), near = Math.abs(cx - f.hx) < 40; hum += ((t.on[hook] > 0 && t.on[hook] < 1 ? 1 : 0.15 * up) - hum) * (1 - Math.exp(-dt * 5)); chair.visible = cart.visible = near; const sway = 0.035 * up * Math.sin(T * 1.7) + 0.05 * Math.sin(way * Math.PI); chair.position.set(cx, cy, 0); chair.rotation.z = sway; chair.rotation.x = 0.02 * up * Math.sin(T * 1.2);
       cart.position.set(cx, ARM + 0.05, -1.4 + 0.02); if (near) strings.push({ a: [cx - Math.sin(sway) * 4.7, cy + 4.7, 0], b: [cx, ARM - 0.5, -1.4], sag: 0, hum, r: 0.045, wire: true });
-      ropes.set(strings); foam.set(seam); drops.update(dt); void smooth;
+      ropes.set(strings); if (gale) blow(gale, s, f); foam.set(seam); drops.update(dt); void smooth;
     },
     onEvent(e) {
       const a = all.find(q => q.i === e.i); if (e.type === 'rope' && a) { a.hum = 1; const n = all.indexOf(a), b = all[n + 1], x0 = a.q.end + a.x, x1 = b ? Math.min(b.q.x + b.x, x0 + 7) : x0 + 5; for (let i = 0; i < 16; i++) drops.add(x0 + ((i + Math.random()) / 16) * (x1 - x0), a.q.top + 0.3 - Math.sin((i / 16) * 3.14) * 0.5, 0.72, (Math.random() - 0.5) * 1.6, 1.5 + Math.random() * 2.8, (Math.random() - 0.3) * 1.4, 0.05 + Math.random() * 0.07); }

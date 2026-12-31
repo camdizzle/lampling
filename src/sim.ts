@@ -19,6 +19,7 @@ import { stepPipes } from './sim-organ';
 import { calmDusk, isDuskKind, stepDusk } from './sim-dusk';
 import { calmReed, isReed, stepReed } from './sim-reed';
 import { isRoly, stepRoly } from './sim-roly';
+import { calmSeaFolk, isSeaFolk, stepSeaFolk } from './sim-sea-folk';
 import { calmGlint, isGlint, stepGlint } from './sim-glint';
 import { CREEP, beltOf, grip, heightOf, pressedDown } from './sim-frost';
 import { breathless, cloneKit, kitAct, kitAfter, kitAir, kitBack, kitBefore, newKit, paceOf, shaded, sizeOf, type Ground, type KitStart, type KitState } from './sim-kit';
@@ -59,6 +60,7 @@ export type GameEvent = { type: HouseEvent | 'jump' | 'land' | 'dash' | 'bloom' 
   /** glass pear `i`: he is inside, it bumps (`n` how hard), bursts, is a flower */ | 'glass-in' | 'glass-bump' | 'glass-pop' | 'blossom' /** a row of cups hops; something huge lands */ | 'clink' | 'boom' /** cuff `i`: reaches, is stretched out and trembles, is warm */ | 'sleeve' | 'tremble-hand' | 'warm'
   /** tow: rope `i` goes taut, piece `i` lurches, the last hook lets go */ | 'rope' | 'lurch' | 'hook' /** Mr. Wend: the light under door `i`, his head goes by, he meets his own end for the `n`th time, looks round, sleeps */ | 'wend-light' | 'wend-pass' | 'wend-meets' | 'wend-looks' | 'wend-done'
   /** Old Buttonby: hand `n` is shaken, he is seen, sits down */ | 'hand-shaken' | 'buttonby-seen' | 'buttonby-done' /** Nana Fathom: storey `n` is lit, she starts, the swell runs, eye `n` opens, her lamp comes on; the first note of the lullaby */ | 'window' | 'fright' | 'swell' | 'eye' | 'lamp-hers' | 'first-note'
+  /** The sea's own (sim-sea-folk.ts): a black umbrella shoots off; the bag swells, leaps, falls back, has him; an alarm clock begins to ring, is knocked along, goes off, is thrown out of its cuckoo clock. The Aunt drops a pincushion; one is out */ | 'gamp-lunge' | 'bag-swell' | 'bag-leap' | 'bag-back' | 'bag-gulp' | 'alarm-ring' | 'alarm-knock' | 'alarm-bang' | 'alarm-toss' | 'pin-drop' | 'pin-out'
   /** World 4. pan `i` sets off; seed `i` sets off, lets go; something overgrown, `i`, shrinks, shoots up */ | 'pan' | 'seed-off' | 'seed-gone' | 'shrink' | 'sprout'
   /** The bees: they begin, cell `n` is danced, he steps on the right one (`n`), on a wrong one, they fly at him, a round is done, the end */ | 'dance-wake' | 'dance-cell' | 'dance-step' | 'dance-wrong' | 'swarm' | 'dance-round' | 'dance-done'
   /** The weather house: rain, sun, a drop or a ray is coming, strikes; bud `n` has drunk, is open; they meet */ | 'weather-wake' | 'rain' | 'sun' | 'omen' | 'strike' | 'bud-wet' | 'bud-open' | 'weather-done'
@@ -211,7 +213,7 @@ function respawn(s: State) {
   const py = p.y + aloft(p, s.t);
   Object.assign(s, { x: p.x, y: py, vx: 0, vy: 0, grounded: true, ride: -1, foot: -1, hill: -1, dashT: 0, canDash: true, safe: 1.5, stun: 0.25, jumping: false, wet: false, bob: 0, breath: TUNE.breath, side: 0, peak: py, chain: 0, slide: false }); if (s.tumbles) s.tumbles = newTumbles();
   level.spawns.forEach((sp, i) => { if (sp.roams && s.enemies[i].alive) goHome(s, s.enemies[i], sp); });
-  s.enemies.forEach((e, i) => { calmAiry(e, level.spawns[i]); calmCold(e, level.spawns[i]); calmReed(e, level.spawns[i]); calmDusk(e, level.spawns[i]); calmGlint(e, level.spawns[i]); if (e.down) e.down = 0; if (level.spawns[i].kind === 'shade') e.roam = e.held = e.stood = 0; });
+  s.enemies.forEach((e, i) => { calmAiry(e, level.spawns[i]); calmCold(e, level.spawns[i]); calmReed(e, level.spawns[i]); calmDusk(e, level.spawns[i]); calmSeaFolk(e, level.spawns[i]); calmGlint(e, level.spawns[i]); if (e.down) e.down = 0; if (level.spawns[i].kind === 'shade') e.roam = e.held = e.stood = 0; });
   if (s.hp <= 0) { s.hp = 3; if (s.boss && s.boss.mode !== 'calm') s.boss = newBoss(); if (s.vigil && s.vigil.mode !== 'calm') s.vigil = { ...newVigil(), /** gentle: the suns already down stay down */ hp: s.gentle ? s.vigil.hp : 3 }; if (s.tallow && s.tallow.hp > 0) s.tallow = newTallow(s.gentle ? s.tallow.hp : 3); if (s.folderol && s.folderol.mode !== 'calm') s.folderol = newFolderol(s.gentle ? s.folderol.hp : 3); }
   s.sunk.fill(0); if (s.noon) noonBack(s, out);
   if (s.roll) s.roll = nightAtStop(Math.max(0, level.roll!.stops.findIndex(x => x > s.x)));
@@ -428,6 +430,7 @@ export function step(s: State, inp: Input) {
     if (isColdKind(sp)) { if (stepCold(s, e, sp, i, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
     if (isReed(sp)) { if (stepReed(s, e, sp, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
     if (isDuskKind(sp)) { if (stepDusk(s, e, sp, i, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
+    if (isSeaFolk(sp)) { const t = stepSeaFolk(s, e, sp, DT, (type, x, y, k, n) => emit(s, type, x, y, k ?? i, n)); if (t === 'hurt' && !s.won) hurt(s, e.x); else if (t === 'gulp') { caught(s, s.post); break; } continue; }
     if (isRoly(sp)) { if (stepRoly(s, e, sp, DT, (type, x, y) => emit(s, type, x, y, i))) hurt(s, e.x); continue; }
     if (isGlint(sp)) { if (stepGlint(s, e, sp, DT, (type, x, y, _i, n) => emit(s, type, x, y, i, n)) && !s.won) hurt(s, e.x); continue; }
     if (s.roll) nod(s, e); const nap = napping(s, e); if (nap) e.roam = 0; else if (sp.roams) roam(s, e, sp, i);

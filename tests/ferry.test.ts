@@ -56,7 +56,7 @@ const index = levels.findIndex(l => l.id === 'ferry'), L = levels[index];
 describe('the Late Ferry', () => {
   beforeEach(() => useLevel(index));
   it('has what the plan asks for', () => {
-    expect(L.blooms.filter(b => b.tide)).toHaveLength(2); expect(L.blooms).toHaveLength(9); expect(L.posts).toHaveLength(3); expect(L.spawns).toHaveLength(11); expect(L.motes.length).toBeGreaterThan(40); expect(L.solids.filter(o => o.bow)).toHaveLength(2);
+    expect(L.blooms.filter(b => b.tide)).toHaveLength(2); expect(L.blooms).toHaveLength(9); expect(L.posts).toHaveLength(3); expect(L.spawns).toHaveLength(10); expect(L.spawns.filter(w => w.kind === 'bag')).toHaveLength(1); expect(L.motes.length).toBeGreaterThan(40); expect(L.solids.filter(o => o.bow)).toHaveLength(2);
     for (const s of L.signs) expect(s.text.length).toBeLessThanOrEqual(70);
   });
   it('every flower, post and mote stands clear, and every flower on something, still or swimming', () => {

@@ -61,6 +61,9 @@ export class Fx {
     if (e.type === 'crumble') this.burst(x, y - 0.2, 10, 1.6, dust, { life: 0.6, g: -9, bright: 0.5, spread: 1.4 });
     if (e.type === 'respawn') this.burst(x, y + 0.6, 34, 3.4, warm, { life: 0.8 });
     if (e.type === 'tide') { for (let i = 0; i < 30; i++) { const a = (i / 30) * 6.283; this.add(x, y + 1.9, 0, Math.cos(a) * 5, Math.sin(a) * 3.4, Math.sin(a) * 1.5, 1, 0.17, [0xffb0a8, 0xfff0dc, 0xa8ecd0][i % 3], 0, 1.1, 2.2); } }
+    if (e.type === 'gamp-lunge') this.burst(x, y + 0.3, 12, 2.4, [0xd8c8ff, 0xffb0dc], { life: 0.6, size: 0.12, g: 2 }); if (e.type === 'bag-leap' || e.type === 'bag-back') this.burst(x, y + 0.1, 34, 6, [0xfff0e0, 0xbfd8ff, 0xffc0d0], { life: 0.7, size: 0.16, up: 3, g: -13, spread: 1.4 }); if (e.type === 'bag-gulp') this.burst(x, y + 0.6, 26, 4, [0xffc25a, 0xfff0cf], { life: 0.7, size: 0.15 });
+    if (e.type === 'alarm-bang') this.burst(x, y, 70, 11, [0xffc25a, 0xff7a3a, 0xfff0cf, 0xe23a24], { life: 0.7, size: 0.2, g: -8 }); if (e.type === 'alarm-knock' || e.type === 'alarm-ring') this.burst(x, y + 0.8, 12, 4, [0xffe0a0, 0xffffff], { life: 0.35, size: 0.12 }); if (e.type === 'alarm-toss') this.burst(x, y + 0.4, 14, 3, [0xffc25a, 0xfff0cf], { life: 0.5, size: 0.13 });
+    if (e.type === 'pin-out') this.burst(x, y, 24, 5, [0xe23a24, 0xdfe8f8, 0xffd060], { life: 0.55, size: 0.14, g: -9 });
     if (e.type === 'draw') for (let i = 0; i < 9; i++) this.add(x + (Math.random() - 0.5) * 1.2, y + Math.random() * 0.8, 0.3, (Math.random() - 0.5) * 0.8, 1.2 + Math.random(), 0.2, 0.7, 0.14, 0xfff0dc, 0, 0.8, 1.5);
     // World 2: sunbeams strike sparks, paper moons tear, a dust devil takes sand along, a shadow is dazzled.
     const beam = [0xffd23a, 0xff8a2a, 0xfff2b8]; if (e.type === 'ray-hop') this.burst(x, y + 0.1, 5, 1.8, beam, { life: 0.35, size: 0.11, up: 1 }); if (e.type === 'ray-curl') this.burst(x, y + 0.4, 12, 1.4, [0x8f9cff, 0xffd23a], { life: 0.7, size: 0.12, up: 0.6 });

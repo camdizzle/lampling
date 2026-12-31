@@ -59,7 +59,7 @@ const on = (i: number, x: number, d: number, gentle = false) => { useLevel(index
 
 describe('the Fleet of Beds', () => {
   beforeEach(() => useLevel(index));
-  it('has what the plan asks for', () => { expect([L.blooms.length, L.posts.length, L.spawns.length, L.solids.filter(o => o.kind === 'adrift').length]).toEqual([10, 3, 10, 4]); expect(L.motes.length).toBeGreaterThan(60); for (const s of L.signs) expect(s.text.length).toBeLessThanOrEqual(60); });
+  it('has what the plan asks for', () => { expect([L.blooms.length, L.posts.length, L.spawns.length, L.solids.filter(o => o.kind === 'adrift').length]).toEqual([10, 3, 13, 4]); expect(L.motes.length).toBeGreaterThan(60); for (const s of L.signs) expect(s.text.length).toBeLessThanOrEqual(60); });
   it('nobody waits in the first picture after a post or where he lands from the water', () => { for (const p of [L.start, ...L.posts]) for (const w of L.spawns) expect(Math.abs(w.x - p.x) - (w.kind === 'spoon' ? 0 : w.range), `${JSON.stringify(w)} at ${JSON.stringify(p)}`).toBeGreaterThan(4.5); });
   it('the first bed shows the rule by itself: he only walks to the right, and it takes him', () => { const s = create(); const said = run(s, 9, q => ({ x: 1, jump: q.x > 11 && q.x < 12.6 || q.x > 20 && q.x < 24, dash: false }), q => q.x > 36); expect(said.some(e => e.type === 'aboard')).toBe(true); expect(s.x).toBeGreaterThan(36); expect(s.hp).toBe(3); });
   it('under every bridge: standing at the foot, in the middle and at the pillow, asleep or jumping, nobody is hurt or crushed, and he goes on', () => {

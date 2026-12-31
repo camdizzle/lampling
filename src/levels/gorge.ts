@@ -41,6 +41,6 @@ export const gorge: LevelData = {
   ],
   relics: pts([[68.6, 16.9], [32.4, 8.6], [72, 31.4]]),
   frames: [{ x0: -30, x1: 116, y0: 11.4, y1: 23.9, from: 0 }, { x0: -30, x1: 116, y0: 3.6, y1: 16.1, from: 1 }, { x0: -30, x1: 116, y0: 0.6, y1: 13.1, from: 2 }, { x0: 60, x1: 114.5, y0: 1.5, y1: 32, from: 3, high: 13 }, { x0: -30, x1: 114, y0: 17, y1: 29.5 }],
-  spawns: [one('brolly', 31.2, 19.6, 1.3), one('brolly', 24.2, 10.4, 1.2, { phase: 0.4 }), one('spoon', 63.4, SEA[3], 1.6, { over: 5.6, every: 3.8 }), one('bolster', 126.4, RIM, 1.8)],
-  signs: [{ x: -4, y: RIM, text: '24.' }, { x: 19.4, y: 17.6, text: '16.' }, { x: 56.6, y: 8.2, text: '8.' }, { x: 9.5, y: 8.4, text: 'Stand where you want her to go.' }],
+  spawns: [one('brolly', 31.2, 19.6, 1.3), /* under the moss, and only while the sea lies there */ one('bag', 29.6, SEA[2], 19), one('spoon', 63.4, SEA[3], 1.6, { over: 5.6, every: 3.8 }), one('bolster', 126.4, RIM, 1.8)],
+  signs: [{ x: -4, y: RIM, text: '24.' }, { x: 19.4, y: 17.6, text: '16.' }, { x: 58.6, y: 16.7, text: 'Something is hungry at 8. Keep moving.' }, { x: 56.6, y: 8.2, text: '8.' }, { x: 9.5, y: 8.4, text: 'Stand where you want her to go.' }],
 };

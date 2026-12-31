@@ -66,10 +66,10 @@ export const stairs: LevelData = {
   ],
   spawns: [
     one('spoon', 18.8, P, 0.9, { phase: 0, every: SLOW }), one('spoon', 24.4, 1.2 + P, 0.9, { phase: 0.3, every: SLOW }), one('spoon', 33.4, 2.4 + P, 0.9, { phase: 0.55, every: SLOW }), one('cup', 31.2, 2.4, 1.2, { wake: TIDE }),
-    comes('bolster', 45.6, 3.6, true), comes('bolster', 50, 4.8, true),
+    comes('bolster', 45.6, 3.6, true), one('alarm', 50, 4.8, 1.8, { wake: TIDE }),
     // The first keeps to the far end of the flight: whoever comes up through it lands beside him, not under him.
-    one('cup', 58.9, 8.4, 0.7, { wake: TIDE }), one('cup', 74, 8.4, 1.8, { wake: TIDE }), comes('cup', 74.6, 4.8), comes('bolster', 77, 8.4, true), comes('cup', 82, 8.4, true), comes('cup', 87, 8.4, true), one('brolly', 84, 10.6, 0.9, { wake: TIDE }),
+    one('cup', 58.9, 8.4, 0.7, { wake: TIDE }), one('cup', 74, 8.4, 1.8, { wake: TIDE }), comes('cup', 74.6, 4.8), comes('bolster', 77, 8.4, true), /* a cuckoo clock that throws out its alarms */ one('alarm', 87, 11, 7.6, { every: 6, way: -1, wake: TIDE }), one('brolly', 84, 10.6, 0.9, { wake: TIDE }),
     one('spoon', 69, H.sea, 1.2, { phase: 0.2 }), one('spoon', 32.2, H.sea, 1.1, { phase: 0.6, every: SLOW }), one('sleeve', 33, B[3], 4, { down: true }),
   ],
-  signs: [{ x: 2.6, y: L, text: 'You will want the sea for that one.' }, { x: 29.4, y: 2.4, text: 'It got this far and lay down.' }, { x: 96.6, y: 9.6, text: 'Go on. Ask it up.' }],
+  signs: [{ x: 2.6, y: L, text: 'You will want the sea for that one.' }, { x: 29.4, y: 2.4, text: 'It got this far and lay down.' }, { x: 41.4, y: 3.6, text: 'Land on an alarm and it rings. Then run.' }, { x: 96.6, y: 9.6, text: 'Go on. Ask it up.' }],
 };

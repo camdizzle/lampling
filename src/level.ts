@@ -138,6 +138,7 @@ export type CreatureKind = 'snuffer' | 'moth' | 'skater' | 'kitefish' | 'ticker'
   /** World 7: see the head of sim-reed.ts. */ | 'reed' | 'spitter'
   /** World 8: see the head of sim-dusk.ts. */ | 'glare' | 'hotfoot' | 'rocket' | 'leaper'
   /** World 4: a little wooden man with a round foot (sim-roly.ts). Landed on or dashed he falls over, and after a while he is up again. */ | 'roly'
+  /** World 3's sea, and its clocks: see the head of sim-sea-folk.ts. */ | 'gamp' | 'bag' | 'alarm'
   /** World 2: see the head of sim-glint.ts. */ | 'ray' | 'curler' | 'twister';
 export interface Spawn { kind: CreatureKind; x: number; y: number; range: number; /** falls asleep when this flower wakes */ wake?: number;
   /** A sleepwalker (squint, peep, snuffer): dozes at (x, y), which must be the top of `ground` or a `leaf`, until the hero comes within 11 units and roughly level, starts up for 0.4 s, then walks towards

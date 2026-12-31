@@ -45,9 +45,11 @@ export const ferry: LevelData = {
   relics: pts([[40, 13.5], [176.8, 4.1], [226, 1.3]]),
   frames: [{ x0: 6, x1: 60, y0: 4.7, y1: 17 }, { x0: 113, x1: 171, y0: -1.2, y1: 11.2, from: 0 }, { x0: 171, x1: 232, y0: 4.7, y1: 17, from: 1 }, { x0: 171, x1: 232, y0: -1.2, y1: 11.2, from: 0 }],
   spawns: [
-    one('spoon', 80, HIGH, 1, { phase: 0 }), one('spoon', 90.2, HIGH, 1, { phase: 0.45 }), one('spoon', 98.6, HIGH, 1, { phase: 0.1 }),
+    one('spoon', 80, HIGH, 1, { phase: 0 }), 
+    // A bag that has never been full follows him from the weir to the far bank, and comes up where he stands too long.
+    one('bag', 96.4, HIGH, 7.6),
     one('cup', 137.6, 0, 1.6), one('cup', 139.4, 0, 1.6), one('bolster', 143.4, 0, 1.6), one('cup', 148.6, 0, 1.2), one('cup', 152.2, 0, 1.2),
     one('brolly', 200, 11.6, 1), one('spoon', 207, HIGH, 1.2, { over: 5.6, phase: 0.3 }), one('brolly', 213.6, 11.6, 1),
   ],
-  signs: [{ x: 3, y: QUAY, text: 'She is late. She thinks you are the harbour.' }, { x: 66, y: BANK, text: 'She follows the light. Mind where you carry it.' }],
+  signs: [{ x: 3, y: QUAY, text: 'She is late. She thinks you are the harbour.' }, { x: 71, y: BANK, text: 'Lost: one carpet bag. Do not stand still over it.' }, { x: 66, y: BANK, text: 'She follows the light. Mind where you carry it.' }],
 };

@@ -46,7 +46,7 @@ ground(-14, 208, M.bed, 8);
 /** Seconds after the bell at which the `i`th of the `HANG` cups is home on its hook: the drawing and the sounds go by the same numbers. */
 export const HANG = 28, HANG_AT = (i: number) => 1.15 + i * 0.125;
 
-const cup = (x: number, range: number, y = M.street): Spawn => ({ kind: 'cup', x, y, range }), bolster = (x: number, range: number): Spawn => ({ kind: 'bolster', x, y: M.street, range });
+const cup = (x: number, range: number, y = M.street): Spawn => ({ kind: 'cup', x, y, range }), /** a teapot that throws tea-eggs along the street */ pot = (x: number, range: number): Spawn => ({ kind: 'mole', x, y: M.street, range });
 const over = (i: number, j: number, h = 1.7, n = 5) => { const [a, p] = UMBRELLAS[i], [b, q] = UMBRELLAS[j]; return Array.from({ length: n }, (_, k) => { const t = k / (n - 1); return at(+(a + (b - a) * t).toFixed(2), +(p + (q - p) * t + 1.1 + h * 4 * t * (1 - t)).toFixed(2)); }); };
 export const market: LevelData = {
   ...none3(), id: 'market', name: 'The Rattling Market', line: 'Everything is closed. Nothing is quiet.',
@@ -62,15 +62,15 @@ export const market: LevelData = {
     ...arc(64.2, 67.8, 7.1, 1, 3), ...over(0, 1), ...arc(77.8, 81.2, 8.4, 0.9, 3), ...arc(86, 89.2, 8.6, 1, 3), ...over(2, 3), ...line(98.6, 100.6, 8.6, 1), at(100.4, 7.4), at(101, 5.9), at(101, 4.6),
     ...over(4, 5).slice(1), ...over(5, 6).slice(1), ...over(6, 7).slice(1, 4), ...arc(117, 121, 2.4, 2.6, 4), ...line(120.4, 122.4, M.low + 1, 2), ...line(125.4, 127.8, M.high + 1, 3), ...line(154, 156.6, 1.1, 2), ...line(163.2, 168.2, -0.7, 4), ...line(164, 167.4, M.front + 1, 2), at(176.4, M.low + 1), ...arc(183.4, 186, 2.6, 1, 3),
   ],
-  goal: at(194),
+  goal: at(194), tumbles: [at(116.8)],
   spawns: [
-    cup(9, 0.9, 5), cup(20.6, 1.9), cup(34.4, 1.7), cup(40.2, 1.7), cup(45.4, 1.4), cup(67.8, 1.1), cup(72.8, 1.4), cup(77.6, 1), bolster(87.6, 1.2), cup(91, 1.2), cup(120.6, 1), cup(125.6, 1), cup(130.8, 1),
-    cup(156, 1.2), cup(161.7, 0.9), cup(176.6, 1.3), bolster(180.8, 1.2), { kind: 'spoon', x: 184.1, y: M.sea, range: 0.7 },
+    cup(9, 0.9, 5), cup(20.6, 1.9), cup(34.4, 1.7), cup(40.2, 1.7), cup(45.4, 1.4), cup(67.8, 1.1), cup(72.8, 1.4), cup(77.6, 1), pot(90.4, 1.6), cup(120.6, 1), cup(125.6, 1), cup(130.8, 1),
+    cup(156, 1.2), cup(161.7, 0.9), cup(176.6, 1.3), pot(180.4, 1.4), { kind: 'spoon', x: 184.1, y: M.sea, range: 0.7 },
   ],
   signs: [
     { x: 8.4, y: 1, text: 'They jump when you land. It is only nerves.' },
     { x: 57.4, y: 0, text: 'Somebody has stacked these very neatly.' },
-    { x: 154.6, y: 0, text: 'Closed. The cellar is always open.' },
+    { x: 113.8, y: 0, text: 'Asleep, and round. The street is full. Just saying.' }, { x: 154.6, y: 0, text: 'Closed. The cellar is always open.' },
     { x: 190.4, y: 0, text: 'Somebody will want to hang these up again.' },
   ],
 };

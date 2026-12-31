@@ -2,16 +2,21 @@
  * A pillow hangs over the spot, falls, and then lies there: a floor from above that he can walk through, and a stone that he can push with a dash. It never lies inside a wall, and one that comes down where another lies goes beside it. Whoever it falls on goes to sleep; it bruises only him, and the very first one, by which she asks who is there, nobody.
  * She throws nothing while he is in the sea, nor near a post. Who has stood at a wall for long gets one beside it without asking.
  * Pillows are no platforms: this rule catches whoever comes down on one, so a landing on it says `puff` and never `land`.
- * Events: `who` (she has heard something, or asks), `aim` (`x`, `y` the spot), `pillow` (`n` 0: she lets go; 1: it lies), `push`, `puff`, `aunt-sleeps`. */
+ * Pincushions (`level.pillows.pins`): between two pillows she lets go of what else is in her bed. It falls ahead of him, slowly enough to be seen, comes down on its feet and walks towards him, a step down if there is one, and turns at walls and pillows. Its needles point up: nobody lands on it. A dash puts it out, and so does a pillow, falling or pushed. There are never more than `PIN.most`.
+ * Events: `pin-drop` (`x`, `y` where it will land), `pin-out`; `who` (she has heard something, or asks), `aim` (`x`, `y` the spot), `pillow` (`n` 0: she lets go; 1: it lies), `push`, `puff`, `aunt-sleeps`. */
 import { level } from './level';
 import { HERO, clamp, type Emit, type Rule } from './sim-base';
 import type { State } from './sim';
 
 export interface Pillow { x: number; /** the floor it lies on, or will */ y: number; vx: number; /** seconds since it was aimed */ t: number; /** it was here before him, and is there again whenever he comes back */ kept: boolean }
+/** A pincushion. `vx` 0 while it falls; `t` since she let it go; `out`: seconds since it was put out, 0 before. */
+export interface Pin { x: number; y: number; vx: number; vy: number; t: number; out: number }
 declare module './sim-base' { interface NoonState { aunt?: {
+  /** pincushions, and seconds since the last one */ pins: Pin[]; pt: number;
   /** where her bed is, seconds since her last throw, how many throws */ x: number; y: number; t: number; n: number; p: Pillow[];
   /** where she last heard something, and how long ago */ ear: number; heard: number; /** she has asked who is there */ asked: boolean; /** seconds he has spent at a wall */ near: number; /** seconds she has been coming down, 0 before */ done: number; /** his height one step ago */ fy: number } } }
-declare module './level' { interface LevelData { /** For the Aunt. `lie`: pillows that are there from the beginning. When he passes `asks` she asks who is there, and one lands at `at`. `bed`: the heap she comes down on, when flower `flower` wakes. */ pillows?: { lie: Pt[]; asks?: number; at?: Pt; bed?: Pt & { flower: number } } } }
+declare module './level' { interface LevelData { /** For the Aunt. `lie`: pillows that are there from the beginning. When he passes `asks` she asks who is there, and one lands at `at`. `bed`: the heap she comes down on, when flower `flower` wakes. */ pillows?: { lie: Pt[]; asks?: number; at?: Pt; bed?: Pt & { flower: number }; /** between these two she drops pincushions, one in so many seconds */ pins?: [x0: number, x1: number, every: number] } } }
+export const PIN = { most: 2, ahead: 5.5, fall: 5.2, g: 26, speed: 1.75, lives: 11, wide: 0.66, tall: 0.75, r: 0.36 };
 
 export const AUNT = { /** seconds between two throws at a noise, and in silence */ soon: 1.2, idle: 6, /** it hangs, in gentle mode longer, and falls from so high */ aim: 0.45, slow: 0.8, fall: 0.8, from: 10, /** a pillow that lies */ wide: 2.4, high: 1.6, slide: 14, brake: 26, most: 4, /** it bruises within so much of its middle */ hits: 0.75, /** nothing is thrown so near to a post */ post: 6, /** so long at a wall, no further from it than this, and the next one falls beside it */ wait: 20, reach: 6.4, /** seconds from the last flower until she lies on her heap, and until she sleeps */ down: 3.2, sleeps: 2.2 };
 const HALF = AUNT.wide / 2, LIES = 99;
@@ -62,8 +67,22 @@ function hears(s: State, x: number, y: number, emit: Emit) {
 }
 const lying = (s: { asked: boolean }) => { const o = level.pillows; return [...(o?.lie ?? []), ...(s.asked && o?.at ? [o.at] : [])].map((q): Pillow => ({ x: q.x, y: q.y, vx: 0, t: LIES, kept: true })); };
 
+/** Her pincushions: one step. */
+function pins(s: State, [x0, x1, every]: [number, number, number], dt: number, emit: Emit) {
+  const a = s.noon!.aunt!, here = s.x > x0 && s.x < x1 && !s.wet && !a.done && a.asked && s.safe <= 0; if (here) a.pt += dt * (s.gentle ? 0.7 : 1);
+  if (here && a.pt > every && s.grounded && a.pins.filter(q => !q.out).length < PIN.most) {
+    const x = clamp(s.x + PIN.ahead, x0, x1 + 3), y = floorAt(s, x, s.y + 3); if (y > s.y - 5 && !quiet(x, y) && !stone(x, y)) { a.pt = 0; a.pins.push({ x, y: Math.max(y, s.y) + 8.5, vx: 0, vy: -PIN.fall, t: 0, out: 0 }); emit('pin-drop', x, y); } else a.pt = every - 0.4;
+  }
+  for (const q of a.pins) {
+    q.t += dt; if (q.out) { q.out += dt; continue; } const f = floorAt(s, q.x, q.y + 0.3), under = a.p.some(p => (lies(s, p) ? !!p.vx : falls(s, p) > 0.75) && Math.abs(p.x - q.x) < HALF + 0.2 && q.y > pillowY(s, p) - 1 && q.y < pillowY(s, p) + AUNT.high); if (under) { q.out = dt; emit('pin-out', q.x, q.y + 0.35); continue; }
+    if (q.y > f + 0.01) { if (q.vx) q.vy -= PIN.g * dt; q.y = Math.max(f, q.y + q.vy * dt); if (q.y <= f) { q.vy = 0; q.vx ||= s.x < q.x ? -1 : 1; } else if (!q.vx) continue; }
+    const v = Math.sign(q.vx), nx = q.x + v * PIN.speed * (s.gentle ? 0.75 : 1) * dt, bump = level.solids.some(o => o.kind === 'ground' && o.y < q.y + 0.6 && o.y + o.h > q.y + 0.1 && nx + v * PIN.r > o.x && nx + v * PIN.r < o.x + o.w) || a.p.some(p => lies(s, p) && Math.abs(p.y - q.y) < 1.2 && Math.abs(p.x - nx) < HALF + PIN.r && (p.x - nx) * v > 0); if (bump) q.vx = -v; else q.x = nx; if (f < -50 || q.t > PIN.lives) q.out = 9;
+  }
+  a.pins = a.pins.filter(q => q.out < 0.8 && Math.abs(q.x - s.x) < 22);
+}
+
 export const AUNTS: Rule = {
-  start(n) { n.aunt = { x: level.aunt!.x0, y: level.start.y + AUNT.from, t: 0, n: 0, p: lying({ asked: false }), ear: level.aunt!.x0, heard: 9, asked: false, near: 0, done: 0, fy: level.start.y }; },
+  start(n) { n.aunt = { x: level.aunt!.x0, y: level.start.y + AUNT.from, t: 0, n: 0, p: lying({ asked: false }), pins: [], pt: 0, ear: level.aunt!.x0, heard: 9, asked: false, near: 0, done: 0, fy: level.start.y }; },
   step(s, _i, dt, emit) {
     const a = s.noon!.aunt!, w = level.aunt!, own = level.pillows, feet = s.noon!.feet; a.fy = s.y; a.t += dt; a.heard += dt;
     if (own?.asks !== undefined && !a.asked && s.x > own.asks) { a.asked = true; emit('who', a.x, a.y); if (own.at) { aims(s, own.at.x, own.at.y, emit, true, true); } }
@@ -87,9 +106,11 @@ export const AUNTS: Rule = {
       }
       const f = floorAt(s, q.x, q.y + 0.2, q); if (f < q.y) { q.y = Math.max(f, q.y - 12 * dt); if (f < -50) a.p.splice(a.p.indexOf(q), 1); }
     }
+    if (own?.pins) pins(s, own.pins, dt, emit);
   },
   touch(s, _i, emit) {
     const a = s.noon!.aunt!;
+    for (const q of a.pins) { if (q.out || s.won) continue; const dx = Math.abs(s.x - q.x), dy = s.y - q.y; if (dx > PIN.wide || dy > PIN.tall || dy < -HERO.h) continue; if (s.dashT > 0) { q.out = 0.001; s.canDash = true; emit('pin-out', q.x, q.y + 0.35); } else return q.x; }
     for (const e of s.events) if (e.type === 'land') { hears(s, s.x, s.y, emit); break; }
     for (const q of a.p) {
       if (!lies(s, q)) { const k = falls(s, q); if (!q.kept && k > 0.55 && Math.abs(s.x - q.x) < AUNT.hits + HERO.w / 2) { const y = pillowY(s, q); if (s.y < y + AUNT.high && s.y + 1 > y) return q.x; } continue; }
@@ -100,6 +121,6 @@ export const AUNTS: Rule = {
     }
     return null;
   },
-  back(s) { const a = s.noon!.aunt!; a.p = lying(a); a.t = 0; a.near = 0; a.heard = 9; a.fy = s.y; a.x = clamp(s.x + 2.5, level.aunt!.x0, level.aunt!.x1 + 8); a.y = Math.max(level.start.y + AUNT.from + 1.2, s.y + AUNT.from); },
-  key: s => { const a = s.noon!.aunt!; return Math.round(Math.min(a.t, 7) * 4) + a.p.filter(p => Math.abs(p.x - s.x) < 16).map(p => `${Math.round(p.x * 1.5)}:${lies(s, p) ? (p.vx ? '>' : '') : Math.round(p.t * 5)}`).join(); },
+  back(s) { const a = s.noon!.aunt!; a.p = lying(a); a.pins = []; a.pt = 0; a.t = 0; a.near = 0; a.heard = 9; a.fy = s.y; a.x = clamp(s.x + 2.5, level.aunt!.x0, level.aunt!.x1 + 8); a.y = Math.max(level.start.y + AUNT.from + 1.2, s.y + AUNT.from); },
+  key: s => { const a = s.noon!.aunt!; return Math.round(Math.min(a.t, 7) * 4) + a.p.filter(p => Math.abs(p.x - s.x) < 16).map(p => `${Math.round(p.x * 1.5)}:${lies(s, p) ? (p.vx ? '>' : '') : Math.round(p.t * 5)}`).join() + (level.pillows?.pins ? `/${Math.round(a.pt * 3)}` + a.pins.map(q => `${Math.round(q.x * 2)},${Math.round(q.y * 2)}${q.out ? 'x' : ''}`).join() : ''); },
 };

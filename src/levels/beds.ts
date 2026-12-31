@@ -49,7 +49,10 @@ export const beds: LevelData = {
   spawns: [
     one('brolly', 43.5, 3.6, 1, { phase: 0.3 }), one('spoon', 62.4, 0, 1.8, { phase: 0 }), one('spoon', 77.2, 0, 1.8, { phase: 0.4 }), one('spoon', 91.8, 0, 1.6, { phase: 0.75 }),
     one('spoon', 138.2, 0, 1.6, { phase: 0.1 }), one('spoon', 140.8, 0, 1.6, { phase: 0.1 }), one('spoon', 153.8, 0, 1.5, { phase: 0.55 }), one('spoon', 156.2, 0, 1.5, { phase: 0.55 }),
+    
+    // Three over the last water, one just behind the other, like a fan being opened: he lets it open and shut, and sails on under it.
+    one('spoon', 196, 0, 1.2, { phase: 0.6, over: 4 }), one('spoon', 199, 0, 1.2, { phase: 0.48, over: 4 }), one('spoon', 202, 0, 1.2, { phase: 0.36, over: 4 }),
     one('bolster', 171.4, SHORE, 2.2), one('bolster', 231.4, SHORE, 1.4),
   ],
-  signs: [{ x: 7, y: SHORE, text: 'Stand at the foot and it sails.' }, { x: 40.2, y: SHORE, text: 'It will wait for you. Beds do.' }, { x: 111.6, y: 5.2, text: 'Somebody was in the middle of a tune.' }],
+  signs: [{ x: 7, y: SHORE, text: 'Stand at the foot and it sails.' }, { x: 40.2, y: SHORE, text: 'It will wait for you. Beds do.' }, { x: 111.6, y: 5.2, text: 'Somebody was in the middle of a tune.' }, { x: 178, y: 2.4, text: 'They have been practising. Let them finish.' }],
 };

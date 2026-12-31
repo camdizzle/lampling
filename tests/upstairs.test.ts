@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { levels, useLevel } from '../src/level';
 import { UP } from '../src/levels/upstairs';
 import { clone, create, step, type State } from '../src/sim';
-import { AUNT, lies, pillowY, wallBy } from '../src/sim-aunt';
+import { AUNT, PIN, lies, pillowY, wallBy } from '../src/sim-aunt';
 import { checkLevel } from './check';
 import { checkNight } from './night-check';
 import { ground, put, right, room, run, still } from './night-lab';
@@ -46,6 +46,13 @@ describe('Aunt Wakeful', () => {
     const s = den({ posts: [{ x: 0, y: 0 }] }); let e = run(s, 14, (_, n) => ({ x: 0, jump: n % 90 < 20, dash: false })); expect(e.some(q => q.type === 'aim')).toBe(false);
     const w = den({ waters: [{ x: -30, y: -1, w: 60, h: 9 }], calm: true }); e = run(w, 14, (_, n) => ({ x: 0, jump: n % 90 < 20, dash: false })); expect(e.some(q => q.type === 'aim')).toBe(false);
   });
+  it('drops pincushions ahead of him between two places: slow enough to see, never two at once too many, and only a dash or a pillow puts one out', () => {
+    const pinned = (gentle = false) => den({ pillows: { lie: [], pins: [-10, 40, 3] } }, gentle), pins = (s: State) => s.noon!.aunt!.pins;
+    const s = pinned(); let n = 0; while (!pins(s).length && n++ < 120 * 6) step(s, still); expect(n).toBeLessThan(120 * 6); expect(pins(s)[0].x - s.x).toBeGreaterThan(3); let fall = 0; while (pins(s)[0].vy < 0 && fall < 600) { step(s, still); fall++; } expect(fall / 120).toBeGreaterThan(0.7);
+    const near = (over: (q: State) => void) => { const q = pinned(); let k = 0; while ((!pins(q).length || pins(q)[0].vy < 0) && k++ < 1500) step(q, still); q.hp = 3; q.safe = 0; q.noon!.aunt!.p = []; const p = pins(q)[0]; q.x = p.x - 0.2; q.y = p.y; over(q); step(q, still); return q; };
+    expect(near(() => {}).hp).toBe(2); expect(near(q => { q.y += 0.6; q.vy = -5; q.grounded = false; }).hp).toBe(2); const d = near(q => { q.dashT = 0.1; q.dashDir = 1; }); expect(d.hp).toBe(3); expect(pins(d)[0].out).toBeGreaterThan(0);
+    for (let k = 0; k < 120 * 30; k++) { step(s, still); s.hp = 3; expect(pins(s).filter(p => !p.out).length).toBeLessThanOrEqual(PIN.most); }
+  });
   it('who stands at a wall for twenty seconds gets one beside it', () => {
     const s = room({ solids: [ground(-20, 6, 0), ground(6, 20, 4.6)], start: { x: 0, y: 0 }, aunt: { x0: -40, x1: 40 } }); s.noon!.aunt!.asked = true; let at = 0; for (let n = 0; n < 120 * 26 && !at; n++) { step(s, still); s.hp = 3; s.noon!.aunt!.p = pillows(s).filter(p => Math.abs(p.x - 4.8) < 0.1); if (pillows(s).some(p => Math.abs(p.x - 4.8) < 0.1)) at = Math.max(at, n / 120); } expect(at).toBeGreaterThan(18); expect(at).toBeLessThan(23);
   });
@@ -55,7 +62,7 @@ const index = levels.findIndex(l => l.id === 'upstairs'), L = levels[index];
 describe('The Sea Upstairs', () => {
   beforeEach(() => useLevel(index));
   it('has what the plan asks for', () => {
-    expect(L.posts).toHaveLength(4); expect(L.blooms).toHaveLength(8); expect(L.relics).toHaveLength(3); expect(L.spawns.map(w => w.kind).sort()).toEqual([...Array(6).fill('bolster'), 'cup']); for (const s of L.signs) expect(s.text.length).toBeLessThanOrEqual(70);
+    expect(L.posts).toHaveLength(4); expect(L.blooms).toHaveLength(8); expect(L.relics).toHaveLength(3); expect(L.spawns.map(w => w.kind).sort()).toEqual([...Array(4).fill('bolster'), 'cup']); expect(L.pillows!.pins![1]).toBeGreaterThan(L.pillows!.pins![0] + 50); for (const s of L.signs) expect(s.text.length).toBeLessThanOrEqual(70);
   });
   it('nobody stands in his way right after a post', () => { for (const p of [L.start, ...L.posts]) for (const w of L.spawns) expect(Math.abs(w.x - p.x) - (w.range ?? 0) > 2 || Math.abs(w.y - p.y) > 2, `${JSON.stringify(w)} at ${JSON.stringify(p)}`).toBe(true); });
   /** The six walls that need her. */
