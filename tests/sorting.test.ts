@@ -8,7 +8,7 @@ const at = levels.findIndex(l => l.id === 'sorting'), L = levels[at], top = (o: 
 const all = (s: State, n: number, i: Partial<Input> = {}) => { const out: GameEvent[] = []; for (let k = 0; k < n; k++) { step(s, { x: 0, jump: false, dash: false, ...i }); out.push(...s.events); } return out; };
 
 describe('the Stamper', () => {
-  const lab = (o: Partial<LevelData> = {}) => { const i = levels.length; levels.push({ ...L, id: 'lab', solids: [{ kind: 'ground', x: -40, y: -3, w: 100, h: 3 }], blooms: [], posts: [], motes: [], relics: [], signs: [], start: { x: -10, y: 0 }, goal: { x: 58, y: 0 }, spawns: [{ kind: 'stamper', x: 0, y: 0, range: 0.02 }], ...o }); useLevel(i); levels.pop(); };
+  const lab = (o: Partial<LevelData> = {}) => { const i = levels.length; levels.push({ ...L, tumbles: undefined, id: 'lab', solids: [{ kind: 'ground', x: -40, y: -3, w: 100, h: 3 }], blooms: [], posts: [], motes: [], relics: [], signs: [], start: { x: -10, y: 0 }, goal: { x: 58, y: 0 }, spawns: [{ kind: 'stamper', x: 0, y: 0, range: 0.02 }], ...o }); useLevel(i); levels.pop(); };
   const put = (x: number, y = 0, o: Partial<State> = {}) => Object.assign(create(), { x, y, grounded: y === 0, ...o });
   const names = (e: GameEvent[]) => e.map(k => k.type).filter(t => /spring|topple|upright|hurt|stomp/.test(t));
   it.each([[0, false], [0, true], [0.85, false], [-0.85, true]])('throws up whoever lands on it, %f from its middle, about 4.8 high, button held or not (%s), and is none the worse', (dx, jump) => {
@@ -57,7 +57,7 @@ describe('no traps', () => {
   beforeEach(() => useLevel(at));
   it.each(POCKETS)('$name: whatever bales he bursts, in whatever order, he can walk out without the dash', ({ from, x0, x1, out }) => {
     // Only what is near, so that it goes quickly. Bales never come back: what gets him out with a few of them gone does so with more gone.
-    const i0 = levels.length; levels.push({ ...L, id: 'lab', solids: L.solids.filter(o => o.x < x1 + 14 && o.x + o.w > x0 - 14), blooms: [], posts: [], motes: [], relics: [], spawns: [], signs: [] }); useLevel(i0); levels.pop();
+    const i0 = levels.length; levels.push({ ...L, tumbles: undefined, id: 'lab', solids: L.solids.filter(o => o.x < x1 + 14 && o.x + o.w > x0 - 14), blooms: [], posts: [], motes: [], relics: [], spawns: [], signs: [] }); useLevel(i0); levels.pop();
     const known = new Map<string, boolean[][]>(); let tried = 0;
     for (let seed = 1; seed <= 18; seed++) {
       const R = rng(seed), [x, y] = from[seed % from.length], s = Object.assign(create(), { x, y }); /** down the chute he has come through all that lies above */ if (x0 === 179) level.solids.forEach((o, i) => { s.brambles[i] = o.kind === 'bramble' && o.y > y + 0.1; }); let dir = 1, jump = false, dash = false;
@@ -88,5 +88,5 @@ describe('fairness', () => {
   }, 60000);
   it('no creature waits in the attic, in the chute, in the yard, or where he comes down from the attic', () => { for (const e of L.spawns as Spawn[]) { expect(e.x).toBeLessThan(171); expect(e.y > 6 && e.x > 63 && e.x < 90).toBe(false); expect(Math.abs(e.x - 88.5), JSON.stringify(e)).toBeGreaterThan(3.5); } });
   it('is as big as planned', () => { expect(L.posts).toHaveLength(3); expect(L.relics).toHaveLength(3); expect(L.signs.length).toBeLessThanOrEqual(4); expect(L.motes.length).toBeGreaterThanOrEqual(45); expect(L.motes.length).toBeLessThanOrEqual(75); expect(L.spawns.length).toBeLessThanOrEqual(13); });
-  it('the attic is only for whoever is thrown there', () => { levels.push({ ...L, solids: L.solids.filter(o => o.x > 60 && o.x < 101), blooms: [], posts: [], motes: [], relics: [], spawns: [], signs: [] }); useLevel(levels.length - 1); levels.pop(); const s = Object.assign(create(), { x: 89, y: 3 }); expect(walksOut(s, q => q.y > 6)).toBe(false); expect(walksOut(s, q => q.x < 70)).toBe(true); });
+  it('the attic is only for whoever is thrown there', () => { levels.push({ ...L, tumbles: undefined, solids: L.solids.filter(o => o.x > 60 && o.x < 101), blooms: [], posts: [], motes: [], relics: [], spawns: [], signs: [] }); useLevel(levels.length - 1); levels.pop(); const s = Object.assign(create(), { x: 89, y: 3 }); expect(walksOut(s, q => q.y > 6)).toBe(false); expect(walksOut(s, q => q.x < 70)).toBe(true); });
 });

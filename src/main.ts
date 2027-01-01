@@ -256,7 +256,7 @@ function handle(e: GameEvent) {
   // World 3's three encounters: each has its piece from the first sign of it to its end, or until he is back at a post before it.
   if (e.type === 'wend-light') audio.setPiece('wend'); if (e.type === 'buttonby-seen') audio.setPiece('buttonby'); if (e.type === 'fright' || e.type === 'eye') audio.setPiece('shell');
   if (e.type === 'wend-done' || e.type === 'buttonby-done' || (e.type === 'respawn' && isNight() && level.boss && s.x < level.boss.x0 + 3)) audio.setPiece(level.id);
-  if (isNoon()) noonNews(e); if (isTall()) tallNews(e); if (isAiry()) airyNews(e); if (isCold()) coldNews(e); if (isPiped()) pipedNews(e); if (isDusk()) duskEvents(e);
+  if (isNoon() || !level.world) noonNews(e); if (isTall()) tallNews(e); if (isAiry()) airyNews(e); if (isCold()) coldNews(e); if (isPiped()) pipedNews(e); if (isDusk()) duskEvents(e);
   if (e.type === 'caught') { freeze = 0.07; stage.kick(0.75); stage.flashHurt(); }
   if (e.type === 'rush') stage.kick(0.6); else if (e.type === 'unroll' && Math.abs(e.x - s.x) < 14) stage.kick(0.25);
   if (e.type === 'boss-land') stage.kick(0.6);

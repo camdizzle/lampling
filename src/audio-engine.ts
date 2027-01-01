@@ -29,7 +29,7 @@ interface Voice { start: number; end: number; gain: AudioParam; entry?: [number,
 /** `pegs`: he landed on a washing line. A Stamper's step, and that it has noticed him. `raft`, `great`: he landed on a leaf; `setoff`, `touch`: the great leaf leaves, and lies down; `creak`: old wood. `turn`: the great face gets up; `murmur`: a sheep that is nearly asleep; `puff`: night puts a shadow out; `patter`: they all run off. */
 export type Effect = GameEvent['type'] | 'pegs' | 'tread' | 'cock' | 'raft' | 'great' | 'setoff' | 'touch' | 'creak' | 'turn' | 'murmur' | 'puff' | 'patter';
 /** Places with sounds of their own. */
-const SHIP = { sounds: HAULER_SOUNDS, effect: haulerEffect }, OWN: Record<string, { sounds: readonly Want[]; effect(k: Kit, type: string, t: number, row: number, far: number, i: number): boolean }> = { downs: { sounds: DOWNS_SOUNDS, effect: downsEffect }, sorting: { sounds: SORTING_SOUNDS, effect: sortingEffect }, fall: { sounds: FALL_SOUNDS, effect: fallEffect }, hauler: SHIP, tallow: SHIP, hats: SHIP, ...LANDS_TWO, ...LANDS_THREE, ...LANDS_FOUR, ...LANDS_FIVE, ...LANDS_SIX, ...LANDS_SEVEN, ...LANDS_EIGHT };
+const SHIP = { sounds: [...HAULER_SOUNDS, ...GLINT_SOUNDS], effect: haulerEffect }, OWN: Record<string, { sounds: readonly Want[]; effect(k: Kit, type: string, t: number, row: number, far: number, i: number): boolean }> = { downs: { sounds: DOWNS_SOUNDS, effect: downsEffect }, sorting: { sounds: [...SORTING_SOUNDS, ...GLINT_SOUNDS], effect: sortingEffect }, fall: { sounds: [...FALL_SOUNDS, ...GLINT_SOUNDS], effect: fallEffect }, hauler: SHIP, tallow: SHIP, hats: SHIP, ...LANDS_TWO, ...LANDS_THREE, ...LANDS_FOUR, ...LANDS_FIVE, ...LANDS_SIX, ...LANDS_SEVEN, ...LANDS_EIGHT };
 /** One piece as it is being played. Two overlap for a moment while they crossfade. */
 interface Deck {
   name: string; score: Score; out: GainNode; layers: Record<LayerName, Layer>; on: Levels; hands: Hands;
@@ -551,7 +551,7 @@ export class Engine {
     if (kitEffect(this.kit, type, t, row)) return;
     if (OWN[this.current.name]) { const far = x === undefined ? 0 : (x - (this.land?.x ?? x)) / HILL.hear; if (far) this.bus = this.aside(far); const all = OWN[this.current.name].effect(this.kit, type, t, row, Math.abs(far), index); this.bus = null; if (all) return; }
     if (world === 2 && noonEffect(this.kit, type as GameEvent['type'], t, index, row)) return;
-    if (world === 2 && glintEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
+    if (world < 3 && glintEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
     if (world === 3 && nightEffect(this.kit, type, t, row, index)) return;
     if (world === 4 && tallEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;
     if (world === 5 && airyEffect(this.kit, type, t, row, index, x === undefined ? 0 : Math.abs(x - (this.land?.x ?? x)) / HILL.hear)) return;

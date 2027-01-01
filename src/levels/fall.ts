@@ -35,10 +35,12 @@ export const fall: LevelData = {
   ],
   relics: pts([[28.9, 33.4], [75.6, 20.8], [165.2, 14.6]]), drums: [], thorns: [{ x: 154.6, y: 19.6, w: 1.6, h: 0.55 }, { x: 154.6, y: 9.6, w: 1.6, h: 0.55 }, { x: 161.75, y: 12.3, w: 0.5, h: 1 }], dash: null, waters: [], bubbles: [], winds: [],
   goal: { x: 187, y: 0 },
+  /** The wind takes the leaves along, and does not wait. */ sweep: { x0: 47, x1: 150, speed: 2.3, slow: [[84, 2], [100, 2.3]], loose: true, up: [[47, 21.5], [84, 22], [98, 24], [128, 21]] },
   spawns: [{ kind: 'moth', x: 31.4, y: 29.4, range: 0.5 }, { kind: 'moth', x: 96, y: 27.4, range: 0.5 }, { kind: 'moth', x: 124.7, y: 26.4, range: 0.5 }, { kind: 'kitefish', x: 144.4, y: 25.8, range: 2 }] as Spawn[],
   signs: [
     { x: 8.4, y: 24, text: 'Everything here is falling. Hop on, and keep hopping.' },
     { x: 44.6, y: 25.5, text: 'Too low? Jump straight up. There is always another leaf above.' },
+    { x: 40.4, y: 25.5, text: 'The wind is taking them all along. Go with it.' },
     { x: 152.6, y: 25, text: 'The last great leaf waits for you. Step on, and hold your nerve.' },
   ],
 };

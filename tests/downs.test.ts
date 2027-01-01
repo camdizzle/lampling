@@ -77,7 +77,7 @@ function person(k: Person, limit = 260) {
     if (hold > 0) { if (!--hold) rest = 14; } else if (rest > 0) rest--;
     if (s.grounded) {
       aim = air = 0; const ahead = s.x + margin - 0.1;
-      const wall = L.solids.filter(o => walkable(o) && o.x >= s.x + 0.3 && o.x < s.x + 2.2 && top(o, old.t) > s.y + 0.2).sort((a, b) => a.x - b.x)[0], deep = !L.solids.some(o => walkable(o) && ahead > o.x && ahead < o.x + o.w && top(o, s.t) > s.y - 3.2);
+      const wall = L.solids.filter(o => walkable(o) && o.x >= s.x + 0.3 && o.x < s.x + 2.2 && top(o, old.t) > s.y + 0.2).sort((a, b) => a.x - b.x)[0], deep = !L.solids.some(o => (walkable(o) || o.kind === 'slope') && ahead > o.x && ahead < o.x + o.w && top(o, s.t) > s.y - 3.2);
       const fresh = k.looks && L.solids.find(o => o.kind === 'hill' && o.x > s.x && o.x - s.x < 2.4 && !met.has(o)); if (fresh) { met.add(fresh); pause = 60 + rnd() * 120; }
       if (wall) { const h = top(wall, old.t) - s.y, d = wall.x - s.x - 0.35; if (h > 2.9) x = d < 0.6 ? 0 : 1; else if (d < 0.5 + margin) press(); }
       else if (deep) { const next = L.solids.filter(o => walkable(o) && o.x > s.x + 0.5).sort((a, b) => a.x - b.x)[0]; press(); aim = Math.min(next.x + 1.6, next.x + next.w / 2); }
@@ -90,7 +90,8 @@ function person(k: Person, limit = 260) {
       air++; if (up) { x = 0; if (s.vy < 0 && air > 60) up = false; } else if (aim) { if (s.x > aim) x = s.vx > 2 ? -1 : 0; }
       else { const foe = old.enemies.find(e => e.alive && e.y < s.y && s.y - e.y < 4 && Math.abs(e.x - s.x) < 2.5); if (foe && s.vy < 0) x = Math.abs(foe.x - s.x) < 0.3 ? 0 : Math.sign(foe.x - s.x); }
     }
-    step(s, { x, jump: hold > 0, dash: false });
+    // Whoever has read how to slide does it.
+    const down = !!k.curious && s.grounded && s.foot >= 0 && L.solids[s.foot].kind === 'slope'; step(s, { x: down ? 0 : x, jump: !down && hold > 0, dash: false, duck: down });
     for (const e of s.events) { if (e.type === 'post' || e.type === 'respawn') back = s.t; if (e.type === 'hurt') hits.push({ x: s.x, post: s.t - back }); if (e.type === 'fall') falls++; }
   }
   return { won: s.won, time: s.playTime, falls, hits, blooms: s.blooms.filter(Boolean).length };

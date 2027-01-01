@@ -6,6 +6,7 @@ import { createCreatures } from './actors-creatures';
 import { createNightfolk } from './actors-cupboard';
 import { createNoonfolk, createReflection } from './actors-noon';
 import { createNoonMore } from './actors-noon-more';
+import { createDuskMore } from './actors-one-more';
 import { createAiryfolk } from './actors-airy';
 import { createColdfolk } from './actors-cold';
 import { createPipedfolk } from './actors-piped';
@@ -18,7 +19,7 @@ import { journey } from './sim-organ';
 const BEHIND = -3.1;
 export function createActors(): Actors {
   const group = new THREE.Group(), hero = createHero(), folk = isNoon() ? createNoonfolk() : isNight() ? createNightfolk() : isTall() ? createTallfolk() : isDusk() ? createDuskfolk() : isPiped() ? createPipedfolk() : isCold() ? createColdfolk() : isAiry() ? createAiryfolk() : createCreatures(), all: Omit<Actors, 'group'>[] = [hero, folk]; group.name = 'actors'; group.add(hero.group, folk.group);
-  const more = isNoon() ? createNoonMore() : null; if (more) { group.add(more.group); all.push(more); }
+  const more = isNoon() ? createNoonMore() : !level.world ? createDuskMore() : null; if (more) { group.add(more.group); all.push(more); }
   // Mirror levels show the hero twice.
   if (level.gates) { const twin = createReflection(); group.add(twin.group); all.push(twin); }
   let low = 0, deep = 0;
