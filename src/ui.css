@@ -117,7 +117,7 @@ p.lp-keys { display: block; text-wrap: balance; }
 /* One bubble for each second of air. */
 .lp-tally { position: relative; min-width: 0; }
 /* A bonus house has nothing to count. */
-.lp[data-house] .lp-tally { visibility: hidden; } .lp[data-guards] .lp-health { visibility: visible; }
+.lp[data-house] .lp-tally { visibility: hidden; } .lp[data-guards] .lp-health, .lp[data-full] .count.motes { visibility: visible; }
 /* The whole room is in the picture, so its words hang above it and not over his feet: first its name, then what to do. */
 .lp[data-house] .lp-hint { top: calc(var(--top) + 6px); bottom: auto; max-width: min(40ch, 100vw - 180px); } .lp[data-house] .lp-place { top: calc(var(--top) + 2px); left: 150px; right: 150px; } .lp[data-house] .lp-place b { font-size: min(44px, 9.6vw); }
 @media (max-aspect-ratio: 62/100) { .lp[data-house] .lp-hint { top: calc(var(--top) + 64px); max-width: min(34ch, 100vw - 32px); } .lp[data-house] .lp-place { top: calc(var(--top) + 64px); left: 16px; right: 16px; } }
@@ -316,3 +316,14 @@ p.lp-keys { display: block; text-wrap: balance; }
 .lp .lp-bag .item { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 10px; min-height: 66px; padding: 7px 11px 8px 9px; text-align: left; color: var(--ink); background: radial-gradient(120% 130% at 30% 30%, #fff8e2, #ffe3a0); border: 2px solid var(--ink); border-radius: 16px; } .lp .lp-bag .item:hover { filter: brightness(1.06); }
 .lp-bag .thing { width: 42px; height: 42px; } .lp-bag .item b { display: block; font: 400 18px/1.1 var(--hand); } .lp-bag .item small { display: block; font-size: 14px; line-height: 1.15; }
 @media (max-width: 480px) { .lp-bag .items { grid-template-columns: 1fr; } .lp-bag .sheet { padding-inline: 20px; } }
+
+/* ---------- pictures from the last lamps, the Lamplighter's Table, and points ---------- */
+.count.points { height: 42px; margin-right: 10px; } .count.points b { font-variant-numeric: tabular-nums; letter-spacing: .02em; } @media (max-width: 760px), (max-height: 420px) { .count.points { display: none; } }
+.lp .pics { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 2px; } .lp .pics[hidden] { display: none; } .lp .pics .row { display: flex; gap: 6px; } .lp .pics p { margin: 0; max-width: 230px; text-align: left; font-size: 16px; line-height: 1.2; }
+.lp .pic { display: grid; place-items: center; width: 46px; height: 54px; border: 2px solid var(--ink); border-radius: 9px; background: radial-gradient(120% 120% at 35% 25%, #fffaf0, #ffe2a6); } .lp .pic .thing { width: 34px; height: 34px; } .lp .pic.none { border-style: dashed; background: none; opacity: .45; }
+.lp-bag .pics { grid-column: 1 / -1; padding: 4px 0; } .lp-bag .pic { color: var(--ink); } .lp-bag .item.wide { grid-column: 1 / -1; } .lp .lp-bag .item.wide { background: radial-gradient(120% 130% at 30% 30%, #ffe6f0, #f0a8a0); } .lp-bag .item .back { display: grid; place-items: center; border-radius: 8px; background: #6b2f3a; }
+.lp-bag.table { width: min(640px, 100vw - 20px); } .lp-bag.table .items { grid-template-columns: repeat(6, 1fr); gap: 8px; } .lp-bag.table .has { min-height: 2.5em; }
+.lp .lp-bag .card { display: grid; place-items: center; aspect-ratio: 5 / 6.4; padding: 0; color: var(--ink); background: repeating-linear-gradient(45deg, #7a3644 0 6px, #6b2f3a 6px 12px); border: 2px solid var(--ink); border-radius: 11px; box-shadow: inset 0 0 0 3px #e0a85088; } .lp .lp-bag .card:hover { filter: brightness(1.12); } .lp .lp-bag .card:disabled { filter: saturate(.7); }
+.lp .lp-bag .card.up { background: radial-gradient(120% 120% at 35% 25%, #fffaf0, #ffe2a6); box-shadow: none; } .lp-bag .card .thing { width: 68%; height: auto; } .lp-bag .card text { font: 400 17px var(--hand); fill: var(--ink); stroke: none; } .lp-bag .card.now { animation: lp-flip .22s ease-out; } .lp-bag .card.won { translate: 0 -5px; } .lp-bag .card.lost { animation: lp-nay .4s .25s; }
+@keyframes lp-flip { from { transform: scaleX(.05); } } @keyframes lp-nay { 25% { translate: -4px 0; } 75% { translate: 4px 0; } } @media (prefers-reduced-motion: reduce) { .lp-bag .card { animation: none !important; } }
+@media (max-width: 480px) { .lp-bag.table .items { grid-template-columns: repeat(5, 1fr); gap: 6px; } .lp-bag.table .sheet { padding-inline: 14px; } } @media (max-height: 460px) { .lp-bag.table .items { grid-template-columns: repeat(9, 1fr); gap: 5px; } .lp-bag.table .has { min-height: 0; font-size: 15px; } }

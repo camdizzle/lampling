@@ -6,9 +6,10 @@
 import { level, type Solid } from './level';
 import { DT, HERO, clamp, type Emit } from './sim-base';
 import { bowlOver } from './sim-kit';
+import { boxAt, bump, planOf, troveTumbles, tuckNap } from './sim-trove';
 import type { Input, State } from './sim';
 
-export interface Tumble { /** its foot */ x: number; y: number; vx: number; vy: number; on: boolean; /** seconds its light lasts yet */ lit: number; /** seconds in which it does nothing to him */ calm: number; /** how many it has put out on this light */ row: number; /** seconds it has lain still, or been lost */ idle: number; lost: boolean; /** how far it has rolled, in units */ way: number }
+export interface Tumble { /** its foot */ x: number; y: number; vx: number; vy: number; on: boolean; /** seconds its light lasts yet */ lit: number; /** seconds in which it does nothing to him */ calm: number; /** how many it has put out on this light */ row: number; /** seconds it has lain still, or been lost */ idle: number; lost: boolean; /** how far it has rolled, in units */ way: number; /** sim-trove.ts: the tuck that lies rolled up in it, whether that is up and about, and whether he carries it */ tuck?: number; hid?: boolean; held?: boolean }
 export const ROLL_ON = {
   r: 0.45, /** it is pushed at this speed, sent off at this one, and never goes faster than this */ push: 5, speed: 13.5, most: 19, burn: 3.6,
   /** how hard a slope draws it, what slows it asleep on the flat and on a slope, how its own light keeps it going */ pull: 17, drag: 6, creep: 1.5, urge: 9, g: 34, hop: [11, 17.4] as const, bowl: [7, 8.5] as const, back: 1.2, forget: 8,
@@ -53,7 +54,8 @@ export function slide(s: State, inp: Input, emit: Emit): boolean {
 export const slideInto = (s: State, emit: Emit) => { if (s.slide && Math.abs(s.vx) > 4) s.chain = bowlOver(s, s.x + s.face * 0.2, s.y + 0.4, SLIDE.reach, 0.45, s.face, emit, s.chain); };
 
 const asleep = (p: { x: number; y: number }): Tumble => ({ x: p.x, y: p.y, vx: 0, vy: 0, on: true, lit: 0, calm: 0, row: 0, idle: 0, lost: false, way: 0 });
-export const newTumbles = () => (level.tumbles ? level.tumbles.map(asleep) : null);
+export const newTumbles = (kit = false) => { const more = kit ? troveTumbles(asleep) : []; return level.tumbles || more.length ? [...(level.tumbles ?? []).map(asleep), ...more] : null; };
+const homeOf = (i: number) => level.tumbles?.[i] ?? planOf(level).lamps[i - (level.tumbles?.length ?? 0)];
 /** Whether one that is alight touches the flower at (x, y). */
 export const wakes = (s: State, x: number, y: number) => !!s.tumbles?.some(q => q.lit > 0 && !q.lost && Math.abs(q.x - x) < 0.9 && q.y > y - 0.6 && q.y < y + 1.8);
 /** What sim.ts lends: the highest floor at x between two heights, or null; and the number of whatever is solid at a point, or -1. */
@@ -62,7 +64,8 @@ function light(s: State, q: Tumble, dir: number, speed: number, emit: Emit) { q.
 /** One step for each, and for him where he meets one. */
 export function stepTumbles(s: State, lay: Lay, emit: Emit) {
   const T = ROLL_ON; s.tumbles!.forEach((q, i) => {
-    const home = level.tumbles![i]; if (q.calm > 0) q.calm -= DT;
+    if (q.hid) return; if (q.calm > 0) q.calm -= DT; if (q.tuck !== undefined) { tuckNap(s, q, emit); if (q.hid) return; } if (q.held) { carryOn(s, q, i, lay, emit); return; }
+    const home = q.tuck !== undefined ? q : homeOf(i);
     // Lost, or left lying: it is back in its place once nobody stands there.
     const apart = Math.hypot(q.x - home.x, q.y - home.y) > 1, away = Math.hypot(s.x - q.x, s.y - q.y);
     q.idle = q.lost || !q.lit && apart && (Math.abs(q.vx) < 0.1 && away > 5 || away > 24) ? q.idle + DT : 0;
@@ -72,8 +75,10 @@ export function stepTumbles(s: State, lay: Lay, emit: Emit) {
     if (o) q.vx -= ((o.up! * o.h) / o.w) * T.pull * DT; else if (q.lit && q.on && Math.abs(q.vx) < T.speed) q.vx = dir * Math.min(T.speed, Math.abs(q.vx) + T.urge * DT);
     if (!q.lit && q.on) q.vx -= Math.sign(q.vx) * Math.min(Math.abs(q.vx), (o ? T.creep : T.drag) * DT); q.vx = clamp(q.vx, -T.most, T.most);
     if (q.lit) { q.lit = Math.max(0, q.lit - DT); if (!q.lit) emit('tumble-out', q.x, q.y + T.r, i); }
-    const d = Math.sign(q.vx), hit = d ? lay.wall(q.x + q.vx * DT + d * T.r, q.y + T.r) : -1;
-    if (hit >= 0) {
+    const d = Math.sign(q.vx), hit = d ? lay.wall(q.x + q.vx * DT + d * T.r, q.y + T.r) : -1, box = d && s.trove ? boxAt(s, q.x + q.vx * DT + d * T.r, q.y + T.r) : -2;
+    // A box opens if it is alight, and turns it round.
+    if (box > -2) { if (q.lit && box >= 0) bump(s, box, emit, q.x); else if (Math.abs(q.vx) > 3) emit('tumble-bump', q.x + d * T.r, q.y + T.r, i); q.vx *= q.lit ? -1 : -0.35; }
+    else if (hit >= 0) {
       const w = level.solids[hit]; if (q.lit && (w.kind === 'bramble' || w.kind === 'frost')) { s.brambles[hit] = true; emit(w.kind === 'frost' ? 'melt' : 'burst', w.x + w.w / 2, w.y + w.h / 2, hit); }
       else { if (Math.abs(q.vx) > 3) emit('tumble-bump', q.x + d * T.r, q.y + T.r, i); q.vx *= q.lit ? -1 : -0.35; }
     } else { q.x += q.vx * DT; q.way += q.vx * DT; }
@@ -86,6 +91,13 @@ export function stepTumbles(s: State, lay: Lay, emit: Emit) {
     if (!q.lit) for (const p of s.kit?.shots ?? []) if (p.by === 'spark' && Math.hypot(p.x - q.x, p.y - q.y - T.r) < T.r + 0.3) { p.t = 99; emit('spark-pop', p.x, p.y, undefined, 0); light(s, q, Math.sign(p.vx) || 1, T.speed, emit); }
     meet(s, q, i, emit);
   });
+}
+/** In his arms, until he lets go of the dash: then it flies, or is set down if he makes himself small. Whoever it touches on the way makes him let go as well. */
+function carryOn(s: State, q: Tumble, i: number, lay: Lay, emit: Emit) {
+  const T = ROLL_ON, x = s.x + s.face * 0.62, blocked = lay.wall(x + s.face * T.r, s.y + 0.5) >= 0; q.x = blocked ? s.x : x; q.y = s.y + 0.16; q.vx = q.vy = 0; q.on = false; q.idle = 0;
+  const hit = bowlOver(s, q.x, q.y + T.r, T.r, T.r, s.face, emit, 0), soft = s.duck || s.stun > 0 || s.won; if (s.prevDash && !soft && !hit) return;
+  q.held = false; s.trove!.held = -1; q.calm = 0.4; if (soft) { q.y = s.y; return; }
+  light(s, q, s.face, T.speed, emit); q.row = hit; q.vx += s.vx * 0.3; q.vy = s.prevJump && !s.grounded ? 10 : 3.5; emit('throw', q.x, q.y, i);
 }
 function meet(s: State, q: Tumble, i: number, emit: Emit) {
   const T = ROLL_ON, dx = q.x - s.x, reach = HERO.w / 2 + T.r * 0.9; if (s.won || level.gates && s.side || Math.abs(dx) >= reach || s.y >= q.y + 2 * T.r || s.y + HERO.h <= q.y) return;
@@ -101,6 +113,7 @@ function meet(s: State, q: Tumble, i: number, emit: Emit) {
     if (q.calm > 0 || s.safe > 0 || s.gentle || s.stun > 0 || (s.vx - q.vx) * to < 1) return;
     q.calm = 0.6; Object.assign(s, { vx: -to * T.bowl[0], vy: T.bowl[1], stun: 0.3, dashT: 0, chain: 0, grounded: false, ride: -1, jumping: false, slide: false }); emit('tumble-bowl', s.x, s.y, i); return;
   }
+  if (s.trove && s.trove.held < 0 && s.prevDash && !s.duck && !s.slide && q.calm <= 0 && s.dashT <= 0 && s.stun <= 0 && s.y < q.y + T.r && s.y > q.y - 0.7) { q.held = true; s.trove.held = i; emit('pick', q.x, q.y, i); return; }
   // Asleep: it goes where he goes, or he stops where it does.
   if (s.vx * to > 0.1 && s.y < q.y + T.r) { s.vx = to * Math.min(Math.abs(s.vx), T.push); q.vx = to * Math.max(q.vx * to, Math.abs(s.vx)); q.idle = 0; }
   if (s.y < q.y + T.r) s.x = q.x - to * reach;

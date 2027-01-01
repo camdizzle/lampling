@@ -23,6 +23,8 @@ import { calmSeaFolk, isSeaFolk, stepSeaFolk } from './sim-sea-folk';
 import { calmVisitor, isVisitor, lighter, slower, stepLint, stepVisitor } from './sim-visitors';
 import { calmGlint, isGlint, stepGlint } from './sim-glint';
 import { CREEP, beltOf, grip, heightOf, pressedDown } from './sim-frost';
+import { blockAt, blockFloor, blockX, blockY, cloneTrove, flutter, hang, newTrove, stepTrove, troveBack, tuckHit, tuckOf, turned, type TroveState } from './sim-trove';
+import { gripOf, leapOf } from './sim-kit';
 import { breathless, cloneKit, kitAct, kitAfter, kitAir, kitBack, kitBefore, newKit, paceOf, shaded, sizeOf, type Ground, type KitStart, type KitState } from './sim-kit';
 import { goesOn, newTumbles, onSlopes, paceUp, slide, slideInto, slopeTop, slopesOf, stepTumbles, wakes, type Lay, type Tumble } from './sim-roll';
 import { HONEY, dewMove, dewTop, inDew } from './sim-dew';
@@ -82,11 +84,14 @@ export type GameEvent = { type: HouseEvent | 'jump' | 'land' | 'dash' | 'bloom' 
   /** What he wears and carries (sim-kit.ts). Shade `n` of `SHADES`: he puts it on (`i`: which of the level's), it is knocked off him; a spark, a hammer, either bursts (`n` 1: the hammer); he turns; he is stone, is himself again; a knock rings on his iron hat; he takes off, beats his wings, may fly no longer; `n` wicks: one more, one less, none left; the clock begins to press, is up; the brightness he came in with is over; what the road snuffers had */
   | 'shade-on' | 'shade-off' | 'spark' | 'hammer' | 'spark-pop' | 'spin' | 'stone-on' | 'stone-off' | 'rang' | 'fly' | 'flap' | 'fly-end' | 'wick-up' | 'wick-out' | 'dark' | 'hurry' | 'time-up' | 'blaze-off' | 'prize'
   /** Tumblelamp `i` (sim-roll.ts) takes his light, goes out, meets a wall, throws him up, bowls him over, is back in its place; he begins to slide */ | 'tumble-lit' | 'tumble-out' | 'tumble-bump' | 'tumble-hop' | 'tumble-bowl' | 'tumble-back' | 'slide'
-  /** sim-visitors.ts and sim-nut.ts. A piece of fluff is let go, sticks to him, `n` in all, falls off him; somebody comes out of a pipe, is gone; a flower of the sea opens, breathes; nut `i` turns, `n` turns in all */ | 'fluff' | 'cling' | 'shed' | 'toot' | 'toot-gone' | 'lotus-open' | 'lotus' | 'nut'; x: number; y: number; i?: number;
+  /** sim-visitors.ts and sim-nut.ts. A piece of fluff is let go, sticks to him, `n` in all, falls off him; somebody comes out of a pipe, is gone; a flower of the sea opens, breathes; nut `i` turns, `n` turns in all */ | 'fluff' | 'cling' | 'shed' | 'toot' | 'toot-gone' | 'lotus-open' | 'lotus' | 'nut'
+  /** What is hidden in a level (sim-trove.ts). Box `i` gives something, bursts, is found by his head, has nothing left; `n` motes for his purse; something comes out of one; a bright wick is his. A turnkey is wound up, ticks, has run down. Cord `i` comes down, he takes hold of it; into room `i`, out of it. Creature `i` loses its wings, rolls up, stirs, is up again. He picks up tumblelamp `i`, throws it; he skids; his run is at its best */
+  | 'box' | 'box-burst' | 'box-found' | 'box-dull' | 'glint' | 'prize-out' | 'blaze-on' | 'turnkey' | 'turnkey-tick' | 'turnkey-end' | 'cord' | 'climb' | 'room-in' | 'room-out' | 'tuck-wings' | 'tuck-roll' | 'tuck-stir' | 'tuck-wake' | 'pick' | 'throw' | 'skid' | 'full-run'
+  /** On the map and at the end of a level (cards.ts): only for the ear. */ | 'card' | 'cards' | 'flip' | 'pair' | 'miss'; x: number; y: number; i?: number;
   /** stomp: landed on, not dashed through or put to sleep by a flower; the how-manieth in a row without touching ground, from 1. */ n?: number };
 export interface Enemy { x: number; y: number; vx: number; alive: boolean; side: Side; /** sleepwalkers: 0 while dozing, then seconds since it noticed the hero */ roam: number; /** and how fast it is falling */ vy: number; /** stampers: seconds since a dash knocked it over, 0 or absent while it stands */ down?: number; /** the rolling night has put it to sleep */ nap?: boolean;
   /** shades: seconds it still holds still, seconds he has stood on its toes, the clock of its cart, and whether a pool of night has put it out */ held?: number; stood?: number; cart?: number; dark?: boolean;
-  /** World 5 (sim-airy.ts): its clock, where a peg snaps to, what somebody has thrown (x, y, vx, vy, age), the burrs of a darner. Never changed, only replaced: a copy of the state shares them. */ clock?: number; aim?: number[]; shot?: number[]; shots?: number[][] }
+  /** World 5 (sim-airy.ts): its clock, where a peg snaps to, what somebody has thrown (x, y, vx, vy, age), the burrs of a darner. Never changed, only replaced: a copy of the state shares them. */ clock?: number; aim?: number[]; shot?: number[]; shots?: number[][]; /** a tuck that woke up somewhere else goes to and fro there */ home?: number }
 /** Sleepwalkers (`Spawn.roams`): how near and how level the hero must be, the start, the walk, how high a step it takes, how deep it drops, and how far off the hero must be for it to go home. */
 export const ROAM = { see: 11, level: 2.2, start: 0.4, speed: { squint: 2.8, peep: 3.4, stamper: 2.2, cup: 3.4 } as Partial<Record<Spawn['kind'], number>>, usual: 2.8, step: 0.3, drop: 6, fall: 6, toe: 0.35, far: 24, high: 14 };
 
@@ -106,7 +111,7 @@ export interface State {
   /** The rolling night: its middle now and one step ago, its speed, the stop it is at or has left, and whether it is on its way back. */ roll: { x: number; px: number; v: number; leg: number; back: boolean } | null;
   /** Per platform: seconds since a falling leaf that waits was stepped on, 0 while it waits. */ sunk: number[];
   /** What goes on in a bonus house (sim-house.ts); null in every level. */ house: HouseState | null;
-  /** World 2's moving things (sim-noon.ts), null in a level without them; Miss Folderol. */ noon: NoonState | null; folderol: FolderolState | null; /** A hidden door (sim-secret.ts), null in a level without one. */ secret: SecretState | null; /** he makes himself small */ duck: boolean; /** What he wears and carries; null where nobody asks for it. */ kit: KitState | null; /** Tumblelamps (sim-roll.ts), null in a level without them. */ tumbles: Tumble[] | null; /** he slides down a slope, or on from one */ slide: boolean; /** What sticks to him (sim-visitors.ts): for each piece the seconds it will stay. Never changed, only replaced. */ lint: number[];
+  /** World 2's moving things (sim-noon.ts), null in a level without them; Miss Folderol. */ noon: NoonState | null; folderol: FolderolState | null; /** A hidden door (sim-secret.ts), null in a level without one. */ secret: SecretState | null; /** he makes himself small */ duck: boolean; /** What he wears and carries; null where nobody asks for it. */ kit: KitState | null; /** Tumblelamps (sim-roll.ts), null in a level without them. */ tumbles: Tumble[] | null; /** he slides down a slope, or on from one */ slide: boolean; /** What sticks to him (sim-visitors.ts): for each piece the seconds it will stay. Never changed, only replaced. */ lint: number[]; /** What is hidden here (sim-trove.ts); null wherever `kit` is. */ trove: TroveState | null;
   events: GameEvent[];
 }
 
@@ -119,11 +124,11 @@ export function create(gentle = false, kit: KitStart | null = null): State {
     blooms: level.blooms.map(() => false), motes: level.motes.map(() => false), relics: level.relics.map(() => false),
     brambles: level.solids.map(() => false), crumble: level.solids.map(() => 0),
     enemies: level.spawns.map(s => ({ x: s.x, y: s.y + aloft(s, 0), vx: -1, alive: true, side: 0, roam: 0, vy: 0 })), wet: false, bob: 0, breath: TUNE.breath, boss: level.boss && !level.boss.who ? newBoss() : null, vigil: level.boss?.who === 'vigil' ? newVigil() : null, tallow: level.boss?.who === 'tallow' ? newTallow() : null,
-    glow: level.blooms.map(() => 0), woke: level.blooms.map(() => 0), side: 0, peak: level.start.y, gentle, untimed: gentle, chain: 0, roll: level.roll ? nightAtStop(0) : null, sunk: level.solids.map(() => 0), house: level.house ? newHouse() : null, noon: newNoon(), folderol: level.boss?.who === 'folderol' ? newFolderol() : null, secret: newSecret(), duck: false, kit: kit && newKit(kit, gentle), tumbles: newTumbles(), slide: false, lint: [], events: [],
+    glow: level.blooms.map(() => 0), woke: level.blooms.map(() => 0), side: 0, peak: level.start.y, gentle, untimed: gentle, chain: 0, roll: level.roll ? nightAtStop(0) : null, sunk: level.solids.map(() => 0), house: level.house ? newHouse() : null, noon: newNoon(), folderol: level.boss?.who === 'folderol' ? newFolderol() : null, secret: newSecret(), duck: false, kit: kit && newKit(kit, gentle), tumbles: newTumbles(!!kit), slide: false, lint: [], trove: kit && newTrove(), events: [],
   };
 }
 export function clone(s: State): State {
-  return { ...s, blooms: s.blooms.slice(), motes: s.motes.slice(), relics: s.relics.slice(), brambles: s.brambles.slice(), crumble: s.crumble.slice(), enemies: s.enemies.map(e => ({ ...e })), boss: s.boss && cloneBoss(s.boss), vigil: s.vigil && { ...s.vigil }, tallow: s.tallow && cloneTallow(s.tallow), glow: s.glow.slice(), woke: s.woke.slice(), roll: s.roll && { ...s.roll }, sunk: s.sunk.slice(), house: s.house && cloneHouse(s.house), noon: s.noon && cloneNoon(s.noon), folderol: s.folderol && cloneFolderol(s.folderol), secret: s.secret && { ...s.secret }, kit: s.kit && cloneKit(s.kit), tumbles: s.tumbles && s.tumbles.map(q => ({ ...q })), events: [] };
+  return { ...s, blooms: s.blooms.slice(), motes: s.motes.slice(), relics: s.relics.slice(), brambles: s.brambles.slice(), crumble: s.crumble.slice(), enemies: s.enemies.map(e => ({ ...e })), boss: s.boss && cloneBoss(s.boss), vigil: s.vigil && { ...s.vigil }, tallow: s.tallow && cloneTallow(s.tallow), glow: s.glow.slice(), woke: s.woke.slice(), roll: s.roll && { ...s.roll }, sunk: s.sunk.slice(), house: s.house && cloneHouse(s.house), noon: s.noon && cloneNoon(s.noon), folderol: s.folderol && cloneFolderol(s.folderol), secret: s.secret && { ...s.secret }, kit: s.kit && cloneKit(s.kit), trove: s.trove && cloneTrove(s.trove), tumbles: s.tumbles && s.tumbles.map(q => ({ ...q })), events: [] };
 }
 
 export const ROLL = { rise: 5.5, wake: [11, 6], stand: [7, 14], ahead: 1, pull: 1.2, extra: 6, tow: 4, haul: 24, room: 2.5, acc: 16, brake: 20, home: 16, far: 9 };
@@ -210,10 +215,14 @@ const emit = (s: State, type: GameEvent['type'], x = s.x, y = s.y, i?: number, n
 const fades = (i: number) => !isNight() || level.waters.some(w => w.wake === i);
 const saying = (s: State): Emit => (type, x, y, i, n) => emit(s, type, x, y, i, n);
 
+/** Lamps are back in their places; a tuck that lay rolled up is up again where it lives, unless it is gone for good. */
+function tumblesBack(s: State) {
+  const was = s.tumbles!; s.tumbles = newTumbles(!!s.kit)!; was.forEach(q => { if (q.tuck === undefined || q.hid) return; const i = level.spawns.findIndex((_, k) => tuckOf(s, k) === q.tuck), sp = level.spawns[i]; if (q.lost) return; Object.assign(s.enemies[i], { alive: true, x: sp.x, y: sp.y, vx: -1, vy: 0, roam: 0, home: undefined }); });
+}
 function respawn(s: State) {
   const p = s.post < 0 ? level.start : level.posts[s.post], out = s.hp <= 0;
   const py = p.y + aloft(p, s.t);
-  Object.assign(s, { x: p.x, y: py, vx: 0, vy: 0, grounded: true, ride: -1, foot: -1, hill: -1, dashT: 0, canDash: true, safe: 1.5, stun: 0.25, jumping: false, wet: false, bob: 0, breath: TUNE.breath, side: 0, peak: py, chain: 0, slide: false, lint: [] }); if (s.tumbles) s.tumbles = newTumbles();
+  Object.assign(s, { x: p.x, y: py, vx: 0, vy: 0, grounded: true, ride: -1, foot: -1, hill: -1, dashT: 0, canDash: true, safe: 1.5, stun: 0.25, jumping: false, wet: false, bob: 0, breath: TUNE.breath, side: 0, peak: py, chain: 0, slide: false, lint: [] }); if (s.tumbles) tumblesBack(s); troveBack(s);
   level.spawns.forEach((sp, i) => { if (sp.roams && s.enemies[i].alive) goHome(s, s.enemies[i], sp); });
   s.enemies.forEach((e, i) => { calmAiry(e, level.spawns[i]); calmCold(e, level.spawns[i]); calmReed(e, level.spawns[i]); calmDusk(e, level.spawns[i]); calmSeaFolk(e, level.spawns[i]); calmGlint(e, level.spawns[i]); calmVisitor(e, level.spawns[i]); if (e.down) e.down = 0; if (level.spawns[i].kind === 'shade') e.roam = e.held = e.stood = 0; });
   if (s.hp <= 0) { s.hp = 3; if (s.boss && s.boss.mode !== 'calm') s.boss = newBoss(); if (s.vigil && s.vigil.mode !== 'calm') s.vigil = { ...newVigil(), /** gentle: the suns already down stay down */ hp: s.gentle ? s.vigil.hp : 3 }; if (s.tallow && s.tallow.hp > 0) s.tallow = newTallow(s.gentle ? s.tallow.hp : 3); if (s.folderol && s.folderol.mode !== 'calm') s.folderol = newFolderol(s.gentle ? s.folderol.hp : 3); }
@@ -348,7 +357,7 @@ export function step(s: State, inp: Input) {
     s.dashT -= DT; s.vx = s.dashDir * T.dashSpeed; s.vy = 0;
     if (s.dashT <= 0) s.vx = s.dashDir * T.speed;
   } else if (s.stun <= 0 && !sliding) {
-    const goal = move * (slopes.length ? paceUp(s, move) : 1) * paceOf(s) * slower(s) * (s.wet ? T.swimSpeed * (thick ? HONEY.speed : 1) : T.speed) + gustX * (s.grounded ? 0.45 : 1) + beltOf(s), a = (s.grounded ? grip(s, move, move ? T.accel : T.friction) : T.airAccel) * DT;
+    const goal = move * (slopes.length ? paceUp(s, move) : 1) * paceOf(s) * slower(s) * (s.wet ? T.swimSpeed * (thick ? HONEY.speed : 1) : T.speed) + gustX * (s.grounded ? 0.45 : 1) + beltOf(s), a = (s.grounded ? grip(s, move, move ? T.accel : T.friction) * gripOf(s, move, saying(s)) : T.airAccel) * DT;
     s.vx += Math.max(-a, Math.min(a, goal - s.vx));
   }
   if ((s.wet || (s.bob > 0 && !s.grounded)) && s.buffer > 0 && s.dashT <= 0 && s.stun <= 0) {
@@ -357,7 +366,7 @@ export function step(s: State, inp: Input) {
   } else if (s.buffer > 0 && (s.grounded || s.coyote > 0) && s.dashT <= 0 && s.stun <= 0) {
     // A hill that is breathing in throws whoever jumps off it.
     const h = s.hill, push = h < 0 ? 0 : hillPush(level.solids[h], s.t);
-    s.vy = T.jump * lighter(s) + push; s.grounded = false; s.ride = s.hill = -1; s.coyote = 0; s.buffer = 0; s.jumping = true; emit(s, 'jump'); if (push > 0.5) emit(s, 'thrown', s.x, s.y, h, hillThrow(level.solids[h], s.t));
+    s.vy = (T.jump + leapOf(s)) * lighter(s) + push; s.grounded = false; s.ride = s.hill = -1; s.coyote = 0; s.buffer = 0; s.jumping = true; emit(s, 'jump'); if (push > 0.5) emit(s, 'thrown', s.x, s.y, h, hillThrow(level.solids[h], s.t));
   }
   if (s.dashT <= 0) {
     let g = T.gravity;
@@ -371,7 +380,7 @@ export function step(s: State, inp: Input) {
     else if (lift > 0) { s.jumping = false; s.canDash = true; s.vy = s.vy < lift ? Math.min(lift, s.vy + 46 * DT) : s.vy - g * 0.5 * DT; }
     else s.vy = Math.max(-T.maxFall, s.vy - g * DT);
   }
-  if (s.kit) kitAir(s, inp, jumpEdge, under, !!draw, saying(s));
+  if (s.kit) kitAir(s, inp, jumpEdge, under, !!draw, saying(s)); if (s.trove) hang(s, inp, saying(s));
 
   // Move and collide, one axis at a time.
   const hw = HERO.w / 2, tall = heightOf(s);
@@ -384,7 +393,7 @@ export function step(s: State, inp: Input) {
       const [ox, oy] = solidOffset(o, s.t, s.roll?.x, sinceOf(s, i)); f(o, o.x + ox, o.y + oy, i);
     }
   };
-  s.x += s.vx * DT;
+  const xPrev = s.x; s.x += s.vx * DT;
   eachSolid((o, x, y, i) => {
     if (o.kind !== 'ground' && o.kind !== 'bramble' && o.kind !== 'hill' && o.kind !== 'hatch' && o.kind !== 'sill' && o.kind !== 'grow' && o.kind !== 'frost' && o.kind !== 'plug' && !(o.kind === 'unseen' && s.brambles[i])) return;
     if (s.x + hw <= x || s.x - hw >= x + o.w || s.y >= y + o.h - 0.001 || s.y + tall <= y + 0.001 || slopes.length && goesOn(s, o)) return;
@@ -395,6 +404,7 @@ export function step(s: State, inp: Input) {
     if (o.kind === 'hill' && !s.grounded && y + o.h - s.y < HILL.shoulder && s.vy <= 2 && move * (x + o.w / 2 - s.x) > 0) { s.vy = Math.sqrt(2 * T.gravity * (y + o.h - s.y + 0.15)); s.jumping = false; }
     s.x = s.x < x + o.w / 2 ? x - hw : x + o.w + hw; s.vx = 0; s.dashT = 0;
   });
+  if (s.trove) blockX(s, xPrev, tall);
   const yPrev = s.y, was = s.grounded, vyIn = s.vy;
   s.y += s.vy * DT; s.grounded = false; const rode = s.ride; s.ride = -1;
   eachSolid((o, x, y, i) => {
@@ -408,9 +418,10 @@ export function step(s: State, inp: Input) {
       if (o.kind === 'crumble' && s.crumble[i] === 0) { s.crumble[i] = DT; emit(s, 'crumble', x + o.w / 2, top, i); }
     } else if ((o.kind === 'ground' || o.kind === 'bramble' || o.kind === 'hill' || o.kind === 'hatch' || o.kind === 'sill' || o.kind === 'grow' || o.kind === 'frost' || o.kind === 'plug' || o.kind === 'unseen') && s.vy > 0 && yPrev + tall <= y + 0.05 && s.y + tall > y) { s.y = y - tall; s.vy = 0; }
   });
-  if (slopes.length) onSlopes(s, was);
+  if (slopes.length) onSlopes(s, was); if (s.trove) blockY(s, yPrev, tall, saying(s));
   if ((s.grounded && !s.slide) || s.wet) s.chain = 0;
   if (s.grounded) { s.hill = hills.includes(s.ride) ? s.ride : -1; s.canDash = true; s.jumping = false; s.coyote = T.coyote; if (!was && vyIn < -4) emit(s, 'land'); }
+  if (s.trove && s.trove.room >= 0) { if (stepTrove(s, inp, saying(s))) { kitAct(s, raw, groundFor(s), saying(s)); if (s.trove.room >= 0) { kitAfter(s, saying(s)); return; } } }
   // The mirror gives back the height you fell from.
   if (level.gates) {
     s.peak = s.grounded ? s.y : Math.max(s.peak, s.y);
@@ -423,6 +434,7 @@ export function step(s: State, inp: Input) {
 
   if (s.slide) slideInto(s, saying(s));
   stepLint(s, DT, saying(s));
+  if (s.trove && s.trove.room < 0 && stepTrove(s, inp, saying(s))) { kitAfter(s, saying(s)); return; }
   // Creatures
   for (let i = 0; i < s.enemies.length; i++) {
     const e = s.enemies[i], sp = level.spawns[i];
@@ -446,13 +458,15 @@ export function step(s: State, inp: Input) {
     else {
       const k = tickerPhase(s.t, i), v = sp.kind === 'snuffer' || sp.kind === 'squint' || sp.kind === 'bolster' ? 1.7 : sp.kind === 'skater' || sp.kind === 'peep' || sp.kind === 'cup' ? 3.4 : k < 0.55 ? 0 : 5.5;
       e.x += e.vx * v * DT; if (hills.length) e.y = sp.y + aloft(sp, s.t); if (slopes.length) e.y = layOf(s).floor(e.x, e.y - 0.5, e.y + 0.5) ?? e.y;
-      if (e.x < sp.x - sp.range) e.vx = 1; else if (e.x > sp.x + sp.range) e.vx = -1;
+      const h = e.home ?? sp.x, r = e.home === undefined ? sp.range : Math.min(1.2, sp.range); if (e.x < h - r) e.vx = 1; else if (e.x > h + r) e.vx = -1;
     }
+    const tuck = tuckOf(s, i); if (tuck >= 0 && !sp.roams && !hills.length) e.y = e.home === undefined ? flutter(s, tuck, sp.y) : e.y;
     const dx = Math.abs(s.x - e.x), dy = s.y - e.y, big = sizeOf(s, sp);
     if (s.won || e.side !== s.side && level.gates || dx > (big > 1 ? 0.4 + 0.42 * big : 0.75) || dy > 0.95 * big || dy < -HERO.h) continue;
-    if (s.dashT > 0) { e.alive = false; s.canDash = true; emit(s, 'stomp', e.x, e.y, i); }
+    if (s.dashT > 0 && tuck >= 0 && tuckHit(s, tuck, i, true, saying(s))) { /* stepTumbles lights it with this very dash */ }
+    else if (s.dashT > 0) { e.alive = false; s.canDash = true; emit(s, 'stomp', e.x, e.y, i); }
     else if (s.vy < 0 && dy > 0.3 * big * big && !(sp.sharp && !inPool(s, e.x, e.y))) {
-      e.alive = false; s.vy = jump ? (big > 1 ? 18 : 15.5) : 10.5; s.jumping = false; s.canDash = true; s.dashCool = 0; emit(s, 'stomp', e.x, e.y, i, ++s.chain);
+      const kept = tuck >= 0 && tuckHit(s, tuck, i, false, saying(s)); if (!kept) e.alive = false; s.vy = jump ? (big > 1 ? 18 : 15.5) : 10.5; s.jumping = false; s.canDash = true; s.dashCool = 0; if (!kept) emit(s, 'stomp', e.x, e.y, i, ++s.chain);
     // Two walkers may be in one place by now: a bounce off one must not end in the other.
     } else if (!nap && (!(isNoon() || isNight() || isTall() || isAiry() || isCold() || isPiped() || isDusk()) || !s.chain || s.vy <= 0 || dy < 0.3)) hurt(s, e.x);
   }
@@ -509,7 +523,7 @@ export function step(s: State, inp: Input) {
     }
     if (s.glow[i] > 0) { s.woke[i] += DT; if (level.fade && fades(i) && !s.won && (s.glow[i] -= DT) <= 0) { s.glow[i] = s.woke[i] = 0; emit(s, 'fade', b.x, b.y, i); } }
   });
-  level.motes.forEach((m, i) => { if (!s.motes[i] && here(s, m) && (m.ice === undefined || s.brambles[m.ice]) && near(s, m.x, m.y, 0.75, 0.9)) { s.motes[i] = true; emit(s, 'mote', m.x, m.y, i); } });
+  if (!turned(s)) level.motes.forEach((m, i) => { if (!s.motes[i] && here(s, m) && (m.ice === undefined || s.brambles[m.ice]) && near(s, m.x, m.y, 0.75, 0.9)) { s.motes[i] = true; emit(s, 'mote', m.x, m.y, i); } });
   level.relics.forEach((m, i) => { if (!s.relics[i] && here(s, m) && near(s, m.x, m.y, 0.8, 1)) { s.relics[i] = true; s.hp = 3; emit(s, 'relic', m.x, m.y, i); } });
   // Landing just past a post lights it too, so a long jump never skips a checkpoint.
   level.posts.forEach((p, i) => { if (i > s.post && s.side === 0 && (near(s, p.x, p.y + 1 + aloft(p, s.t), 0.9, 1.6) || (s.grounded && s.x > p.x && s.x < p.x + 7 && Math.abs(s.y - p.y - aloft(p, s.t)) < 0.1))) { s.post = i; if (s.noon?.tide) s.noon.tide.kept = s.noon.tide.by; if (s.hp < 3) s.hp++; emit(s, 'post', p.x, p.y + aloft(p, s.t), i); } });
@@ -526,7 +540,7 @@ const HARD = new Set<Solid['kind']>(['ground', 'leaf', 'hill', 'hatch', 'sill', 
 function groundFor(s: State): Ground {
   const place = (i: number): [number, number] => { const o = level.solids[i], [dx, dy] = s.noon && isNoonKind(o) ? noonAt(s, i) : solidOffset(o, s.t, s.roll?.x, sinceOf(s, i)); return [o.x + dx, o.y + dy]; };
   return {
-    at(px, py) { let top: number | null = null; for (let i = 0; i < level.solids.length; i++) { const o = level.solids[i]; if (o.kind === 'slope') { const t = slopeTop(o, px); if (px > o.x && px < o.x + o.w && py > o.y && py < t && !isGone(s, i)) top = Math.max(top ?? -Infinity, t); continue; } if (!HARD.has(o.kind) || o.x > px + 14 || o.x + o.w < px - 14 || isGone(s, i)) continue; const [x, y] = place(i); if (px <= x || px >= x + o.w || py >= y + o.h || py <= (SOLID.has(o.kind) ? y : Math.max(y, y + o.h - 0.42))) continue; top = Math.max(top ?? -Infinity, y + o.h); } return top; },
+    at(px, py) { let top: number | null = null; for (let i = 0; i < level.solids.length; i++) { const o = level.solids[i]; if (o.kind === 'slope') { const t = slopeTop(o, px); if (px > o.x && px < o.x + o.w && py > o.y && py < t && !isGone(s, i)) top = Math.max(top ?? -Infinity, t); continue; } if (!HARD.has(o.kind) || o.x > px + 14 || o.x + o.w < px - 14 || isGone(s, i)) continue; const [x, y] = place(i); if (px <= x || px >= x + o.w || py >= y + o.h || py <= (SOLID.has(o.kind) ? y : Math.max(y, y + o.h - 0.42))) continue; top = Math.max(top ?? -Infinity, y + o.h); } const b = s.trove ? blockAt(s, px, py) : null; return b === null ? top : Math.max(top ?? -Infinity, b); },
     soft(px, py, r) { return level.solids.flatMap((o, i) => ((o.kind === 'bramble' || o.kind === 'frost') && !isGone(s, i) && px + r > o.x && px - r < o.x + o.w && py + r > o.y && py - r < o.y + o.h ? [i] : [])); },
   };
 }
@@ -535,7 +549,7 @@ const WALLS = new Set<Solid['kind']>([...SOLID, 'bramble', 'frost']);
 function layOf(s: State): Lay {
   const at = (o: Solid, i: number) => { const [dx, dy] = s.noon && isNoonKind(o) ? noonAt(s, i) : solidOffset(o, s.t, s.roll?.x, sinceOf(s, i)); return [o.x + dx, o.y + dy] as const; };
   return {
-    floor(x, y0, y1) { let top: number | null = null; for (let i = 0; i < level.solids.length; i++) { const o = level.solids[i], face = o.kind === 'slope'; if (!face && !HARD.has(o.kind) || o.x > x + 14 || o.x + o.w < x - 14 || isGone(s, i)) continue; const [px, py] = at(o, i); if (x < px || x > px + o.w) continue; const t = face ? slopeTop(o, x) : py + o.h; if (t >= y0 && t <= y1) top = Math.max(top ?? -Infinity, t); } return top; },
+    floor(x, y0, y1) { let top: number | null = null; for (let i = 0; i < level.solids.length; i++) { const o = level.solids[i], face = o.kind === 'slope'; if (!face && !HARD.has(o.kind) || o.x > x + 14 || o.x + o.w < x - 14 || isGone(s, i)) continue; const [px, py] = at(o, i); if (x < px || x > px + o.w) continue; const t = face ? slopeTop(o, x) : py + o.h; if (t >= y0 && t <= y1) top = Math.max(top ?? -Infinity, t); } const b = s.trove ? blockFloor(s, x, y0, y1) : null; return b === null ? top : Math.max(top ?? -Infinity, b); },
     wall(x, y) { return level.solids.findIndex((o, i) => { if (!WALLS.has(o.kind) || o.x > x + 14 || o.x + o.w < x - 14 || isGone(s, i)) return false; const [px, py] = at(o, i); return x > px && x < px + o.w && y > py && y < py + o.h; }); },
   };
 }
