@@ -13,7 +13,7 @@ for (const places of [nightPlaces, tallPlaces, airyPlaces, coldPlaces, pipedPlac
 const start = (o: Partial<KitStart> = {}): KitStart => ({ shade: null, wicks: 4, purse: 0, ...o }), none: Input = { x: 0, jump: false, dash: false };
 /** A level of level ground, `wide` metres of it, with whatever a test wants in it. */
 function plain(more: Partial<LevelData> = {}, kit: Partial<KitStart> = {}, gentle = false): State {
-  useLevel(0); const l = { ...levels[0], solids: [{ kind: 'ground', x: -5, y: -3, w: 400, h: 3 }], motes: [], blooms: [], spawns: [], posts: [], relics: [], thorns: [], springs: [], signs: [], boss: undefined, goal: { x: 390, y: 0 }, start: { x: 2, y: 0 }, floor: -8, ...more } as unknown as LevelData; useHouse(l); return create(gentle, start(kit));
+  useLevel(0); const l = { ...levels[0], solids: [{ kind: 'ground', x: -5, y: -3, w: 400, h: 3 }], motes: [], blooms: [], spawns: [], posts: [], relics: [], thorns: [], springs: [], signs: [], boss: undefined, goal: { x: 390, y: 0 }, start: { x: 2, y: 0 }, floor: -8, trove: {}, ...more } as unknown as LevelData; useHouse(l); return create(gentle, start(kit));
 }
 const run = (s: State, inp: Partial<Input>, seconds: number, seen: string[] = []) => { for (let i = 0; i < seconds / DT; i++) { step(s, { ...none, ...inp }); seen.push(...s.events.map(e => e.type)); } return seen; };
 const snuffer = (x: number, kind = 'snuffer') => ({ kind, x, y: 0, range: 0.2 } as unknown as LevelData['spawns'][number]);

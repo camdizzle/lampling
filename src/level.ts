@@ -171,6 +171,9 @@ export type Prize = 'spark' | 'moth' | 'carp' | 'stone' | 'tinker' | 'bright' | 
 export type HouseKind = 'shadow' | 'moths' | 'drums' | 'drowsy' | 'dreams' | 'spare' | 'sail' | 'cup' | 'post' | 'drawers' | 'lost' | 'odd' | 'stove' | 'globes' | 'tangle' | 'practice' | /** no bonus houses, and on no board: the hidden room of the worlds, and the lamplighter's store */ 'row' | 'chest';
 /** A hidden door, and what stands before it: its foot is at (x, y). `turn`: which of the lamplighter's stores is behind it (levels/house-chest.ts). `duck`: only for whoever is behind the scenery, and he gets there by making himself small for `secs` seconds on the parcel from x0 to x1 whose top is at y; `back`: so many seconds he stays there. `gift`: only so many seconds after the house it is in has given its gift. `clears`: whoever goes through has finished the level. */
 export interface SecretData extends Pt { turn: number; duck?: { x0: number; x1: number; y: number; secs: number; back: number }; gift?: number; clears?: true }
+/** What is hidden in a level besides its own things (sim-trove.ts). Every level's stands in levels/troves.ts. */
+export interface Trove { /** lower left corner; what it is and holds: t tinder, m matches, then m a mote, x ten, w a wick, b a bright wick, c a cord, 0 or 1 that shade of the level, then ? if nobody sees it; the floor under it, where a cord needs it */ boxes?: [x: number, y: number, what: string, floor?: number][];
+  /** turnkeys; lids of cellars; tumblelamps of its own; creatures (numbers in `spawns`) that wear a shell, 1 with wings */ keys?: { x: number; y: number }[]; hatches?: { x: number; y: number }[]; lamps?: { x: number; y: number }[]; tucks?: [spawn: number, wings: 0 | 1][]; /** which of the three rooms of a kind it begins with */ rooms?: number; /** motes that only count for the purse */ motes?: [x: number, y: number][] }
 export interface LevelData {
   id: string; name: string; line: string; dashFromStart: boolean;
   start: Pt; /** Falling below this is a fall. */ floor: number; /** Where it lies higher, such as over clouds. */ floors?: { x0: number; x1: number; y: number }[]; solids: Solid[]; blooms: Pt[]; posts: Pt[]; motes: Pt[]; relics: Pt[]; drums: Pt[]; thorns: Box[];
@@ -200,6 +203,7 @@ export interface LevelData {
   /** The long row: between x0 and x1 the house comes down behind him. It sets off `behind` him at `speed`, each time `slower`, but never under `least`; whoever it catches is set down at this post. */ rush?: { x0: number; x1: number; behind: number; speed: number; slower: number; least: number; post: number };
   /** Tumblelamps, each where it sleeps (sim-roll.ts). */ tumbles?: Pt[];
   /** One of the three hidden doors (sim-secret.ts). */ secret?: SecretData;
+  /** Instead of what levels/troves.ts has for it. */ trove?: Trove;
   /** World 1: this level's own extras draw its platforms, brambles and thorns, as every level of world 2 does. */ own?: true;
 }
 

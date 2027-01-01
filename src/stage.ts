@@ -9,6 +9,7 @@ import type { State } from './sim';
 import { level, isNight, isNoon } from './level';
 import { bout } from './sim-noon';
 import { sweepView } from './sim-sweep';
+import { planOf } from './sim-trove';
 import { wendView } from './sim-wend';
 import type { Look } from './contracts';
 
@@ -160,7 +161,7 @@ export class Stage {
   /** Pixels at the bottom of the window that the player's thumbs cover: a bonus house, which is seen whole, stands above them. */
   thumbs = 0;
   /** He has just come into a bonus house: the picture begins where it will stand. */
-  private fresh = false;
+  private fresh = false; /** the hidden room he was in (sim-trove.ts) */ private roomWas = -1;
   /** World 3. The frame a level asks for here (`LevelData.frames`): how far it is in force, its middle and its height. And how far the picture looks down, because he stands over the sea. */
   private frame = { k: 0, y: 0, h: 0 }; private down = 0;
   /** `h`: how high the sea lies just now, or -Infinity. */
@@ -211,13 +212,14 @@ export class Stage {
     if (sea && !level.view) [ty, back] = this.seaView(s, x, y, dt, seaAt, ty, back, dist * l.away);
     if (l.level) ty = mix(ty, 0.9 + y * 0.22 + Math.max(0, y - 6.5) * 0.7, l.level);
     // A bonus house is one room and stands still in the picture. Only a narrow screen has to follow him along it.
-    if (level.view) {
-      const { x0, x1, y0, y1 } = level.view, wide = (x1 - x0) / (2 * T16 * this.camera.aspect), lap = this.thumbs / innerHeight, high = lap ? Math.max(y1 - y0, (y1 - 0.8) / (1 - lap)) : y1 - y0; back = clamp(Math.max(high / (2 * T16), wide) * 1.04, 12, 58 * l.away); const half = back * T16 * this.camera.aspect;
-      tx = 2 * half >= x1 - x0 ? (x0 + x1) / 2 : clamp(x, x0 + half, x1 - half); ty = (y0 + y1) / 2; if (lap) ty = Math.min(ty, 2 * back * T16 * (0.5 - lap)); if (level.view.follow) ty += Math.max(0, y + level.view.follow - y1); if (this.fresh) { this.look.x = tx; this.look.y = ty; } this.fresh = false;
+    const inside = s.trove && s.trove.room >= 0 ? planOf(level).rooms[s.trove.room] : null, view = level.view ?? (inside ? { x0: inside.x - 1.4, x1: inside.x + inside.w + 1.4, y0: inside.y - 1.2, y1: inside.y + inside.h, follow: undefined } : undefined); if (inside && this.roomWas !== s.trove!.room) this.fresh = true; this.roomWas = s.trove?.room ?? -1;
+    if (view) {
+      const { x0, x1, y0, y1 } = view, wide = (x1 - x0) / (2 * T16 * this.camera.aspect), lap = this.thumbs / innerHeight, high = lap ? Math.max(y1 - y0, (y1 - 0.8) / (1 - lap)) : y1 - y0; back = clamp(Math.max(high / (2 * T16), wide) * 1.04, 12, 58 * l.away); const half = back * T16 * this.camera.aspect;
+      tx = 2 * half >= x1 - x0 ? (x0 + x1) / 2 : clamp(x, x0 + half, x1 - half); ty = (y0 + y1) / 2; if (lap) ty = Math.min(ty, 2 * back * T16 * (0.5 - lap)); if (view.follow) ty += Math.max(0, y + view.follow - y1); if (this.fresh) { this.look.x = tx; this.look.y = ty; } this.fresh = false;
     }
     this.look.x = mix(this.look.x, tx, 1 - Math.exp(-6 * dt)); this.look.y = mix(this.look.y, ty + (s.won ? dawn * 1.5 : 0) - title * 0.5, 1 - Math.exp(-4.5 * dt));
     // Over the sea he often drops fast, and a picture that keeps to its frame would let him fall out of it. At its edge it goes along with him.
-    if (sea && !level.view) { const e = back * T16; this.look.y = Math.min(Math.max(this.look.y, y + 1.6 - 0.9 * e), y - 0.4 + 0.86 * e); }
+    if (sea && !view) { const e = back * T16; this.look.y = Math.min(Math.max(this.look.y, y + 1.6 - 0.9 * e), y - 0.4 + 0.86 * e); }
     this.shake = Math.max(0, this.shake - dt * 1.8); const k = this.shake * this.shake * 0.5;
     this.camera.position.set(this.look.x + Math.sin(time * 0.25) * 0.35 * (0.3 + title * 2) + Math.sin(time * 71) * k, this.look.y + 2.1 - title + Math.sin(time * 83) * k, back);
     if (level.view?.tilt) { const a = (level.view.tilt * Math.PI) / 180; this.camera.position.y = this.look.y + back * Math.sin(a); this.camera.position.z = back * Math.cos(a); }

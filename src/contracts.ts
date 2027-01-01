@@ -1,4 +1,6 @@
 /** What each part of the game gives to main.ts. */
+import type { Face, Turned } from './cards';
+import type { Picture } from './sim-trove';
 import type * as THREE from 'three';
 import type { Dir } from './board/web';
 import type { Now, Refused } from './board/words';
@@ -38,7 +40,7 @@ export interface SaveData { records: Record<string, LevelRecord>; at: number; /*
 export type Choice = 'scarf' | 'crumb' | 'cap' | 'dream';
 
 /** What the map says about his things. `items`: what is in his pocket, each kind once, with how many. `foe`: somebody stands in his way where he is. */
-export interface KitView { wicks: number; purse: number; shade: Shade | null; bright: boolean; wind: boolean; items: { what: Prize; n: number }[]; two: boolean; turn: 0 | 1; foe: Prize | null }
+export interface KitView { wicks: number; purse: number; shade: Shade | null; bright: boolean; wind: boolean; items: { what: Prize; n: number }[]; two: boolean; turn: 0 | 1; foe: Prize | null; /** he who stands there is no foe but a visitor */ gift?: 'pale' | 'barge'; /** pictures he has, points, and how often the Lamplighter's Table waits */ cards: Picture[]; score: number; tables: number }
 
 /** ui.ts: export function createUI(h: UIHandlers): UI */
 export interface UIHandlers {
@@ -54,8 +56,9 @@ export interface UIHandlers {
   /** Gentle mode on or off; main keeps it. */ gentle(on: boolean): void; /** Gentle mode only: on to the next lamp post. */ carry(): void;
   /** On the board, at a bonus house: what he changes there. */ choose(what: Choice): void;
   /** His things as they are now. */ kit(): KitView; /** He takes something out of his pocket, on the board. Why it would do nothing now, or null if it was used. */ use(what: Prize): string | null; /** two players, taking turns, or one */ two(on: boolean): void;
+  /** The Lamplighter's Table as it lies there: a letter (cards.ts) for each card that is open, '' for the others. */ table(): { cards: (Face | '')[]; misses: number }; flip(i: number): Turned | null;
 }
-export interface EndInfo { /** which level was finished, and whether for the first time */ level: string; first: boolean; best: number; newBest: boolean; /** names of the levels of this world that finishing this one opened */ opened: string[]; /** gates of its board that open now, such as World 1's bridge */ gates: string[]; /** the last level of its world */ last: boolean; world: number; /** gentle mode was used, so the time does not count */ untimed: boolean }
+export interface EndInfo { /** which level was finished, and whether for the first time */ level: string; first: boolean; best: number; newBest: boolean; /** names of the levels of this world that finishing this one opened */ opened: string[]; /** gates of its board that open now, such as World 1's bridge */ gates: string[]; /** the last level of its world */ last: boolean; world: number; /** gentle mode was used, so the time does not count */ untimed: boolean; /** the pictures he has now, and the wicks that three of them gave */ cards?: { row: Picture[]; wicks: number }; /** points from this level, and all of them */ points?: [number, number] }
 export interface UI {
   /** merged keyboard, touch and gamepad state; call once per frame */ input(): { x: number; jump: boolean; dash: boolean; duck: boolean; act: boolean };
   update(s: State): void; onEvent(e: GameEvent): void;

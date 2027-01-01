@@ -3,17 +3,18 @@
 import { level, type LevelData, type Spawn } from './level';
 import { DT, HERO, clamp, type Emit } from './sim-base';
 import type { Enemy, Input, State } from './sim';
+import { RUN, isBoxed, pictureNow, pointsFor } from './sim-trove';
 
 export const SHADES = ['spark', 'moth', 'carp', 'stone', 'tinker'] as const;
 export type Shade = (typeof SHADES)[number];
 /** What he brings along when a level begins. `bright`: he comes in shining. `wind`: the everwind blows for him until something hits him. */
-export interface KitStart { shade: Shade | null; wicks: number; purse: number; bright?: boolean; wind?: boolean }
+export interface KitStart { shade: Shade | null; wicks: number; purse: number; bright?: boolean; wind?: boolean; score?: number }
 export interface Shot { by: 'spark' | 'hammer'; x: number; y: number; vx: number; vy: number; t: number }
 export interface KitState {
   shade: Shade | null; wicks: number; purse: number; /** seconds left; -1: nobody counts */ clock: number; /** which of the level's shades (`findsOf`) are taken */ finds: boolean[];
   shots: Shot[]; /** seconds until he may use it again */ cool: number; /** seconds the turn lasts yet */ spin: number; /** seconds he stays stone */ stone: number; /** seconds nothing can touch him */ bright: number;
   /** 0..1, how far he has run himself up; seconds he may still fly; the everwind; and whether his wings are out: 1 gliding, 2 flying */ meter: number; fly: number; wind: boolean; wings: 0 | 1 | 2;
-  /** pressed in this step; held; he stood on something in the step before */ edge: boolean; was: boolean; stood: boolean; /** time is up */ late: boolean; /** the last wick is out: nothing moves any more */ over: boolean;
+  /** pressed in this step; held; he stood on something in the step before */ edge: boolean; was: boolean; stood: boolean; /** time is up */ late: boolean; /** the last wick is out: nothing moves any more */ over: boolean; /** 0..1, how far a run with the dash held has built up; points */ pace: number; score: number;
 }
 export const KIT = {
   /** wicks at the start of the game, and at most */ wicks: 4, most: 99, /** motes for a wick */ motes: 100, /** the how-manieth in a row, without touching ground, gives one too */ row: 9,
@@ -51,7 +52,7 @@ export function findsOf(l: LevelData): Find[] {
 export const timeOf = (l: LevelData) => (l.boss || l.sweep ? KIT.long : KIT.time);
 
 export function newKit(k: KitStart, gentle: boolean): KitState {
-  const wind = !!k.wind && !level.house; return { shade: wind && k.shade !== 'stone' ? 'moth' : k.shade, wicks: k.wicks, purse: k.purse, clock: level.house || gentle ? -1 : timeOf(level), finds: findsOf(level).map(() => false), shots: [], cool: 0, spin: 0, stone: 0, bright: k.bright && !level.house ? KIT.bright : 0, meter: 0, fly: 0, wind, wings: 0, edge: false, was: false, stood: true, late: false, over: false };
+  const wind = !!k.wind && !level.house; return { shade: wind && k.shade !== 'stone' ? 'moth' : k.shade, wicks: k.wicks, purse: k.purse, clock: level.house || gentle ? -1 : timeOf(level), finds: findsOf(level).map(() => false), shots: [], cool: 0, spin: 0, stone: 0, bright: k.bright && !level.house ? KIT.bright : 0, meter: 0, fly: 0, wind, wings: 0, edge: false, was: false, stood: true, late: false, over: false, pace: 0, score: k.score ?? 0 };
 }
 export const cloneKit = (k: KitState): KitState => ({ ...k, finds: k.finds.slice(), shots: k.shots.map(q => ({ ...q })) });
 
@@ -68,13 +69,20 @@ export function kitBefore(s: State, inp: Input, emit: Emit): Input {
   return inp;
 }
 /** How fast he goes, as a part of what is usual. */
-export const paceOf = (s: State) => (s.kit?.shade !== 'carp' ? 1 : s.wet ? KIT.swim : s.grounded ? KIT.waddle : 1);
+export const paceOf = (s: State) => (!s.kit ? 1 : s.kit.shade !== 'carp' ? (s.wet ? 1 : 1 + RUN.more * s.kit.pace) : s.wet ? KIT.swim : s.grounded ? KIT.waddle : 1);
+/** What a run adds to a jump; and how well he holds the ground when he turns round in one. */
+export const leapOf = (s: State) => (s.kit && !s.wet ? RUN.jump * s.kit.pace : 0);
+export function gripOf(s: State, move: number, emit: Emit) { if (!s.kit || !s.trove) return 1; const on = s.grounded && move * s.vx < 0 && Math.abs(s.vx) > (s.trove.skid ? 3 : RUN.skid); if (on && !s.trove.skid) emit('skid', s.x, s.y); s.trove.skid = on; return on ? RUN.grip : 1; }
+function runUp(s: State, emit: Emit) {
+  const k = s.kit!, was = k.pace; if (s.wet || k.shade === 'carp' || s.slide || s.stun > 0) k.pace = 0; else if (s.prevDash && Math.abs(s.vx) > RUN.from) { if (s.grounded && s.dashT <= 0) k.pace = Math.min(1, was + DT / RUN.gather); } else k.pace = Math.max(0, was - DT / (s.grounded ? RUN.spill : 1.2));
+  if (k.pace === 1 && was < 1) emit('full-run', s.x, s.y);
+}
 /** The carp needs no breath. */
 export const breathless = (s: State) => s.kit?.shade === 'carp';
 
 /** After the pull downwards and before he moves: wings, and fins. `under`: all of him is in the water. */
 export function kitAir(s: State, inp: Input, jumpEdge: boolean, under: boolean, held: boolean, emit: Emit) {
-  const k = s.kit!; k.wings = 0;
+  const k = s.kit!; k.wings = 0; runUp(s, emit);
   if (k.shade === 'carp' && under && !held && s.dashT <= 0 && s.stun <= 0) { const goal = inp.jump ? KIT.dive : inp.duck ? -KIT.dive : 0; if (s.vy < KIT.dive + 0.1) s.vy += clamp(goal - s.vy, -KIT.steer * DT, KIT.steer * DT); }
   if (!winged(k) || s.wet) { k.meter = k.fly = 0; k.stood = s.grounded; return; }
   if (k.stood && !s.grounded && s.vy > 8 && k.meter >= 1) { k.fly = KIT.air; emit('fly', s.x, s.y); }
@@ -84,7 +92,7 @@ export function kitAir(s: State, inp: Input, jumpEdge: boolean, under: boolean, 
     if (k.fly > 0 || k.wind) {
       k.wings = 2; if (jumpEdge && !k.stood) { s.vy = Math.max(s.vy, KIT.beat); s.jumping = false; emit('flap', s.x, s.y); }
       if (inp.jump) s.vy = Math.max(s.vy, Math.min(KIT.rise, s.vy + 78 * DT)); if (!k.wind && (k.fly -= DT) <= 0) { k.fly = 0; k.meter = 0; emit('fly-end', s.x, s.y); }
-      if (s.y > ceiling()) s.vy = Math.min(s.vy, 0);
+      if (s.y > ceiling() && !(s.trove && (s.trove.room >= 0 || s.trove.climb >= 0))) s.vy = Math.min(s.vy, 0);
     }
     if (inp.jump && s.vy < -KIT.glide) { s.vy = -KIT.glide; k.wings = k.wings || 1; }
   }
@@ -132,7 +140,7 @@ export function kitAct(s: State, inp: Input, ground: Ground, emit: Emit) {
     if (q.by === 'spark') { const top = ground.at(q.x, q.y - c.r); if (top !== null) { if (q.vy < 0 && top - (q.y - c.r) < 0.42) { q.y = top + c.r; q.vy = KIT.spark.hop; } else return end(); } }
     return true;
   });
-  findsOf(level).forEach((p, i) => { if (k.finds[i] || s.won || Math.abs(s.x - p.x) > 0.95 || Math.abs(s.y + HERO.h / 2 - p.y) > 1.1 || level.gates && s.side) return; k.finds[i] = true; wear(s, p.shade); if (s.hp < 3) s.hp++; emit('shade-on', p.x, p.y, i, SHADES.indexOf(p.shade)); });
+  findsOf(level).forEach((p, i) => { if (k.finds[i] || isBoxed(level, i) || s.won || Math.abs(s.x - p.x) > 0.95 || Math.abs(s.y + HERO.h / 2 - p.y) > 1.1 || level.gates && s.side) return; k.finds[i] = true; wear(s, p.shade); if (s.hp < 3) s.hp++; emit('shade-on', p.x, p.y, i, SHADES.indexOf(p.shade)); });
 }
 export function wear(s: State, shade: Shade | null) { const k = s.kit!; Object.assign(k, { shade, meter: 0, fly: 0, stone: 0, spin: 0, wings: 0 }); if (!shade || shade !== 'moth' && shade !== 'stone') k.wind = false; }
 /** Something would hurt him: true if the shade has taken it. The tinker, small under his iron hat, minds nothing that is only thrown. */
@@ -143,12 +151,12 @@ export function shaded(s: State, emit: Emit): 'took' | 'rang' | null {
 }
 /** He is set down at a post again. `out`: no hearts were left. */
 export function kitBack(s: State, out: boolean, emit: Emit) {
-  const k = s.kit!; Object.assign(k, { shots: [], cool: 0, spin: 0, stone: 0, bright: 0, meter: 0, fly: 0, wings: 0, stood: true, late: false }); if (!out || s.gentle) return;
+  const k = s.kit!; Object.assign(k, { shots: [], cool: 0, spin: 0, stone: 0, bright: 0, meter: 0, fly: 0, wings: 0, stood: true, late: false, pace: 0 }); if (!out || s.gentle) return;
   wear(s, null); k.wind = false; if (k.clock >= 0) k.clock = timeOf(level); if (k.wicks <= 0) { k.over = true; emit('dark', s.x, s.y); return; } k.wicks--; emit('wick-out', s.x, s.y, undefined, k.wicks);
 }
 export function moreWicks(k: { wicks: number }, n = 1) { k.wicks = Math.min(KIT.most, k.wicks + n); }
 /** At the end of a step: what its events are worth. */
 export function kitAfter(s: State, emit: Emit) {
-  const k = s.kit!; let up = 0; for (const e of s.events) { if (e.type === 'mote') { if (++k.purse >= KIT.motes) { k.purse -= KIT.motes; up++; } } else if ((e.type === 'stomp' || e.type === 'burr-out' || e.type === 'reel-out' || e.type === 'rocket-pop') && (e.n ?? 0) >= KIT.row) up++; }
+  const k = s.kit!; let up = 0; for (const e of s.events) { k.score += pointsFor(e.type, e.n); if (e.type === 'win') pictureNow(s); if (e.type === 'win') k.score += 50 * Math.max(0, Math.ceil(k.clock)); if (e.type === 'mote' || e.type === 'glint') { if (++k.purse >= KIT.motes) { k.purse -= KIT.motes; up++; } } else if ((e.type === 'stomp' || e.type === 'tuck-roll' || e.type === 'tuck-wings' || e.type === 'burr-out' || e.type === 'reel-out' || e.type === 'rocket-pop') && (e.n ?? 0) >= KIT.row) up++; }
   for (; up > 0; up--) { moreWicks(k); emit('wick-up', s.x, s.y + 1.2, undefined, k.wicks); }
 }

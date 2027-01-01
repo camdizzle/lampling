@@ -9,6 +9,8 @@ import { ITEMS, isShade } from './kit';
 import { guarded as guardedRoom } from './levels/house-chest';
 import { KIT } from './sim-kit';
 import { ITEM_ART } from './item-art';
+import { CARD_ART, CARD_BACK, PICTURE_ART } from './card-art';
+import { FACES, TABLE, type Face } from './cards';
 import type { Dir } from './board/web';
 import type { GameEvent, State } from './sim';
 import { endWords, greeting } from './world-words';
@@ -92,6 +94,7 @@ const HTML = `
     <div class="lp-breath" role="img">${BUBBLE.repeat(Math.ceil(TUNE.breath))}</div>
   </div>
   <div class="lp-tools">
+    <span class="count points" role="img" hidden><b></b></span>
     <span class="count clock" role="img" hidden>${HOURGLASS}<b></b></span>
     <button type="button" class="lp-icon" data-act="mute" aria-label="Sound" aria-pressed="true">${SOUND}</button>
     <button type="button" class="lp-icon" data-act="pause" aria-label="Pause">${PAUSE}</button>
@@ -152,10 +155,12 @@ const HTML = `
   <div class="sheet">
     <h2 id="lp-end-h" tabindex="-1"></h2>
     <p class="words"></p>
+    <div class="pics" hidden><span class="row"></span><p></p></div>
     <dl>
       <div class="stat time"><dt>Your time</dt><dd data-stat="time"></dd></div>
       <div class="stat best"><dt>Best time</dt><dd data-stat="best"></dd></div>
       ${statRow('blooms', FLOWER, 'Flowers woken')}${statRow('motes', MOTE, 'Motes')}${statRow('relics', RELIC, 'Old Flames')}${statRow('falls', LANTERN, 'Times snuffed out')}
+      <div class="stat points"><dt>Points</dt><dd data-stat="points"></dd></div>
     </dl>
     <div class="acts">
       <button type="button" class="lp-lit" data-act="onward">Continue to map</button>
@@ -255,7 +260,7 @@ export function createUI(h: UIHandlers & Bell): UI {
   let padWait = false, stickWait = false, played: State | null = null;
   /** Keys that are down now, and those among them that belong to the place just left: they count again once pressed anew. */
   const down = new Set<string>(), stale = new Set<string>();
-  const setMode = (m: Mode) => { mode = m; root.dataset.mode = m; letGo(); };
+  const setMode = (m: Mode) => { mode = m; root.dataset.mode = m; if (m === 'map') for (const a of ['data-guards', 'data-full']) root.removeAttribute(a); letGo(); };
   const closeBoxes = () => { if (bagBox.open) bagBox.close(); if (pauseBox.open) pauseBox.close(); if (endBox.open) endBox.close(); };
   const open = (d: HTMLDialogElement) => { if (!d.open) d.showModal(); d.querySelector('.sheet')!.scrollTop = 0; };
 
@@ -314,14 +319,31 @@ export function createUI(h: UIHandlers & Bell): UI {
 
   /* ---------- his pocket, on the map ---------- */
   const bagSays = $('.lp-bag .has'), itemsEl = $('.lp-bag .items'), closeBag = $('[data-act=shut]');
-  const has = () => { const k = h.kit(); return `${k.two ? `${k.turn ? 'Second' : 'First'} lantern. ` : ''}${k.wicks} ${k.wicks === 1 ? 'wick' : 'wicks'} left, ${k.purse} of ${KIT.motes} motes towards the next.${k.shade ? ` On your head: ${ITEMS[k.shade].name}.` : ''}${k.bright ? ' You will come in shining.' : ''}${k.wind ? ' The Everwind waits for you.' : ''}`; };
+  const has = () => { const k = h.kit(); return `${k.two ? `${k.turn ? 'Second' : 'First'} lantern. ` : ''}${k.wicks} ${k.wicks === 1 ? 'wick' : 'wicks'} left, ${k.purse} of ${KIT.motes} motes towards the next.${k.shade ? ` On your head: ${ITEMS[k.shade].name}.` : ''}${k.bright ? ' You will come in shining.' : ''}${k.wind ? ' The Everwind waits for you.' : ''}${k.score ? ` ${k.score.toLocaleString('en')} points.` : ''}`; };
+  /** The Lamplighter's Table lies in the same place as the pocket, so that every key, finger and pad finds its way over it. */
+  let atTable = false, turning = 0;
+  const bagHead = $('#lp-bag-h'), picsOf = (row: readonly string[]) => row.map(c => `<i class="pic">${PICTURE_ART[c as keyof typeof PICTURE_ART]}</i>`).join('') + '<i class="pic none"></i>'.repeat(Math.max(0, 3 - row.length));
+  function fillTable(says = 'Turn over two that are alike, and they are yours. After two misses the table is cleared away.') {
+    const t = h.table(); atTable = true; bagHead.textContent = 'The Lamplighter\u2019s Table'; bagBox.classList.add('table'); bagSays.textContent = says; bagSays.classList.remove('no');
+    itemsEl.replaceChildren(...t.cards.map((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; showCard(b, i, c); b.addEventListener('click', () => turnOver(i)); return b; }));
+  }
+  const showCard = (b: HTMLElement, i: number, c: Face | '') => { b.innerHTML = c ? CARD_ART[c] : CARD_BACK; b.classList.toggle('up', !!c); b.setAttribute('aria-label', c ? `Card ${i + 1}: ${FACES[c].name}` : `Card ${i + 1}, face down`); };
+  function turnOver(i: number) {
+    if (mode !== 'bag' || turning) return; const r = h.flip(i); if (!r) return; const cards = [...itemsEl.children] as HTMLElement[]; showCard(cards[i], i, r.face); cards[i].classList.add('now'); if (r.other === undefined) { bagSays.textContent = `${FACES[r.face].name}. Where is the other one?`; return; }
+    for (const k of [i, r.other]) cards[k].classList.add(r.pair ? 'won' : 'lost'); bagSays.textContent = r.pair ? `${FACES[r.face].name}, twice: yours!${r.full ? ' But your pocket is full.' : ''}${r.over ? ' And that was the last pair.' : ''}` : r.over ? 'That was the second miss. The table stays as it is until you are back.' : 'Not alike. One more miss, and the table is cleared away.';
+    turning = window.setTimeout(() => { turning = 0; if (mode !== 'bag' || !atTable) return; if (r.over) { const on = closeBag; cards.forEach(c => { (c as HTMLButtonElement).disabled = true; }); on.focus({ preventScroll: true }); return; } if (!r.pair) for (const k of [i, r.other!]) showCard(cards[k], k, ''); for (const k of [i, r.other!]) cards[k].classList.remove('won', 'lost', 'now'); }, r.pair ? 420 : 1100);
+  }
   function fillBag(says = '') {
+    atTable = false; bagHead.textContent = 'Pocket'; bagBox.classList.remove('table');
     const { items } = h.kit(); bagSays.textContent = says || has(); bagSays.classList.toggle('no', !!says); itemsEl.replaceChildren(...items.map(({ what, n }) => {
       const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; b.className = 'item'; b.innerHTML = ITEM_ART[what]; t.innerHTML = '<b></b><small></small>'; t.firstElementChild!.textContent = ITEMS[what].name + (n > 1 ? ` \u00d7${n}` : ''); t.lastElementChild!.textContent = ITEMS[what].line; b.append(t);
       b.addEventListener('click', () => { if (mode !== 'bag') return; const why = h.use(what); if (why) { fillBag(why); [...itemsEl.children].map(e => e as HTMLElement).find(e => e.textContent!.startsWith(ITEMS[what].name))?.focus({ preventScroll: true }); } else if (isShade(what) || what === 'bright' || what === 'wind') { fillBag(); closeBag.focus({ preventScroll: true }); } else shutBag(); }); return b;
     }));
-    if (!items.length) itemsEl.textContent = 'Nothing in it yet. Houses, road snuffers and the ends of worlds all have something for it.';
+    const { cards, tables } = h.kit(); if (cards.length) { const d = document.createElement('div'); d.className = 'pics'; d.innerHTML = `<span class="row">${picsOf(cards)}</span><p></p>`; d.lastElementChild!.textContent = 'Pictures from the last lamps. Three are worth wicks, and three alike most of all.'; itemsEl.append(d); }
+    if (tables) { const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; b.className = 'item wide'; b.innerHTML = `<span class="thing back">${CARD_BACK}</span>`; t.innerHTML = '<b></b><small></small>'; t.firstElementChild!.textContent = `The Lamplighter\u2019s Table${tables > 1 ? ` \u00d7${tables}` : ''}`; t.lastElementChild!.textContent = `For every ${TABLE.points.toLocaleString('en')} points: eighteen cards, face down.`; b.append(t); b.addEventListener('click', () => { if (mode === 'bag') { fillTable(); (itemsEl.firstElementChild as HTMLElement).focus({ preventScroll: true }); } }); itemsEl.prepend(b); }
+    if (!items.length && !cards.length && !tables) itemsEl.textContent = 'Nothing in it yet. Houses, road snuffers and the ends of worlds all have something for it.';
   }
+  const cols = () => getComputedStyle(itemsEl).gridTemplateColumns.split(' ').length;
   const openBag = () => { if (mode !== 'map' || h.skipShow()) return; setMode('bag'); fillBag(); open(bagBox); (itemsEl.querySelector('button') ?? closeBag).focus({ preventScroll: true }); };
   const shutBag = () => { if (mode !== 'bag') return; setMode('map'); stickWait = true; if (bagBox.open) bagBox.close(); focusStage(); };
   /** In a bonus house there is nothing to be gentle about. The hero can only be carried while there is a post ahead of him. */
@@ -372,7 +394,7 @@ export function createUI(h: UIHandlers & Bell): UI {
     if (button && press && e.repeat) { e.preventDefault(); return; }
     const letter = letterOf(e);
     if (letter === 'KeyM') { if (!e.repeat) mute(); return; }
-    if (mode === 'bag') { if (e.code === 'Escape' || letter === 'KeyB') { e.preventDefault(); if (!e.repeat) shutBag(); } else { const d = STEPS[e.code], items = [...bagBox.querySelectorAll<HTMLElement>('button')], at = items.indexOf(document.activeElement as HTMLElement); if (d) { e.preventDefault(); items[(at + (d === 'up' || d === 'left' ? -1 : 1) + items.length) % items.length]?.focus(); } } return; }
+    if (mode === 'bag') { if (e.code === 'Escape' || letter === 'KeyB') { e.preventDefault(); if (!e.repeat) shutBag(); } else { const d = STEPS[e.code], step = atTable && (d === 'up' || d === 'down') ? cols() : 1, items = [...bagBox.querySelectorAll<HTMLElement>('button')], at = items.indexOf(document.activeElement as HTMLElement); if (d) { e.preventDefault(); items[(at + (d === 'up' || d === 'left' ? -step : step) + items.length) % items.length]?.focus(); } } return; }
     if (e.code === 'Escape' || letter === 'KeyP') {
       // Never let the browser act on Esc: a second one closes a dialog whatever the page says.
       if (e.code === 'Escape' || mode === 'play' || mode === 'map' || mode === 'paused') e.preventDefault();
@@ -603,21 +625,21 @@ export function createUI(h: UIHandlers & Bell): UI {
   requestAnimationFrame(loop);
 
   /* ---------- play display ---------- */
-  const lamps = all('.lp-health .lantern'), seen = { hp: -1, blooms: -1, motes: -1, relics: -1, dash: false, act: false, wicks: -2, clock: -2, wings: -2, air: -1, boss: -1, dusk: -1 };
-  const wickBox = $('.count.wicks'), clockBox = $('.count.clock'), wingBox = $('.lp-wings'), feathers = all('.lp-wings i');
+  const lamps = all('.lp-health .lantern'), seen = { hp: -1, blooms: -1, motes: -1, relics: -1, dash: false, act: false, wicks: -2, clock: -2, points: -2, wings: -2, air: -1, boss: -1, dusk: -1 };
+  const wickBox = $('.count.wicks'), clockBox = $('.count.clock'), wingBox = $('.lp-wings'), pointBox = $('.count.points'), feathers = all('.lp-wings i');
   let flames: HTMLElement[] = [];
   const airBox = $('.lp-breath'), bubbles = all('.lp-breath .bubble'), bossBox = $('.lp-boss');
   let bossLamps: SVGElement[] = [];
   const bloomBox = $('.count.blooms'), moteBox = $('.count.motes'), relicBox = $('.count.relics'), health = $('.lp-health');
   const bump = (el: Element) => { el.classList.remove('bump'); void el.getBoundingClientRect(); el.classList.add('bump'); };
   /** The first world's words are lamplight on dusk. The second's are ink on cut paper, to be read by day and by night. */
-  function dress(world: number) { root.dataset.world = String(world + 1); root.toggleAttribute('data-house', !!level.house); root.toggleAttribute('data-guards', guarded()); }
+  function dress(world: number) { root.dataset.world = String(world + 1); root.toggleAttribute('data-house', !!level.house); root.toggleAttribute('data-guards', guarded()); root.toggleAttribute('data-full', !!level.house && !!level.motes.length); }
   /** Forget what is shown: the next update writes all of it again, for the level that is playing now. */
   function recount() {
     dress((level.world ?? 1) - 1); const vigil = level.boss?.who === 'vigil', who = level.boss?.who;
     bossBox.classList.toggle('vigil', vigil); bossBox.firstElementChild!.textContent = vigil ? 'Old Vigil' : who === 'tallow' ? 'Captain Tallow' : who === 'folderol' ? 'Miss Folderol' : who === 'starch' ? 'Old Starch' : who === 'flatly' ? 'Mistress Flatly' : who === 'pip' ? 'Pip Rime' : who === 'bombard' ? 'Maestro Bombard' : who === 'douse' ? 'Father Douse' : 'Mother Hush'; bossBox.lastElementChild!.innerHTML = (vigil ? SUN : LANTERN).repeat(3); bossLamps = [...bossBox.querySelectorAll<SVGElement>('.lantern, .sun')];
     relicBox.innerHTML = RELIC.repeat(level.relics.length); relicBox.hidden = !level.relics.length; flames = [...relicBox.querySelectorAll<HTMLElement>('.relic')];
-    moteBox.hidden = !level.motes.length; seen.hp = seen.blooms = seen.motes = seen.relics = seen.air = seen.boss = seen.dusk = -1; seen.wicks = seen.clock = seen.wings = -2; clockBox.hidden = wickBox.hidden = actBtn.hidden = true; seen.act = false; wingBox.classList.remove('on');
+    moteBox.hidden = !level.motes.length; seen.hp = seen.blooms = seen.motes = seen.relics = seen.air = seen.boss = seen.dusk = -1; seen.wicks = seen.clock = seen.points = seen.wings = -2; pointBox.hidden = clockBox.hidden = wickBox.hidden = actBtn.hidden = true; seen.act = false; wingBox.classList.remove('on');
     dashBtn.hidden = true; seen.dash = false; airBox.classList.remove('on'); bossBox.classList.remove('on'); bossBox.setAttribute('aria-hidden', 'true'); all('.lp-hud .bump').forEach(e => e.classList.remove('bump'));
   }
   recount();
@@ -625,7 +647,8 @@ export function createUI(h: UIHandlers & Bell): UI {
   function kitShows(k: NonNullable<State['kit']>) {
     if (k.wicks !== seen.wicks) { wickBox.hidden = false; wickBox.lastElementChild!.textContent = String(k.wicks); wickBox.setAttribute('aria-label', `Wicks left: ${k.wicks}`); if (seen.wicks >= 0) bump(wickBox); seen.wicks = k.wicks; }
     const t = Math.ceil(k.clock); if (t !== seen.clock) { clockBox.hidden = t < 0; clockBox.lastElementChild!.textContent = String(t); clockBox.classList.toggle('low', t <= KIT.press); clockBox.setAttribute('aria-label', `Time left: ${t}`); seen.clock = t; }
-    const w = k.shade !== 'moth' && k.shade !== 'stone' ? -1 : k.wind ? 7 : k.fly > 0 ? 8 + Math.ceil((k.fly / KIT.air) * 6) : Math.floor(k.meter * 6 + 0.01); if (w !== seen.wings) { wingBox.classList.toggle('on', w >= 0); wingBox.classList.toggle('full', w >= 6); const n = w > 7 ? w - 8 : w; feathers.forEach((f, i) => f.classList.toggle('lit', i < n)); seen.wings = w; }
+    if (k.score !== seen.points) { pointBox.hidden = false; pointBox.lastElementChild!.textContent = String(k.score).padStart(6, '0'); pointBox.setAttribute('aria-label', `Points: ${k.score}`); seen.points = k.score; }
+    const w = k.shade !== 'moth' && k.shade !== 'stone' ? (k.pace > 0.06 ? Math.floor(k.pace * 6 + 0.01) : -1) : k.wind ? 7 : k.fly > 0 ? 8 + Math.ceil((k.fly / KIT.air) * 6) : Math.floor(k.meter * 6 + 0.01); if (w !== seen.wings) { wingBox.classList.toggle('on', w >= 0); wingBox.classList.toggle('full', w >= 6); const n = w > 7 ? w - 8 : w; feathers.forEach((f, i) => f.classList.toggle('lit', i < n)); seen.wings = w; }
     const a = !!k.shade && k.shade !== 'carp'; if (a !== seen.act) { actBtn.hidden = !a; if (!a) C.act.clear(); seen.act = a; }
   }
 
@@ -721,7 +744,8 @@ export function createUI(h: UIHandlers & Bell): UI {
       put('time', info.untimed ? 'No time kept' : clock(t)); put('best', info.untimed ? clock(info.best) : info.newBest ? 'New best' : Math.abs(info.best - t) < 0.05 ? 'Set just now' : clock(info.best));
       endBox.classList.toggle('record', info.newBest); endBox.classList.toggle('untimed', info.untimed);
       for (const [k, a] of [['blooms', s.blooms], ['motes', s.motes], ['relics', s.relics]] as const) { put(k, `${count(a)} of ${a.length}`); $(`.lp-end .stat.${k}`).hidden = !a.length; }
-      put('falls', String(s.falls));
+      put('falls', String(s.falls)); const pics = $('.lp-end .pics'); pics.hidden = !info.cards; if (info.cards) { pics.firstElementChild!.innerHTML = picsOf(info.cards.row); pics.lastElementChild!.textContent = info.cards.wicks ? `${info.cards.row.every(c => c === info.cards!.row[0]) ? 'Three alike' : 'Three pictures'}: ${info.cards.wicks} ${info.cards.wicks === 1 ? 'wick' : 'wicks'} more!` : 'A picture for you. Three of them are worth wicks.'; }
+      $('.lp-end .stat.points').hidden = !info.points; if (info.points) put('points', `${info.points[1].toLocaleString('en')}  (+${info.points[0].toLocaleString('en')})`);
       endAt = performance.now(); open(endBox); $('#lp-end-h').focus({ preventScroll: true });
     },
     caption(text) {
