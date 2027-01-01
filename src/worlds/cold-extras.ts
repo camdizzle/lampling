@@ -12,6 +12,7 @@ import { metalOf } from './airy-stuff';
 import { createColdBout } from './cold-bouts';
 import { currentMesh } from './cold-sky';
 import { GOLD, RED, SNOW, iceCol, icicles } from './cold-stuff';
+import { nutLook } from './nut-look';
 import { box, lump, mixc, stalk, woodCol } from './tall-kit';
 import { pool } from './tall-sky';
 
@@ -21,14 +22,19 @@ export function createExtras(): Extras {
   const group = new THREE.Group(), id = level.id, parts: Part[] = [], firm = sceneMat({ roughness: 0.62 }, { rim: 0.35 }), ice = sceneMat({ roughness: 0.6 }, { rim: 0.7, through: 0.2 });
   const mk = (f: (m: Mesher) => void) => { const m = new Mesher(); f(m); return m.build(); }, made = (f: (m: Mesher) => void, mat: THREE.Material = firm, cast = true, into: THREE.Object3D = group) => { const o = new THREE.Mesh(mk(f), mat); o.castShadow = cast; o.receiveShadow = true; into.add(o); return o; };
   const add = (o: THREE.Object3D, x: number, tick: Part['tick'], far?: number) => { parts.push({ o, x, tick, far }); }, M = new THREE.Matrix4(), Qt = new THREE.Quaternion(), E = new THREE.Euler(), P = V(0, 0, 0), S = V(1, 1, 1);
-  level.solids.forEach((o, i) => { const cx = o.x + o.w / 2, top = o.y + o.h; if (o.kind === 'ferry') lift(o, i, cx, top); else if (o.kind === 'whirl') arm(o, i, cx, top); else if (o.kind === 'suds') plate(o, i, cx, top); else if (o.belt) belt(o, cx, top); });
+  level.solids.forEach((o, i) => { const cx = o.x + o.w / 2, top = o.y + o.h; if (o.kind === 'ferry') lift(o, i, cx, top); else if (o.kind === 'whirl') arm(o, i, cx, top); else if (o.kind === 'suds') plate(o, i, cx, top); else if (o.kind === 'nut') nut(o, i, cx); else if (o.belt) belt(o, cx, top); });
   blocks(); thorns(); for (const w of level.winds) { const o = w.vx ? currentMesh(w.x, w.y, w.w, w.h, w.vx) : draughtMesh(w.x, w.y, w.w, w.h); group.add(o); add(o, w.x + w.w / 2, () => {}, FAR + w.w / 2); } for (const w of level.waters) water(w.x, w.y, w.w, w.h);
 
+  /** The iron nuts on the way to the sledge. */
+  function nut(o: Solid, i: number, cx: number) { const q = nutLook(o, i, firm, metalOf(0x35506e, 0x9ac0dc), metalOf(0x5a7a98, 0xe0f2ff), metalOf(0x8a3a30, 0xf08a6a), GOLD); group.add(q.group); add(q.group, cx + o.mx! / 2, q.tick, FAR + 8); }
   /** The cellar's lift, on a chain; on the way to the sledge, a board on two ropes. */
   function lift(o: Solid, i: number, cx: number, top: number) {
-    const w = o.w / 2, sled = id === 'sledge', g = made(m => { if (sled) { for (let k = -2; k <= 2; k++) box(m, -w, w, -0.3, 0, k * 0.46 - 0.2, k * 0.46 + 0.2, k % 2 ? 0xd9584a : 0xe8b870); for (const z of [-1, 1]) stalk(m, [[-w + 0.2, -0.5, z], [w - 0.2, -0.5, z], [w + 0.35, -0.2, z], [w + 0.3, 0.2, z]], 0.07, 0.07, metalOf(0x8a9ac0, 0xf0f6ff), 12, 6); for (const d of [-1, 1]) { stalk(m, [[d * (w - 0.2), -0.1, -0.9], [d * (w - 0.5), 4, -1.6], [d * 0.4, 9, -2.4]], 0.04, 0.04, 0xe8d4a8, 6, 4); } return; }
+    const w = o.w / 2, sled = id === 'sledge', drift = id === 'flurry' || id === 'panes', g = made(m => {
+      // Out of doors: a little cloud with ice on it.
+      if (drift) { lump(m, { ...o, x: -w, y: -0.34, h: 0.34 }, (c, n, q) => { iceCol(c.x, c.y, c.z, q, 0.25); if (n.y > 0.7) mixc(q, q.getHex(), 0xffffff, 0.45); }, { round: 0.3, roll: 0.12, zF: 1.3, zB: -1.4, step: 0.4 }); const n = Math.round(o.w * 4); for (let k = 0; k < n; k++) { const a = (k / n) * TAU, R = 0.34 + 0.26 * h1(k + i); m.add(new THREE.SphereGeometry(R, 11, 8).scale(1.2, 0.85, 1).translate(Math.cos(a) * (w - 0.25), -0.5 - 0.2 * h1(k * 3), Math.sin(a) * 1.05 - 0.05), (_x, y, _z, q) => mixc(q, 0xa8c4ec, 0xffffff, clamp((y + 1) * 1.1, 0, 1))); } return; }
+      if (sled) { for (let k = -2; k <= 2; k++) box(m, -w, w, -0.3, 0, k * 0.46 - 0.2, k * 0.46 + 0.2, k % 2 ? 0xd9584a : 0xe8b870); for (const z of [-1, 1]) stalk(m, [[-w + 0.2, -0.5, z], [w - 0.2, -0.5, z], [w + 0.35, -0.2, z], [w + 0.3, 0.2, z]], 0.07, 0.07, metalOf(0x8a9ac0, 0xf0f6ff), 12, 6); for (const d of [-1, 1]) { stalk(m, [[d * (w - 0.2), -0.1, -0.9], [d * (w - 0.5), 4, -1.6], [d * 0.4, 9, -2.4]], 0.04, 0.04, 0xe8d4a8, 6, 4); } return; }
       box(m, -w, w, -0.34, 0, -1.3, 1.2, woodCol(0x7a5060, 0xb88478)); box(m, -w - 0.06, w + 0.06, -0.52, -0.3, -1.4, 1.3, metalOf(0x35506e, 0x9ac0dc)); for (const d of [-1, 1]) { box(m, d * w - 0.07, d * w + 0.07, -0.4, 3.4, -1.4, -1.24, metalOf(0x35506e, 0x9ac0dc)); m.add(new THREE.SphereGeometry(0.15, 10, 8).translate(d * w, 3.45, -1.32), GOLD); } box(m, -w, w, 3.2, 3.4, -1.42, -1.22, metalOf(0x35506e, 0x9ac0dc)); for (let k = 0; k < 30; k++) m.add(new THREE.TorusGeometry(0.14, 0.04, 5, 10).rotateY(k % 2 ? 1.57 : 0).translate(0, 3.6 + k * 0.24, -1.32), 0x9aa8c4); for (let k = 0; k < 3; k++) m.add(new THREE.SphereGeometry(1, 9, 5).scale(0.4, 0.07, 0.3).translate(-w + 0.6 + k * (w - 0.6), 0, -0.9), SNOW); });
-    let sw = 0, was = 0; add(g, cx, (s, f) => { const [dx, dy] = solidOffset(o, s.t), v = (dx - was) / Math.max(f.dt, 0.004); was = dx; sw += (clamp(-v * 0.012, -0.05, 0.05) - sw) * (1 - Math.exp(-3 * f.dt)); g.position.set(cx + dx, top + dy, 0); g.rotation.z = sled ? sw + 0.01 * Math.sin(f.time * 1.7 + i) : 0; }, FAR + 12);
+    let sw = 0, was = 0; add(g, cx, (s, f) => { const [dx, dy] = solidOffset(o, s.t), v = (dx - was) / Math.max(f.dt, 0.004); was = dx; sw += (clamp(-v * 0.012, -0.05, 0.05) - sw) * (1 - Math.exp(-3 * f.dt)); g.position.set(cx + dx, top + dy, 0); if (drift) g.position.y += 0.04 * Math.sin(f.time * 1.9 + i); g.rotation.z = sled ? sw + 0.01 * Math.sin(f.time * 1.7 + i) : 0; }, FAR + 12);
   }
   /** The arm of a fairground machine: it lies flat, creaks, spins. */
   function arm(o: Solid, i: number, cx: number, top: number) {

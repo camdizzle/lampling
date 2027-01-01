@@ -30,6 +30,8 @@ export const barges: LevelData = {
     gun(21.8, 1.7, -1, 7, 3.4), leaper(33.2, -1.4, 4.4, 0.6, 3.4), rocket(49.6, 3.5, -1, 9, 4.4), leaper(63.8, -1.4, 5, 0.6, 3.2, 0.4), gun(77.8, 3.4, -1, 11, 3.4, 0.2), gun(81.6, 2.4, 1, 10, 3.6, 0.6), gun(78, 4.9, -1, 11, 3.4, 0.7),
     { kind: 'snuffer', x: 90, y: 1.4, range: 1.6 }, leaper(95, -1.4, 5, 0.6, 3.4), leaper(110.2, -1.4, 6.4, 0.6, 3.6, 0.2), leaper(116, -1.4, 6.4, 0.6, 3.6, 0.6), { kind: 'moth', x: 113, y: -4.6, range: 1.6 }, leaper(137.5, -1.4, 5, 0.6, 3.4, 0.1), leaper(143.7, -1.4, 5, 0.6, 3.4, 0.6),
     rocket(160.8, 3.8, -1, 11, 4.4), { kind: 'tosser', x: 169.8, y: 2.6, range: 0 },
+    // Squibs out of the doors of the first two.
+    { kind: 'alarm', x: 25.1, y: 1.2, range: 4.6, way: 1, every: 5, phase: 0.5 }, { kind: 'alarm', x: 43.3, y: 3, range: 3, way: -1, every: 5, phase: 0.5 },
   ],
   signs: [{ x: 7, y: 0, text: 'Coal for Father Douse. He does not burn it. He only wants it dark.' }, { x: 52.4, y: 0.6, text: 'Under the barges the water is black, but nobody shoots down there.' }, { x: 173.4, y: 0.6, text: 'The cabin. Somebody is standing in it, very straight.' }, { x: 194.6, y: 0, text: 'Old Starch again. Three landings on his collar.' }],
   boss: { who: 'starch', x0: 199, x1: 219, y: 0, lamps: [] }, starch: 'walks',

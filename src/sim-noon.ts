@@ -21,6 +21,7 @@ import { TRAIN } from './sim-tow';
 import { WENDS } from './sim-wend';
 import { DANCES } from './sim-dance';
 import { GROW } from './sim-grow';
+import { NUTS } from './sim-nut';
 import { PAN } from './sim-pan';
 import { SEED } from './sim-seed';
 import { SNEEZES } from './sim-sneeze';
@@ -38,7 +39,7 @@ import { THIMBLES, hasThimbles } from './sim-thimble';
 import type { State } from './sim';
 export type { NoonState } from './sim-base';
 
-const RULES: Partial<Record<SolidKind, Rule>> = { float: FLOAT, sill: SILL, adrift: DRIFTER, letter: LETTER, tow: TRAIN, gazer: GAZER, flock: FLOCK, bolt: BOLT, star: STAR, pan: PAN, seed: SEED, grow: GROW, whirl: WHIRLS, suds: SUD, goose: GEESE, soot: SOOTS, tile: TILE, plug: PLUG, tone: TONE, key: KEYS, vane: VANES, /** last: it asks the bolts */ hatch: HATCH };
+const RULES: Partial<Record<SolidKind, Rule>> = { float: FLOAT, sill: SILL, adrift: DRIFTER, letter: LETTER, tow: TRAIN, gazer: GAZER, flock: FLOCK, bolt: BOLT, star: STAR, pan: PAN, nut: NUTS, seed: SEED, grow: GROW, whirl: WHIRLS, suds: SUD, goose: GEESE, soot: SOOTS, tile: TILE, plug: PLUG, tone: TONE, key: KEYS, vane: VANES, /** last: it asks the bolts */ hatch: HATCH };
 /** A ship lies among the beds but goes by rules of her own. */
 const ruleOf = (o: Solid) => (o.kind === 'adrift' && o.bow ? STEAMER : RULES[o.kind]);
 /** Rules that belong to the whole level, and when it has them. The sea is not among them: it comes before the platforms, which ask it. */

@@ -25,6 +25,7 @@ const place: LevelData = {
   spawns: [
     { kind: 'snuffer', x: 32, y: 0, range: 2 }, { kind: 'moth', x: 45.4, y: 3.4, range: 2.4 }, { kind: 'kitefish', x: 70.6, y: 7.6, range: 1.2 }, { kind: 'moth', x: 104.4, y: 12.2, range: 2 }, { kind: 'skater', x: 83, y: 8, range: 2.4 }, { kind: 'cinder', x: 141, y: 10, range: 13 },
     { kind: 'moth', x: 172, y: 8.6, range: 1.6 }, { kind: 'kitefish', x: 190.2, y: 7, range: 1 }, { kind: 'snuffer', x: 207.6, y: 3, range: 2 },
+    { kind: 'puffer', x: 31, y: 4.8, range: 3 }, { kind: 'puffer', x: 83.4, y: 12.4, range: 2 }, { kind: 'puffer', x: 154.6, y: 10, range: 1.6 },
   ],
   signs: [{ x: 13.6, y: 0, text: 'It bears you for one breath. If you hop off in time, it forgets you were there.' }, { x: 124.6, y: 8, text: 'Somebody left a kite burning.' }],
 };

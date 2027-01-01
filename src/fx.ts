@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { GameEvent, State } from './sim';
 import type { Frame } from './contracts';
-import { isNoon, isTall } from './level';
+import { isDusk, isNoon, isTall } from './level';
 import { nightAt } from './night';
 
 const N = 900;
@@ -114,6 +114,11 @@ export class Fx {
     if (e.type === 'douse-puff') this.burst(x, y, 18, 3.5, [...dark, ...soot], { life: 0.5, size: 0.2, bright: 0.9 }); if (e.type === 'puff-pop') this.burst(x, y, 26, 4.5, [...dark, 0xffeccb], { life: 0.5, size: 0.17, g: -3 });
     if (e.type === 'douse-crack') this.burst(x, y, 18, 3.5, [...dust, 0xffd070], { life: 0.5, size: 0.15, up: 1.5, g: -10, spread: 1.4 }); if (e.type === 'douse-break') { this.burst(x, y - 0.3, 34, 5, dust, { life: 0.9, size: 0.24, g: -12, bright: 0.55, spread: 1.8 }); this.burst(x, y, 16, 5, ember, { life: 0.7, size: 0.15, up: 2, g: -9, spread: 1.4 }); }
     if (e.type === 'douse-fall') for (let i = 0; i < 40; i++) this.add(x + (Math.random() - 0.5) * 2.6, y + Math.random() * 2, 0.3, (Math.random() - 0.5) * 2.5, 2 + Math.random() * 5, (Math.random() - 0.4) * 2, 1.1, 0.24, i % 3 ? soot[i & 1] : 0xffb050, -3, i % 3 ? 0.4 : 1.4, 1.2); if (e.type === 'douse-done') { this.burst(x, y + 1.5, 150, 11, [...warm, 0xffeccb, 0xffb050], { life: 2.4, size: 0.21, up: 2.5, g: -1, spread: 3 }); this.petals.burst(x, y + 4); }
+    // Guests of Worlds 5 to 8 (sim-visitors.ts, sim-nut.ts).
+    const lint = isDusk() ? [0x5a5a80, 0x34344e, 0xff8a3a] : [0xfff6ea, 0xc8b8d8, 0xe88ab0], sea = [0xffe890, 0xff8ac0, 0xfff6e0];
+    if (e.type === 'fluff') this.burst(x, y, 7, 1.2, lint, { life: 0.7, size: 0.13, g: -1, bright: 0.8 }); if (e.type === 'cling') this.burst(x, y, 12, 2, lint, { life: 0.45, size: 0.16, g: -2, bright: 0.8 }); if (e.type === 'shed') this.burst(x, y, 9 + 5 * (e.n ?? 1), 3.2, lint, { life: 0.8, size: 0.16, g: -3, bright: 0.8 });
+    if (e.type === 'toot' || e.type === 'toot-gone') this.burst(x, y + 0.5, 12, 2.4, gold, { life: 0.5, size: 0.13, up: 1 }); if (e.type === 'lotus') this.burst(x, y, 14, 2.6, sea, { life: 0.5, size: 0.13 });
+    if (e.type === 'nut') for (let i = 0; i < 10; i++) this.add(x + (Math.random() - 0.5) * 1.6, y - 0.35, 0.9, (Math.random() - 0.5) * 3, Math.random() * 1.5, 0.8, 0.4, 0.12, [0xffe0a0, 0xffffff, 0xd8b080][i % 3], -9, 1.2, 1.5);
     // His shades, what he throws, and the wicks.
     const lamp = [0xffd070, 0xfff0c0, 0xff8a4a], worn = [[0xff7a3a, 0xffd070], [0xd8b8ff, 0xffffff], [0x60f0d0, 0xff9a5a], [0xc8e090, 0xb0a890], [0xb8c8ff, 0xf0b060]][e.n ?? 0] ?? lamp;
     if (e.type === 'shade-on') this.burst(x, y, 46, 6, [...worn, 0xfff6e0], { life: 0.8, size: 0.18, up: 1 }); if (e.type === 'shade-off') this.burst(x, y + 1, 34, 6, worn, { life: 0.8, size: 0.2, up: 3, g: -9 });

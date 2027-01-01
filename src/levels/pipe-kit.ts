@@ -37,5 +37,7 @@ export const reed = (x: number, y: number, over = 1.75, phase = 0, every?: numbe
 export const spitter = (x: number, y: number, over = 1.75, phase = 0, every?: number): Spawn => ({ kind: 'spitter', x, y, range: 0, over, phase, every });
 /** The same out of a pipe that hangs. */
 export const hanging = (x: number, y: number, over = 1.75, phase = 0, every?: number): Spawn => ({ kind: 'reed', x, y, range: 0, over, phase, every, down: true });
+/** Out of a mouth in a wall that looks to the side `to`; (x, y) is the middle of the mouth. */
+export const sideways = (x: number, y: number, to: 1 | -1, over = 1.6, phase = 0, every?: number): Spawn => ({ kind: 'reed', x, y, range: 0, over, phase, every, way: to });
 /** A bed of thistles. */
 export const bed = (x0: number, x1: number, y = 0) => ({ x: x0, y, w: x1 - x0, h: 0.75 });

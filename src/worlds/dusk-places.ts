@@ -3,11 +3,12 @@ import * as THREE from 'three';
 import type { Look, Scenery } from '../contracts';
 import { U, lifeAt, noise, rng } from '../art';
 import { level, type Solid } from '../level';
-import { Chunks, Glows, HAZE, Mesher, clamp, h1, lerp, sceneMat } from '../scenery-kit';
+import { slopeTop } from '../sim-roll';
+import { Chunks, Glows, HAZE, Mesher, clamp, h1, leaning, lerp, sceneMat } from '../scenery-kit';
 import { glowCards } from '../scenery-sky';
 import { blackWater, duskSky, emberPools, emberSea, emberY, flakes, type DuskSky } from './dusk-sky';
 import { ASH, BLACK, BRICK, RIVET, TAR, bareTree, box, coal, darkHome, edgeMat, embers, envelope, flue, grate, halved, lampPost, lump, metalOf, mixc, pebble, sheet, solid, stalk, thinFloor, wheel, woodCol, type DuskBags } from './dusk-stuff';
-import { clover, flower, meadow, type P3 } from './tall-kit';
+import { bank, clover, flower, meadow, type P3 } from './tall-kit';
 import { AIR } from './tall-sky';
 
 const EMBERS = new THREE.Color(0x7a3426), COLD = new THREE.Color(0x14244c);
@@ -26,6 +27,12 @@ function scatter(n: number, seed: number, f: (x: number, r: () => number, i: num
 /** A row of posts, every ten paces, some of them bent, one now and then without its head. */
 const posts = (b: DuskBags, every: number, seed: number, z = -2.7) => { for (let x = -9, i = 0; x < X1(); x += every, i++) { const y = floorAt(x, 5); if (y < -13) continue; lampPost(b, x, y, z, 4 + 0.5 * h1(i + seed), i + seed, h1(i * 3 + seed) > 0.7 ? (h1(i * 5) - 0.5) * 0.2 : 0, h1(i * 7 + seed) > 0.88); } };
 const trees = (b: DuskBags, n: number, seed: number) => scatter(n, seed, (x, r, i) => { const y = floorAt(x, 6); if (y > -10) bareTree(b, x, y, -4 - r() * 1.4, 4.4 + r() * 2.8, i * 1.7 + seed); });
+/** The side of a hill of ash: the same bank as the ground, leant over, with its light edge. */
+const ramp = (b: DuskBags, o: Solid, seed: number) => {
+  const top = o.y + o.h, deep = o.h + 0.4, steep = (o.up! * o.h) / o.w, face = (x: number) => clamp(slopeTop(o, x) + (x < o.x ? (x - o.x) * steep : x > o.x + o.w ? (x - o.x - o.w) * steep : 0), o.y - 0.1, top);
+  bank({ ...b, firm: leaning(b.firm, top, deep, o.y, face, steep), thin: leaning(b.thin, top, deep, o.y, face, steep) }, { ...o, x: o.x - 0.6, w: o.w + 1.2, y: o.y - 0.4, h: deep }, ASH, seed, true, true);
+  stalk(b.edge.at(o.x + o.w / 2), [[o.x, slopeTop(o, o.x), 1.74], [o.x + o.w / 2, slopeTop(o, o.x + o.w / 2), 1.74], [o.x + o.w, slopeTop(o, o.x + o.w), 1.74]], 0.03, 0.03, 0xbfbfbf, 6, 4);
+};
 const garden = (b: DuskBags, n: number, seed: number) => scatter(n, seed, (x, r, i) => { const o = level.solids.find(q => q.kind === 'ground' && !q.skin && over(q, x, 1) && free(x, q.y + q.h, q.y + q.h + 2)); if (!o) return; const y = o.y + o.h, z = -2.7 - r() * 2.4; if (i % 3 === 0) { const h = 0.9 + r() * 1.3; flower(b, [x, y + h, z], 0.32 + r() * 0.28, [(r() - 0.5) * 0.9, 0.4, 1], ASH, (['bell', 'poppy', 'thistle'] as const)[Math.floor(r() * 3)], i * 3.7, [x + (r() - 0.5), y - 0.3, z - 0.3]); } else if (i % 3 === 1) clover(b, x, y, z, 0.5 + r() * 0.5, 0.3 + r() * 0.22, ASH, i); else pebble(b.firm.at(x), x, y, z + 0.4, 0.2 + r() * 0.4, ASH.pebble[i % 3], i); });
 const homes = (b: DuskBags, n: number, seed: number) => scatter(n, seed, (x, r, i) => { const y = floorAt(x, 7); if (y > -10) darkHome(b, x, y, -7.4 - r(), 3.6 + r() * 2, 2.6 + (r() < 0.4 ? 2.2 : 0), i + seed); });
 /** Hills of soot behind the way. */
@@ -74,9 +81,9 @@ function boiler(b: DuskBags) { const S = level.solids.filter(o => o.skin === 'ir
 export const duskPlace = (id: string) => (): Scenery => {
   const p = PLACES[id], group = new THREE.Group(), horizon = HAZE.value; group.name = id; AIR.wake.value = AIR.rain.value = 0;
   const b: DuskBags = { firm: new Chunks(p.sky.mode === 'hall' ? 48 : 30), thin: new Chunks(60), far: new Chunks(80), glow: new Chunks(80), glows: new Glows(), dew: [], edge: new Chunks(130), hot: new Chunks(130), lamp: new Chunks(130), wheels: [] }, S = level.solids;
-  const joins = (o: Solid, x: number) => S.some(q => q !== o && q.kind === 'ground' && q.skin === o.skin && Math.abs(q.y + q.h - o.y - o.h) < 0.05 && (Math.abs(q.x - x) < 0.05 || Math.abs(q.x + q.w - x) < 0.05)), under = (o: Solid) => S.reduce((y, q) => (q !== o && q.kind === 'ground' && !q.skin && q.y + q.h < o.y + o.h - 1 && over(q, o.x + o.w / 2) ? Math.max(y, q.y + q.h) : y), -12);
+  const joins = (o: Solid, x: number) => S.some(q => q !== o && (q.kind === 'ground' || (q.kind === 'slope' && Math.abs((q.up! > 0 ? q.x + q.w : q.x) - x) < 0.05)) && q.skin === o.skin && Math.abs(q.y + q.h - o.y - o.h) < 0.05 && (Math.abs(q.x - x) < 0.05 || Math.abs(q.x + q.w - x) < 0.05)), under = (o: Solid) => S.reduce((y, q) => (q !== o && q.kind === 'ground' && !q.skin && q.y + q.h < o.y + o.h - 1 && over(q, o.x + o.w / 2) ? Math.max(y, q.y + q.h) : y), -12);
   const beds = p.pit || !/^(ashes|quicksoot)$/.test(id) ? level.thorns : [], bedded = (o: Solid) => p.pit && !o.skin && beds.some(t => Math.abs(t.y - o.y - o.h) < 0.1 && t.x >= o.x - 1 && t.x < o.x + o.w);
-  S.forEach((o, i) => { if (o.kind === 'ground' && !o.belt && !bedded(o)) solid(b, o, i + 1.3, joins(o, o.x), joins(o, o.x + o.w), under(o), !!p.rolls); else if (o.kind === 'leaf') thinFloor(b, o, i + 0.7, !!p.hung); }); p.dress(b); if (!p.pit) beds.forEach((t, i) => embers(b, t, i + 1));
+  S.forEach((o, i) => { if (o.kind === 'ground' && !o.belt && !bedded(o)) solid(b, o, i + 1.3, joins(o, o.x), joins(o, o.x + o.w), under(o), !!p.rolls); else if (o.kind === 'leaf') thinFloor(b, o, i + 0.7, !!p.hung); else if (o.kind === 'slope') ramp(b, o, i + 1.3); }); p.dress(b); if (!p.pit) beds.forEach((t, i) => embers(b, t, i + 1));
   if (p.grass) for (const o of S) { if (o.kind !== 'ground' || o.skin) continue; for (let x = o.x; x < o.x + o.w - 0.5; x += 20) { const e = Math.min(x + 20, o.x + o.w), y = () => o.y + o.h, m = b.thin.at((x + e) / 2); if (!free((x + e) / 2, y(), y() + 1.2) && e - x < 8) continue; meadow(m, x + 0.4, e - 0.4, y, [-5, -2.6], 0.62 / p.grass, [0.4, 1.1], ASH, 11 + x, 4, 0.15); meadow(m, x + 0.4, e - 0.4, y, [1.9, 2.4], 3 / p.grass, [0.35, 0.8], ASH, 15 + x, 4, 0.13); } }
   b.firm.build(halved(sceneMat({ roughness: 0.55, metalness: 0.1 }, { rim: 0.62 }), p.sky.half), group); b.thin.build(sceneMat({ side: THREE.DoubleSide, roughness: 0.75 }, { sway: true, rim: 0.3, through: 0.35 }), group, false); b.far.build(sceneMat({ side: THREE.DoubleSide, roughness: 0.8 }, { rim: 0.5, through: 0.05 }), group, false, false);
   b.glow.build(sceneMat({ emissive: 0xffffff, emissiveIntensity: 1.1 }, { glowColor: true }), group, false, false); b.lamp.build(sceneMat({ emissive: 0xffffff, emissiveIntensity: 1.5, roughness: 0.3, side: THREE.DoubleSide }, { glowColor: true, glowByLife: true, rim: 0.5 }), group, false, false); b.edge.build(halved(edgeMat(), p.sky.half), group, false, false); b.hot.build(new THREE.MeshBasicMaterial({ vertexColors: true }), group, false, false);

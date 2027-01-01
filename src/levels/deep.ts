@@ -20,6 +20,8 @@ export const deep: LevelData = {
   spawns: [
     { kind: 'moth', x: 33, y: -4, range: 1.6 }, { kind: 'kitefish', x: 41.4, y: 2.4, range: 2.4 }, { kind: 'moth', x: 49, y: 2, range: 1.4 }, { kind: 'kitefish', x: 58, y: 0, range: 3 }, { kind: 'moth', x: 75.6, y: -1, range: 1.6 }, { kind: 'kitefish', x: 84, y: -3.4, range: 2 }, { kind: 'kitefish', x: 91.8, y: 3, range: 2 }, { kind: 'moth', x: 101, y: 5, range: 2 },
     { kind: 'moth', x: 111, y: 4.6, range: 1.4, big: 2 }, { kind: 'kitefish', x: 119, y: 1, range: 2.6 }, { kind: 'moth', x: 127.4, y: -4.4, range: 1.2 }, { kind: 'kitefish', x: 135, y: 0, range: 3 }, { kind: 'moth', x: 143.4, y: 2, range: 1.4 }, { kind: 'moth', x: 150.4, y: -3.6, range: 1.2, big: 2 }, { kind: 'kitefish', x: 158, y: 0, range: 2.6 }, { kind: 'moth', x: 175, y: 1, range: 1.8 }, { kind: 'snuffer', x: 202, y: 0, range: 1.6 },
+    { kind: 'lotus', x: 33, y: -7, range: 0 }, { kind: 'lotus', x: 101.4, y: -7, range: 0 },
+    { kind: 'gamp', x: 127.6, y: -2, range: 2, over: 2.6 },
   ],
   signs: [{ x: 8.6, y: 0, text: 'The current plays by itself. Keep up with it.' }],
 };

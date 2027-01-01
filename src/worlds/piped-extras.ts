@@ -11,6 +11,7 @@ import { blow, galeMesh } from './airy-extras';
 import { draughtMesh } from './airy-sky';
 import { metalOf } from './airy-stuff';
 import { currentMesh } from './cold-sky';
+import { nutLook } from './nut-look';
 import { createPipedBout, quaver } from './piped-bouts';
 import { BRASS, CREAM, WINE } from './piped-stuff';
 import { box, lump, mixc, stalk, woodCol } from './tall-kit';
@@ -31,11 +32,13 @@ export function createExtras(own: Own = {}): Extras {
   const add = (o: THREE.Object3D, x: number, tick: Part['tick'], far?: number) => { parts.push({ o, x, tick, far }); }, M = new THREE.Matrix4(), Qt = new THREE.Quaternion(), E = new THREE.Euler(), P = V(0, 0, 0), S = V(1, 1, 1), hub = () => { const g = new THREE.Group(); group.add(g); return g; };
   const lit = (e: number, k = 1) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, emissive: e, emissiveIntensity: k });
   const not = (k: string) => !!own.skip?.includes(k);
-  level.solids.forEach((o, i) => { if (not(o.kind)) return; const cx = o.x + o.w / 2, top = o.y + o.h; if (o.kind === 'ferry') lift(o, i, cx, top); else if (o.kind === 'plug') plug(o, i, cx); else if (o.kind === 'tone') tone(o, cx, top); else if (o.kind === 'key') key(o, i, cx, top); else if (o.kind === 'unseen') unseen(o, i, cx); else if (o.kind === 'vane') vane(o, i, cx, top); });
+  level.solids.forEach((o, i) => { if (not(o.kind)) return; const cx = o.x + o.w / 2, top = o.y + o.h; if (o.kind === 'ferry') lift(o, i, cx, top); else if (o.kind === 'nut') nut(o, i, cx); else if (o.kind === 'plug') plug(o, i, cx); else if (o.kind === 'tone') tone(o, cx, top); else if (o.kind === 'key') key(o, i, cx, top); else if (o.kind === 'unseen') unseen(o, i, cx); else if (o.kind === 'vane') vane(o, i, cx, top); });
   if (!not('thorns')) thorns(); if (!not('brights')) level.brights?.forEach(bright); if (!not('stops')) level.stops?.forEach(stop); level.pipes?.forEach(p => { mouth(p.a); if (!p.one) mouth(p.b); });
   rings((level.pipes ?? []).flatMap(p => (p.one ? [p.a] : [p.a, p.b])));
   for (const w of level.winds) { const o = w.vx ? currentMesh(w.x, w.y, w.w, w.h, w.vx) : draughtMesh(w.x, w.y, w.w, w.h); group.add(o); add(o, w.x + w.w / 2, () => {}, FAR + w.w / 2); } if (!not('waters')) for (const w of level.waters) water(w.x, w.y, w.w, w.h);
 
+  /** A brass nut on a screw of the bellows. */
+  function nut(o: Solid, i: number, cx: number) { const q = nutLook(o, i, firm, metalOf(0x6a4a30, 0xc8a070), metalOf(0x8a6a3a, 0xffe0a0), metalOf(0x9a6a24, 0xffd880), WINE); group.add(q.group); add(q.group, cx + o.mx! / 2, q.tick, FAR + 8); }
   /** A board that breathes: a pair of bellows under it takes it along. */
   function lift(o: Solid, i: number, cx: number, top: number) {
     const w = o.w / 2, g = hub(), bag = new THREE.Group(); g.add(bag); made(m => { lump(m, { ...o, x: -w, y: -0.34, h: 0.34 }, (c, n, q) => { woodCol(0x7a3a34, 0xd8905c)(c.x, c.y, c.z, q); if (n.y > 0.6 && Math.abs(((c.x * 1.1 + 40) % 1) - 0.5) > 0.44) q.multiplyScalar(0.6); }, { round: 0.2, roll: 0.09, zF: 1.35, zB: -1.5, step: 0.5 }); for (const x of [-w + 0.12, w - 0.12]) m.add(new THREE.BoxGeometry(0.2, 0.4, 2.96).translate(x, -0.18, -0.07), metalOf(0x9a6a24, 0xffd880)); }, firm, true, g);

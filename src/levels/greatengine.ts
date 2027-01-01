@@ -28,6 +28,7 @@ export const greatengine: LevelData = {
     jet(76.4, 8.2, 4.1), gun(80.1, 4.9, -1, 7, 3, 0.4), jet(86, 8.2, 4.1, 0.5), hotfoot(90, 4, 3), rocket(88.4, 10.5, -1, 14, 4), jet(94.4, 8.2, 4.1, 0.2), gun(102.7, 4.9, -1, 4, 3, 0.7), hatch(104.6, 6.2),
     cap(114, 5), cap(120, 6.6), cap(128, 5), { kind: 'mole', x: 131, y: 5, range: 1.2 }, jet(141.6, 13.4, 7),
     rocket(155.7, 10, -1, 14, 4), hatch(157.6, 11), gun(164.7, 10.2, -1, 5, 3, 0.2), gun(168.3, 10.2, 1, 7, 3, 0.7), gun(175.7, 10, -1, 7, 3, 0.2), hatch(177.6, 11), { kind: 'mole', x: 183.4, y: 9, range: 2 },
+    { kind: 'alarm', x: 83.1, y: 4.5, range: 5, way: 1, every: 5, phase: 0.5 }, { kind: 'alarm', x: 159.1, y: 9.6, range: 4, way: 1, every: 5, phase: 0.5 },
   ],
   signs: [{ x: 7, y: 0, text: 'He built this one to put out the moon. It was too short, by a little.' }, { x: 64.6, y: 4, text: 'Inside it is hot. On the roof they shoot. There is a hole in the roof.' }, { x: 189, y: 9, text: 'The engine driver is asleep. At least somebody.' }, { x: 210, y: 0, text: 'Old Starch has caught the wind again. Three landings, and mind your head.' }],
   boss: { who: 'starch', x0: 214, x1: 234, y: 0, lamps: [] }, starch: 'flies',

@@ -18,6 +18,8 @@ export function coldKit() {
     frost: (x: number, y: number, w = 2, h = 2) => put({ kind: 'frost', x, y, w, h }),
     /** A floor that travels. */
     belt: (x0: number, x1: number, top: number, v: number, h = 1.2) => put({ kind: 'ground', x: x0, y: top - h, w: x1 - x0, h, skin: 'belt', belt: v }),
+    /** A nut on a screw: a turn and `on` further along with every landing, at most `mx`. */
+    nut: (x0: number, top: number, mx: number, on?: number, w = 2) => put({ kind: 'nut', x: x0, y: top - 0.4, w, h: 0.4, mx, on }),
     /** Thin ice: it bears him for a moment, then it goes. */
     thin: (x: number, top: number, w = 2.4, bear?: number) => k.suds(x, top, w, bear),
   };
