@@ -19,7 +19,8 @@ ground(88, 101.6, 3, 12);
 // 5. The sorting machine: three ways again, somebody round each corner, and a climb out at the back.
 ground(105.2, 130, 3, 12); ground(110, 126.4, 5.9, 0.4); ground(113, 126.4, 8.8, 0.4); leaf(126.4, 130, 8.8); ground(128.2, 130, 5.9, 2.9);
 bales(111.6, 3, 2.5, 2); bales(119, 3, 2.5); bales(114, 5.9, 2.5); bales(120, 5.9, 2.5, 3);
-// 6. The reading corner, then open floor and nothing to hide behind. Two parcels high, a window.
+// 6. The reading corner, then open floor and nothing to hide behind, with two clerks who throw letters that come back.
+// Two parcels high, a window.
 ground(130, 171, 10.3, 18); leaf(157, 167, 15.5); ground(171, 174.6, 13.2, 21);
 // 7. The chute, dug downwards from side to side: five shelves, a drawer on the wrong side of the last, and the back door.
 ground(174.6, 183, 16.1, 12); ground(174.6, 179.4, 4.1, 12); ground(183, 186, 16.1, 0.4); ground(188.4, 195, 16.1, 0.4); ground(195, 197.2, 26, 24.7);
@@ -33,6 +34,8 @@ ground(192, 224, -1.3, 7); bales(195.1, -1.3, 2.6, 2); ground(222, 224, 11, 12.3
 const WHITE = { x0: 203.4, x1: 206.4, y: 1.4 }; solids.push({ kind: 'leaf', x: WHITE.x0, y: 0.2, w: WHITE.x1 - WHITE.x0, h: WHITE.y - 0.2, skin: 'white' });
 
 const r = (kind: Spawn['kind'], x: number, y: number): Spawn => ({ kind, x, y, range: 0, roams: true });
+/** A clerk of the returns desk: throws a letter folded into a dart, and it comes back to him. */
+const clerk = (x: number, y: number, every = 3.4): Spawn => ({ kind: 'curler', x, y, range: 1.1, every });
 const pts = (a: [number, number][]) => a.map(([x, y]) => ({ x, y })) as Pt[];
 export const sorting: LevelData = {
   id: 'sorting', name: 'The Old Sorting House', line: 'Everything anyone ever wanted to say is still in here.', own: true, dashFromStart: true,
@@ -50,7 +53,8 @@ export const sorting: LevelData = {
     { kind: 'stamper', x: 30, y: 0, range: 1.6 }, { kind: 'snuffer', x: 53.2, y: 0, range: 0.6 }, { kind: 'moth', x: 51.6, y: 8.2, range: 2 },
     { kind: 'stamper', x: 73, y: 1.5, range: 1.4 }, r('snuffer', 81.4, 1.5), r('snuffer', 84.4, 1.5),
     r('snuffer', 117, 3), { kind: 'snuffer', x: 125.8, y: 3, range: 1.2 }, r('stamper', 117.4, 5.9), { kind: 'moth', x: 121, y: 11, range: 2 },
-    r('stamper', 159.8, 10.3), r('snuffer', 163, 10.3), r('stamper', 166.4, 10.3),
+    clerk(158.8, 10.3), r('snuffer', 162.6, 10.3), clerk(166.2, 10.3, 3.8),
   ],
-  signs: [{ x: 6, y: 0, text: 'Dash into the bales with Shift or X.' }, { x: 18.6, y: 0, text: 'Too springy to squash. Dash it, or use it.' }, { x: 204.9, y: 1.4, text: 'A white parcel, and no address. On the lid it says: THIS SIDE DOWN.' }],
+  /** Before the straight way through the pigeonholes, which is full of bales. */ tumbles: pts([[42.6, 0]]),
+  signs: [{ x: 6, y: 0, text: 'Dash into the bales with Shift or X.' }, { x: 18.6, y: 0, text: 'Too springy to squash. Dash it, or use it.' }, { x: 144, y: 10.3, text: 'RETURN TO SENDER. High on its way out, low on its way home.' }, { x: 204.9, y: 1.4, text: 'A white parcel, and no address. On the lid it says: THIS SIDE DOWN.' }],
 };

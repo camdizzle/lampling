@@ -33,6 +33,9 @@ const gust = (x0: number, x1: number, floor: number, h = 6.5): Wind => ({ x: x0,
 const pts = (a: [number, number][]) => a.map(([x, y]) => ({ x, y })) as Pt[];
 const file = (kind: Spawn['kind'], range: number, y: number, ...xs: number[]): Spawn[] => xs.map(x => ({ kind, x, y, range }));
 
+/** Shoots to the left, `range` far. */
+const gun = (x: number, range: number, phase = 0): Spawn => ({ kind: 'gun', x, y: 1.1, range, way: -1, every: 3.4, phase });
+
 export const hauler: LevelData = {
   id: 'hauler', name: 'The Dusk Hauler', line: 'The eighth Great Lamp got up and walked away.', dashFromStart: true, own: true,
   start: { x: 0, y: 0 }, floor: -8, solids, boss,
@@ -48,9 +51,12 @@ export const hauler: LevelData = {
   relics: pts([[10.4, 8.5], [87.6, 3.5], [173, 12.4]]), drums: [], thorns: [], dash: null, waters: [], bubbles: [],
   winds: [gust(25.2, 34, 4.4), gust(94, 102.8, 5.6), gust(113, 125, 0, 5), gust(158, 166.8, 6.8)],
   goal: { x: 202, y: 2.5 },
+  /** She has cast off: from the first cabin on the picture goes with the ship. */ sweep: { x0: 8, x1: 184, speed: 2.4, loose: true, up: [[8, -2], [70, -2], [84, 1], [97, 0.5], [105, -2], [138, -2], [152, 2], [164, 2]] },
   spawns: [
-    ...file('snuffer', 2.2, 0, 57, 58.6), ...file('ticker', 1.2, 0, 63.6, 67), ...file('kitefish', 1.8, 4.6, 98.4),
+    ...file('snuffer', 2.2, 0, 57), ...file('ticker', 1.2, 0, 63.6, 67), ...file('kitefish', 1.8, 4.6, 98.4),
     ...file('snuffer', 2, 0, 119.4, 121, 122.6), ...file('ticker', 1.2, 0, 131), ...file('snuffer', 1.3, 0, 135.6, 137.2), ...file('kitefish', 1.7, 6.2, 162.6), ...file('kitefish', 1.8, 6.4, 173.1),
+    // Bung guns at the rail. What they shoot can be landed on.
+    gun(62, 8), gun(78.6, 10, 0.5), gun(128.6, 8),
   ],
   signs: [
     { x: 7, y: 0, text: 'Wake the ship\'s lamp. Its yard will lift you.' },

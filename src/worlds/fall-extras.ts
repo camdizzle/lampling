@@ -7,6 +7,7 @@ import { V, h1 } from '../scenery-kit';
 import { METAL, clamp01, glowMat, gp, mesh, smooth, taper } from '../props-kit';
 import { merge } from '../art';
 import { createFish } from './harbor-extras';
+import { blow, galeMesh } from './airy-extras';
 import { BARK, GOLD, leafGeometry } from './fall-kit';
 import { Rafts } from './fall-raft';
 
@@ -41,11 +42,11 @@ function finery() {
 }
 
 export function createExtras(): Extras {
-  const group = new THREE.Group(), rafts = new Rafts(), fish = createFish(), a: THREE.BufferGeometry[] = [], b: THREE.BufferGeometry[] = [], mat = glowMat({ life: false }, { roughness: 0.6, side: THREE.DoubleSide }); group.name = 'fall extras'; twigs(a); briars(b);
-  const swing = mesh(merge(a), mat), thorns = mesh(merge(b), mat, false), dress = mesh(finery(), mat), at = V(0, 0, 0); group.add(rafts.group, swing, thorns, dress, fish.group);
+  const group = new THREE.Group(), rafts = new Rafts(), fish = createFish(), gale = galeMesh(), a: THREE.BufferGeometry[] = [], b: THREE.BufferGeometry[] = [], mat = glowMat({ life: false }, { roughness: 0.6, side: THREE.DoubleSide }); group.name = 'fall extras'; twigs(a); briars(b);
+  const swing = mesh(merge(a), mat), thorns = mesh(merge(b), mat, false), dress = mesh(finery(), mat), at = V(0, 0, 0); group.add(rafts.group, swing, thorns, dress, fish.group, gale);
   return {
     group,
-    update(s, f) { const dt = Math.min(f.dt, 0.05); rafts.update(s, f.hy, dt); fish.update(s, f); const g = rafts.great; dress.visible = g.k > 0.02 && Math.abs(g.x - f.hx) < 30; dress.position.copy(at.set(g.x, g.y, 0)); dress.scale.setScalar(0.4 + 0.6 * g.k); },
+    update(s, f) { const dt = Math.min(f.dt, 0.05); blow(gale, s, f); rafts.update(s, f.hy, dt); fish.update(s, f); const g = rafts.great; dress.visible = g.k > 0.02 && Math.abs(g.x - f.hx) < 30; dress.position.copy(at.set(g.x, g.y, 0)); dress.scale.setScalar(0.4 + 0.6 * g.k); },
     onEvent(e) { fish.onEvent(e); }, reset() { rafts.reset(); fish.reset(); },
   };
 }

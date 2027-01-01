@@ -85,6 +85,8 @@ export function play(k: Kind): Tale {
           else { x = dir; if (!drop && (d < edge || gap < 0.3 && up > 0.3 && d < 1.2)) press(); }
           if (up > 0.3 && gap < 0 && d < 0) x = -dir;
         } else { x = go(nx.x!); if (x && level.solids.some(o => o.kind === 'ground' && top(o) > s.y + 0.3 && top(o) < s.y + 3 && o.y <= s.y + 0.1 && (x > 0 ? o.x - s.x > 0 && o.x - s.x < 1.2 : s.x - o.x - o.w > 0 && s.x - o.x - o.w < 1.2))) press(); }
+        // What a gun has sent towards him comes faster than anybody walks; he hops over it, standing or not.
+        old.enemies.forEach((e, i) => { if (level.spawns[i].kind === 'gun' && s.grounded && e.x !== level.spawns[i].x && e.x > s.x && e.x - s.x < 3.4 && Math.abs(e.y - s.y - 1.1) < 1.2) press(30); });
         for (const e of old.enemies) if (s.grounded && x && e.alive && (e.x - s.x) * x > 0 && Math.abs(e.x - s.x) < 2.6 && Math.abs(e.y - s.y) < 1) press();
       }
     }
