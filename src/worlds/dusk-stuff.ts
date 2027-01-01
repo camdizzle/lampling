@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { enliven, lathe, noise, rng } from '../art';
 import { h1, lerp, smoothstep, type Chunks, type ColFn, type Mesher } from '../scenery-kit';
-import type { Solid } from '../level';
+import { level, type Solid } from '../level';
 import { bank, box, lump, mixc, pebble, sheet, stalk, woodCol, type Bags, type P3, type Theme } from './tall-kit';
 import { metalOf } from './airy-stuff';
 
@@ -81,6 +81,8 @@ function handOf(b: DuskBags, m: Mesher, o: Solid, seed: number) {
 /** A chimney as thick as a wall, or a rank of flues. */
 function stackOf(b: DuskBags, m: Mesher, o: Solid, seed: number) { const top = o.y + o.h, n = Math.max(1, Math.round(o.w / 1.6)), w = o.w / n, h = Math.min(o.h, 16); box(m, o.x + 0.05, o.x + o.w - 0.05, top - h, top - 0.1, -3.4, 0.1, BLACK[0]); for (let i = 0; i < n; i++) flue(m, o.x + (i + 0.5) * w, 0.5, top - h, top, w * 0.49, seed + i, 16); edge(b, o.x, o.x + o.w, top, 1.3); }
 
+/** The parts of a top on which no hill lies. */
+const bare = (o: Solid): [number, number][] => { const top = o.y + o.h; let out: [number, number][] = [[o.x, o.x + o.w]]; for (const q of level.solids) { if (q === o || q.skin || (q.kind !== 'slope' && !(q.kind === 'ground' && level.solids.some(p => p.kind === 'slope' && (Math.abs(p.x - q.x - q.w) < 0.05 || Math.abs(p.x + p.w - q.x) < 0.05)))) || q.y > top + 0.05 || q.y + q.h < top + 0.3) continue; out = out.flatMap(([a, e]): [number, number][] => (q.x >= e || q.x + q.w <= a ? [[a, e]] : ([[a, q.x], [q.x + q.w, e]] as [number, number][]).filter(([u, v]) => v - u > 0.2))); } return out; };
 /** `base`: how high the ground lies under it; `rolls`: iron stands on wheels here. */
 export function solid(b: DuskBags, o: Solid, seed: number, joinL: boolean, joinR: boolean, base: number, rolls: boolean) {
   const x = o.x + o.w / 2, top = o.y + o.h, m = b.firm.at(x), roof = o.y > base + 2.5 && o.h > 1.6;
@@ -96,7 +98,7 @@ export function solid(b: DuskBags, o: Solid, seed: number, joinL: boolean, joinR
     case 'ductl': duct(b, m, o, true); break;
     case 'ductr': duct(b, m, o, false); break;
     case 'rank': stackOf(b, m, o, seed); break;
-    default: bank(b, o, ASH, seed, joinL, joinR); edge(b, o.x + (joinL ? 0 : 0.7), o.x + o.w - (joinR ? 0 : 0.7), top + 0.01, 1.78, 0.75);
+    default: bank(b, o, ASH, seed, joinL, joinR); for (const [x0, x1] of bare(o)) edge(b, x0 + (x0 > o.x || joinL ? 0 : 0.7), x1 - (x1 < o.x + o.w || joinR ? 0 : 0.7), top + 0.01, 1.78, 0.75);
   }
 }
 /** A thin floor: a plank held by two chains, or a grating. */

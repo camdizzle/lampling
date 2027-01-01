@@ -24,6 +24,7 @@ export const copper: LevelData = {
     drip(65.5, 6.8, 9, 3), drip(71, 6.8, 9, 3, 0.4), drip(76.5, 6.8, 9, 3, 0.8), drip(82, 6.8, 9, 3, 0.2), { kind: 'skater', x: 74, y: 0, range: 3 },
     leap(99.5, -6, 5.2, 3.5, 0.1), leap(109.8, -6, 10, 3.5, 0.6), leap(117.5, -6, 10.6, 3), leap(130.4, -6, 13, 3.2, 0.5), { kind: 'moth', x: 127, y: 9, range: 1.6 }, { kind: 'snuffer', x: 143, y: 6, range: 3 },
     leap(153.8, -4, 14, 3), drip(160.8, 14.8, 14, 3, 0.4), leap(167.8, -3, 15, 3, 0.8), drip(174.8, 14.8, 14, 3, 0.2),
+    { kind: 'roly', x: 86.4, y: 0, range: 1.8 }, { kind: 'roly', x: 146, y: 6, range: 1.6 }, { kind: 'shy', x: 76, y: 4.4, range: 9 },
   ],
   signs: [{ x: 2, y: 0, text: 'It boils over. Watch the bubbles, they tell you when.' }, { x: 185, y: 8, text: 'He has hung himself out in the wind. Now he flies.' }],
   boss: { who: 'starch', x0: 188, x1: 208, y: 8, lamps: [], lift: 1 }, starch: 'flies',

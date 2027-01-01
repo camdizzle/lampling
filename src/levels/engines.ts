@@ -27,6 +27,8 @@ export const engines: LevelData = {
     { kind: 'steam', x: 89.7, y: -6, range: 0, over: 13, every: 3.4 }, { kind: 'steam', x: 101.9, y: -6, range: 0, over: 14, every: 3.4, phase: 0.5 },
     gun(118.3, 2.7, -1, 9), gun(121.3, 2.7, 1, 5.4, 3.2, 0.1), gun(126.9, 2.7, -1, 5.4, 3.2, 0.6), gun(129.7, 2.7, 1, 5.8, 3.2, 0.1), gun(135.7, 2.7, -1, 5.8, 3.2, 0.6), { kind: 'tosser', x: 137.8, y: 4, range: 0 },
     rocket(164.1, 4.4, -1, 14, 4), { kind: 'tosser', x: 166, y: 5.4, range: 0 }, { kind: 'mole', x: 171.4, y: 3.4, range: 2 },
+    // Squibs out of the little doors of the first engine and the last.
+    { kind: 'alarm', x: 32.9, y: 3.3, range: 5, way: -1, every: 5, phase: 0.5 }, { kind: 'alarm', x: 167.5, y: 4, range: 5, way: 1, every: 5, phase: 0.5 },
   ],
   signs: [{ x: 8, y: 0, text: 'They do not stop for anybody. You can walk between them, if you walk.' }, { x: 43, y: 0, text: 'The caps come down when somebody small is under them.' }, { x: 175.4, y: 3.4, text: 'Hatch. Staff only. There is no staff.' }, { x: 196.6, y: 0, text: 'Old Starch. He was told there would be no more ironing. Three landings on his collar.' }],
   boss: { who: 'starch', x0: 201, x1: 221, y: 0, lamps: [] }, starch: 'walks',

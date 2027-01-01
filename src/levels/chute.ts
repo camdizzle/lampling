@@ -26,6 +26,7 @@ export const chute: LevelData = {
   spawns: [
     { kind: 'tosser', x: 30.5, y: 14, range: 0 }, { kind: 'snuffer', x: 23, y: 0, range: 3 }, { kind: 'snuffer', x: 63, y: 0, range: 2.6 }, { kind: 'kitefish', x: 85, y: 6, range: 1.6 }, { kind: 'tosser', x: 116, y: 7.6, range: 0 },
     { kind: 'skater', x: 142, y: -3, range: 3 }, { kind: 'moth', x: 163.8, y: 2.6, range: 1.6 }, { kind: 'tosser', x: 191, y: -1.6, range: 0 }, { kind: 'snuffer', x: 206, y: -6, range: 2 },
+    { kind: 'mole', x: 51, y: 0, range: 1.6 }, { kind: 'mole', x: 198.6, y: -3.8, range: 2 },
   ],
   signs: [{ x: -1.6, y: 28, text: 'Everything that is dirty goes down here. In you go.' }, { x: 13.5, y: 0, text: 'The drum throws you up. There is a shelf on the right.' }, { x: 53, y: 0, text: 'That is only old soap. Dash.' }],
 };

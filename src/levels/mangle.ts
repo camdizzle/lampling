@@ -26,6 +26,7 @@ export const mangle: LevelData = {
     { kind: 'press', x: 68, y: 7.8, range: 1.5, over: 6.2 }, { kind: 'press', x: 76, y: 7.8, range: 1.5, over: 6.2 }, { kind: 'press', x: 84, y: 7.8, range: 1.5, over: 6.2 },
     { kind: 'flail', x: 112.5, y: 2.6, range: 2.3, every: -4 }, { kind: 'moth', x: 112, y: 12, range: 3 }, { kind: 'flail', x: 130.75, y: 2.4, range: 1.4, every: 3.8 }, { kind: 'flail', x: 138.25, y: 4, range: 1.4, every: -3.8 },
     { kind: 'snuffer', x: 159, y: 4.8, range: 3 }, { kind: 'press', x: 173, y: 14, range: 1.4, over: 7 }, { kind: 'press', x: 179.4, y: 15.4, range: 1.4, over: 6.2 },
+    { kind: 'shy', x: 111, y: 6.4, range: 7 }, { kind: 'shy', x: 160, y: 9, range: 8 },
   ],
   signs: [{ x: 2.5, y: 0, text: 'Keep off. Hot. Heavy. Both.' }, { x: 60.9, y: 1.6, text: 'It waits until somebody is below. So be quick, or be a tease.' }, { x: 190.4, y: 9.2, text: 'Old Starch cannot sit down. Three landings on his collar might help.' }],
   boss: { who: 'starch', x0: 194, x1: 213, y: 9.2, lamps: [] }, starch: 'walks',

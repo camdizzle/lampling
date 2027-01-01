@@ -3,7 +3,7 @@ import { coldKit, none6, pts } from './cold-kit';
 import { arc, line } from './kit';
 
 // World 6, 4. Frozen fountains with arms that turn. A falling star has not finished falling and would like company.
-const { solids, snow, ice, sheet, whirl, block } = coldKit(), pillar = (x0: number, x1: number, top: number) => block(x0, x1, top, top + 12, 'pillar');
+const { solids, snow, ice, sheet, whirl, block, thin } = coldKit(), pillar = (x0: number, x1: number, top: number) => block(x0, x1, top, top + 12, 'pillar');
 snow(-14, 18, 0);
 // 1. One arm, then two.
 whirl(21.6, 1.2, 4.2, 4.2); ice(25, 34, 0.6, 3); whirl(37.4, 2, 4.2, 4); whirl(43, 3.6, 4.2, 4, 0.5); pillar(46.4, 50.4, 4.4); pillar(53.6, 57, 5.6);
@@ -11,7 +11,7 @@ snow(60, 72, 4.4, 14);
 // 2. Pillars, each a little further away, and he is behind you now.
 pillar(75, 78, 5.4); whirl(81.6, 5.6, 4.2, 4.4); pillar(85, 88, 6.4); sheet(91, 95, 7.6); whirl(98.6, 7.8, 4.2, 4, 0.3, 21); sheet(103.6, 109, 12.8); pillar(102.4, 106, 7); snow(110, 122, 6, 16);
 // 3. Arms one above the other.
-whirl(125.4, 7, 4.2, 4.2); whirl(130.6, 9, 4.2, 4.2, 0.5); whirl(136, 11, 4.2, 4.2); pillar(139.6, 144, 12); sheet(146.6, 150.6, 10); sheet(153, 157, 8); ice(159.6, 171, 6.6, 16);
+whirl(125.4, 7, 4.2, 4.2); whirl(130.6, 9, 4.2, 4.2, 0.5); whirl(136, 11, 4.2, 4.2); pillar(139.6, 144, 12); thin(148.4, 10, 3.8); thin(154.8, 8, 3.8); ice(159.6, 171, 6.6, 16);
 // 4. The last fountain.
 whirl(174.4, 6.8, 4.2, 4); whirl(180, 6.8, 4.2, 4, 0.5); whirl(185.6, 6.8, 4.2, 4); snow(189, 230, 5, 14);
 // Under the climb and the two hardest arms: a ledge each, to land on and wait for the next one.

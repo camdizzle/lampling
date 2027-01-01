@@ -29,6 +29,7 @@ export const green: LevelData = {
     { kind: 'snap', x: 32, y: 0, range: 3 }, { kind: 'snuffer', x: 47, y: 2.4, range: 2 }, { kind: 'snap', x: 64.7, y: 0, range: 3.4 }, { kind: 'snap', x: 72.3, y: 0, range: 3.4 },
     { kind: 'tosser', x: 101, y: 0, range: 0 }, { kind: 'moth', x: 97, y: 14.6, range: 1.6 }, { kind: 'snap', x: 126, y: 0, range: 2 }, { kind: 'tosser', x: 160, y: 3.2, range: 0 },
     { kind: 'snap', x: 173.5, y: 0, range: 3.2 }, { kind: 'snap', x: 183, y: 0, range: 3.2 }, { kind: 'snap', x: 207.2, y: 0, range: 3 }, { kind: 'snuffer', x: 211.5, y: 4.4, range: 1.6 },
+    { kind: 'puffer', x: 69, y: 8.2, range: 4.5 }, { kind: 'mole', x: 121, y: 4.5, range: 1.2 }, { kind: 'puffer', x: 178, y: 7.4, range: 5 }, { kind: 'mole', x: 216, y: 0, range: 2 },
   ],
-  signs: [{ x: 3, y: 0, text: 'The sky was washed on Monday. Nobody came to take it in.' }, { x: 27, y: 0, text: 'It bites. But it is on a cord. A bump makes it giddy.' }, { x: 78.8, y: 0, text: 'Warm air from the wash-house. Step in and steer.' }],
+  signs: [{ x: 3, y: 0, text: 'The sky was washed on Monday. Nobody came to take it in.' }, { x: 27, y: 0, text: 'It bites. But it is on a cord. A bump makes it giddy.' }, { x: 58.4, y: 0, text: 'Fluff sticks to you and weighs you down. A dash shakes it off.' }, { x: 78.8, y: 0, text: 'Warm air from the wash-house. Step in and steer.' }],
 };

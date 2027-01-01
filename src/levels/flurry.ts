@@ -3,16 +3,16 @@ import { coldKit, none6, pts } from './cold-kit';
 import { arc, line } from './kit';
 
 // World 6, 2. A snow cloud moves on, slowly, and whoever wants to see where it goes has to keep up. In the middle it climbs.
-const { solids, cloud, ice, sheet, leaf } = coldKit(), up: [number, number][] = [[10, 0], [70, 0], [104, 8], [150, 8], [176, 2], [190, 2]];
+const { solids, cloud, ice, sheet, leaf, ferry } = coldKit(), up: [number, number][] = [[10, 0], [70, 0], [104, 8], [150, 8], [176, 2], [190, 2]];
 cloud(-14, 22, 0, 4);
-// 1. Clouds and sheets by turns.
-sheet(24.5, 30, 1.4); cloud(32.5, 39, 0.4); sheet(42, 46, 2.4); sheet(48.5, 52.5, 4.4); cloud(55, 66, 1.4, 2.6); ice(69, 77, 1.4, 3);
+// 1. Clouds and sheets by turns, and little clouds that cannot keep still.
+sheet(24.5, 30, 1.4); cloud(32.5, 39, 0.4); ferry(41.4, 2.4, 4.2, 1.4, 0, 4.6); sheet(48.5, 52.5, 4.4); cloud(55, 66, 1.4, 2.6); ice(69, 77, 1.4, 3);
 // 2. The climb.
 leaf(79, 84.4, 3.4); leaf(86, 90.4, 5.4); sheet(91.5, 96, 7.6); leaf(97.5, 102, 9.6); sheet(91, 95, 11.6); cloud(105, 118, 10.4, 2.6);
 // 3. Up there it is all ice.
 ice(121, 130, 10.4, 2); sheet(133, 137, 11.8); sheet(140, 144, 10.4); ice(147, 158, 9.6, 2); sheet(142.5, 146.5, 13);
 // 4. And down again.
-sheet(160.4, 165, 8); leaf(167.5, 171.5, 6.4); sheet(174, 178.5, 5); cloud(181, 188, 4.4, 2.4); sheet(190.5, 195, 5.6); cloud(197.5, 234, 4.4, 4);
+sheet(160.4, 165, 8); leaf(167.5, 171.5, 6.4); sheet(174, 178.5, 5); cloud(181, 188, 4.4, 2.4); ferry(190, 5, 4.6, 1.8, 0, 4.6); cloud(197.5, 234, 4.4, 4);
 export const flurry: LevelData = {
   ...none6(), id: 'flurry', name: 'The Slow Flurry', line: 'It is going somewhere. It is not telling.', start: { x: 0, y: 0 }, solids, floor: -5, sweep: { x0: 10, x1: 214, speed: 2.7, up },
   floors: [{ x0: 97, x1: 122, y: 1 }, { x0: 122, x1: 160, y: 4 }, { x0: 160, x1: 200, y: -1 }],

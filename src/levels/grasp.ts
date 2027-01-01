@@ -20,6 +20,6 @@ export const grasp: LevelData = {
   blooms: pts([[5, 0], [18.6, 0], [31.6, 0], [46, 1], [58.4, 1], [73.2, 1], [82.6, 0.6]]), posts: pts([[47.6, 1]]),
   motes: [...line(8, 10.4, 1.2, 2), ...arc(23.4, 26.4, 1.6, 1, 3), ...line(30, 33.4, 4.4, 3), ...arc(41, 44, 2.2, 1, 3), ...line(58.6, 61.4, 5.4, 3), ...arc(62.4, 65.6, 5.6, 1, 3), ...line(66.8, 69.6, 5.4, 3), ...arc(76.4, 80, 3.2, 1, 3), ...line(92, 93.4, 5, 2)],
   relics: pts([[36.1, 6.2], [72.2, 7.2], [89.8, 8.2]]), goal: { x: 95, y: 0.6 },
-  spawns: [{ kind: 'hopper', x: 30, y: 0, range: 2.4 }, { kind: 'tosser', x: 40, y: 3.2, range: 0 }, { kind: 'hopper', x: 58, y: 1, range: 2 }, { kind: 'tosser', x: 69.4, y: 4.2, range: 0, every: 2.8 }, { kind: 'hopper', x: 66.4, y: 1, range: 1.8 }, { kind: 'tosser', x: 87.4, y: 3.2, range: 0, every: 3 }],
+  spawns: [{ kind: 'hopper', x: 30, y: 0, range: 2.4 }, { kind: 'curler', x: 39.8, y: 3.2, range: 1.1 }, { kind: 'hopper', x: 58, y: 1, range: 2 }, { kind: 'tosser', x: 69.4, y: 4.2, range: 0, every: 2.8 }, { kind: 'hopper', x: 66.4, y: 1, range: 1.8 }, { kind: 'curler', x: 87.4, y: 3.2, range: 0.7 }],
   signs: [{ x: 9.4, y: 0, text: 'The road was here a moment ago. Now it is a hand.' }, { x: 50.2, y: 1, text: 'Above they throw. Below they hop. In between there are holes.' }],
 };

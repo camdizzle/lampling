@@ -108,6 +108,12 @@ function pipedFixtures(group: THREE.Group) {
       if (sp.kind !== 'reed' && sp.kind !== 'spitter' || Math.abs(sp.x - f.hx) > 28) return; const e = s.enemies[i];
       if (e.shot && ink) { const [x, y, vx, vy, q] = e.shot; ink.b.put(x, y, 0, 0.48 + 0.04 * Math.sin(f.time * 20)); for (let k = 0; k < 4; k++) ink.a.put(x - vx * 0.05 * k, y - vy * 0.05 * k + 0.02 * Math.sin(q * 30 + k), 0, 0.24 * (1 - k * 0.24)); }
       if (!e.alive) return; const out = reedOut(sp, reedClock(e, sp)), h = (sp.over ?? 1.75) * out; if (h < 0.06) return; const d = sp.down ? -1 : 1, look = e.vx < 0 ? -1 : 1, sway = 0.05 * Math.sin(f.time * 2.6 + i) * out, x = sp.x + sway, top = sp.y + d * h, spit = sp.kind === 'spitter', H = Math.min(0.6, h * 0.45), hy = top - d * H, z = -0.2, k = Math.min(1.22, h * 1.3), a = (d > 0 ? 0 : Math.PI) - look * d * (spit ? 0.95 : 0.42);
+      // Out of a pipe that lies: the same, laid on its side, eyes up.
+      if (sp.way) {
+        const w = sp.way, r = -w * 1.5708, X = sp.x + w * (h - H), Y = sp.y + sway; stalk.put(X + w * 0.04, Y, z, [1, Math.max(0.05, h - H), 1], 0, 0, r); if (h > 0.9) leaf.put(sp.x + w * 0.28, sp.y, z, 1, 0, 0, r + sway);
+        if (spit) { const puff = e.shot && e.shot[4] < 0.3 ? 1 + 0.7 * (0.3 - e.shot[4]) : 1; blue!.put(X, Y, z, [-w * puff * k, k / puff, k * puff], 0, 0, r + w * 0.3); return; }
+        const gape = 0.06 + 0.3 * Math.abs(Math.sin(f.time * 6.2 + i)); red!.up.put(X, Y, z, [-w * k, k, k], 0, 0, r + w * gape * 0.6); red!.low.put(X, Y, z, [-w * k, k, k], 0, 0, r - w * gape); return;
+      }
       // The head sits on the top of the stalk and turns to where he is.
       stalk.put(x, hy + d * 0.04, z, [1, d * Math.max(0.05, h - H), 1]); if (h > 0.9) leaf.put(x, sp.y + d * 0.28, z, [1, d, 1], 0, 0, sway); const side = look * d * k;
       if (spit) { const puff = e.shot && e.shot[4] < 0.3 ? 1 + 0.7 * (0.3 - e.shot[4]) : 1 + 0.03 * Math.sin(f.time * 5 + i); blue!.put(x, hy, z, [side * puff, k / puff, k * puff], 0, 0, a); return; }

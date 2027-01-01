@@ -101,6 +101,7 @@ export type SolidKind = 'ground' | 'leaf' | 'ferry' | 'crumble' | 'bramble' | 'g
   /** World 5, whose footholds hang in the air (sim-loft.ts). whirl: an arm of an airer that lies flat, then spins and throws him up. suds: bears him for a moment only. goose: one of a row that flies against him, and climbs with him on its back. */ | 'whirl' | 'suds' | 'goose' /** World 6. A block of ice that a dash melts, solid on every side (sim-frost.ts). */ | 'frost'
   /** World 7, the island-sized organ (sim-organ.ts). plug: solid, but gone while a stop is pulled. tone: a floor that is only there while one is. key: throws him up. unseen: nothing, until his head has found it. vane: a lift that takes its next direction (`turns`) whenever he jumps off it. */ | 'plug' | 'tone' | 'key' | 'unseen' | 'vane'
   /** World 8, where every lamp is out. soot: too soft to stand on for long, he sinks in it and has to jump on (sim-dusk.ts). tile: a piece of floor that Father Douse breaks (sim-douse.ts). */ | 'soot' | 'tile'
+  /** Worlds 6 and 7 (sim-nut.ts). A nut on a screw across a gap: every time he lands on it, it takes him `on` units along, `mx` at most. */ | 'nut'
   /** Any world (sim-roll.ts). A slope that lies on the ground: a floor from above only, whose face climbs from one lower corner of its box to the opposite upper one. */ | 'slope';
 export interface Solid { kind: SolidKind; x: number; y: number; w: number; h: number; /** slope: 1 climbs to the right, -1 to the left. Its high end must meet a `ground` or another slope of the same height. */ up?: 1 | -1; mx?: number; my?: number; period?: number; phase?: number; on?: number;
   /** Mirror levels: only there by day (0) or by night (1). Without it, on both sides. */ side?: Side;
@@ -138,6 +139,7 @@ export type CreatureKind = 'snuffer' | 'moth' | 'skater' | 'kitefish' | 'ticker'
   /** World 7: see the head of sim-reed.ts. */ | 'reed' | 'spitter'
   /** World 8: see the head of sim-dusk.ts. */ | 'glare' | 'hotfoot' | 'rocket' | 'leaper'
   /** World 4: a little wooden man with a round foot (sim-roly.ts). Landed on or dashed he falls over, and after a while he is up again. */ | 'roly'
+  /** Worlds 5, 7 and 8: a ball of fluff that sticks to him, somebody who keeps coming out of a pipe, a flower of the sea that breathes sparks: see the head of sim-visitors.ts. */ | 'puffer' | 'toot' | 'lotus'
   /** World 3's sea, and its clocks: see the head of sim-sea-folk.ts. */ | 'gamp' | 'bag' | 'alarm'
   /** World 2: see the head of sim-glint.ts. */ | 'ray' | 'curler' | 'twister';
 export interface Spawn { kind: CreatureKind; x: number; y: number; range: number; /** falls asleep when this flower wakes */ wake?: number;

@@ -17,6 +17,8 @@ export function airyKit() {
     suds: (x: number, top: number, w = 2.4, bear?: number) => put({ kind: 'suds', x: x - w / 2, y: top - 0.5, w, h: 0.5, period: bear }),
     /** `n` geese on their way from x1 to x0, `my` as high as one climbs. */
     geese: (x0: number, x1: number, top: number, n: number, period: number, my = 8, phase = 0) => { for (let i = 0; i < n; i++) put({ kind: 'goose', x: x1, y: top - 0.4, w: 2.6, h: 0.4, mx: x0 - x1, period, phase: phase + i / n, my }); },
+    /** Two baskets on one line, each [x0, x1, top]: the heavier goes down, at most `my`, and the lighter comes up. `more`: what sits in them (`load`, its number in `spawns`) or lies in them (`weigh`). */
+    pans: (a: [number, number, number], b: [number, number, number], my: number, more: [Partial<Solid>, Partial<Solid>] = [{}, {}]) => { const i = solids.length; [a, b].forEach(([x0, x1, top], q) => put({ kind: 'pan', x: x0, y: top - 0.4, w: x1 - x0, h: 0.4, my, pair: i + 1 - q, ...more[q] })); return i; },
     /** A wall of soft stuff that a dash goes through. */
     wall: (x: number, y: number, h: number) => k.bramble(x, y, h),
   };

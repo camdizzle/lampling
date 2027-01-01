@@ -1,4 +1,5 @@
 /** Everything World 5 has for the ears, in one register: its thirteen places, its two keepers and the sounds they share. The board's tune is in audio-line.ts. Notes of effects are written in D and moved to the key of the piece. */
+import { VISITOR_SOUNDS, visitorEffect } from './audio-visitors';
 import type { Ear } from './audio';
 import { AIRY_SCORES, KEEPER_SCORES, WORN } from './audio-airy';
 import { LINE } from './audio-line';
@@ -66,11 +67,11 @@ export function airyEffect(k: Kit, type: string, t: number, n: number, _i: numbe
       if (n < 3) { k.sing([[0, 69, 800, 1500, 0.9], [0.2, 62, 600, 1200, 0.6], [0.45, 57, 460, 1000, 0]], t + 0.02, 0.3, 0.32); for (let j = 0; j < 4; j++) k.whoosh(260, 1000, 300, t + 0.25 + j * 0.36, 0.34, 0.34, 0.7); } return true;
     case 'flatly-done': k.hush(0.1, 3.2, t); hiss(k, t, 1.8, 1); k.sing([[0, 66, 700, 1400, 0.8], [0.7, 62, 560, 1200, 0.7], [1.6, 50, 380, 900, 0]], t + 0.1, 0.5, 0.32); run(k, 'harp', [50, 57, 62, 66, 69, 74, 78, 81, 86], t + 1, 0.12, 0.34, 2.4); for (const m of [38, 50, 57, 62, 66, 69]) k.tone(m, m, t + 1.1, 0.5, 2.8, 0.07, 'triangle', 1200); return true;
   }
-  return false;
+  return visitorEffect(k, type, t, n, far);
 }
 const at = (name: TineName, ...ms: number[]): Want[] => ms.map(m => [name, m] as const);
 /** Sounds to have ready. */
-export const AIRY_SOUNDS: readonly Want[] = [['soft'], ['brush'], ['tick'], ['drop'], ['shaker'], ['drum', 38], ['drum', 45], ...at('block', 57, 62, 66, 69), ...at('wood', 45, 50, 54, 57), ...at('desk', 62, 69, 74, 78, 80), ...at('glass', 74, 78, 81, 86), ...at('harp', 62, 66, 69, 74, 78, 81), ...at('kalimba', 62, 66, 69, 74, 78, 81), ...at('box', 62, 69, 74, 78, 81), ...at('marimba', 62, 66, 69, 74, 81), ...at('pizz', 54, 57), ...at('bell', 50, 62)];
+export const AIRY_SOUNDS: readonly Want[] = [...VISITOR_SOUNDS, ['soft'], ['brush'], ['tick'], ['drop'], ['shaker'], ['drum', 38], ['drum', 45], ...at('block', 57, 62, 66, 69), ...at('wood', 45, 50, 54, 57), ...at('desk', 62, 69, 74, 78, 80), ...at('glass', 74, 78, 81, 86), ...at('harp', 62, 66, 69, 74, 78, 81), ...at('kalimba', 62, 66, 69, 74, 78, 81), ...at('box', 62, 69, 74, 78, 81), ...at('marimba', 62, 66, 69, 74, 81), ...at('pizz', 54, 57), ...at('bell', 50, 62)];
 /** Only here, not in the worlds that borrow from this one. */
 function ours(k: Kit, type: string, t: number, n: number): boolean {
   // On top of the usual bounce: in a row, each a peg further along the line.
